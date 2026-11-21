@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "Kuhu kadusid mummud?",
+    "slug": "kuhu-kadusid-mummud",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "mummud",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F5EFE3"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ee.eka.mummud",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Kaamerat kasutatakse kleepsul oleva QR-koodi skaneerimiseks ja välitöömängus putukate otsimiseks.",
+        "NSLocationWhenInUseUsageDescription": "Asukohta kasutatakse sinu lähedal asuvate leiualade näitamiseks."
+      }
+    },
+    "android": {
+      "package": "ee.eka.mummud",
+      "permissions": [
+        "CAMERA",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1F3A2A"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "Kuhu kadusid mummud?",
+      "shortName": "Mummud",
+      "themeColor": "#1F3A2A",
+      "backgroundColor": "#F5EFE3"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Kaamerat kasutatakse kleepsul oleva QR-koodi skaneerimiseks ja välitöömängus putukate otsimiseks."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Asukohta kasutatakse sinu lähedal asuvate leiualade näitamiseks."
+        }
+      ],
+      "expo-font"
+    ]
+  }
+}
