@@ -1,12 +1,12 @@
 import { create } from 'zustand';
 
-type ToastTone = 'default' | 'success' | 'error';
+type Tone = 'default' | 'success' | 'error' | 'honey';
 
 type ToastState = {
   message: string | null;
-  tone: ToastTone;
+  tone: Tone;
   nonce: number;
-  show: (message: string, tone?: ToastTone) => void;
+  show: (message: string, tone?: Tone) => void;
   hide: () => void;
 };
 

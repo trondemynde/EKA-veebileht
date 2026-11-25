@@ -1,287 +1,255 @@
-# Kuhu kadusid mummud?
+# Bug Snack Bar
 
-**Eesti haruldaste putukate kleepsu- ja avastusrakendus.** Kaheksa liiki, kaheksa QR-koodi, üks A4 kleepsuleht ja taskusuurune looduskogu.
+**A tiny clicker game about serving real snacks to very real bugs.** Run the Meadow branch, learn what twelve species actually eat, keep the honey combo alive, and build a recipe journal.
 
-Built with **React Native + Expo**, running on iOS, Android and the web.
+Built with **React Native + Expo** for iOS, Android and the web.
 
-<p align="center"><img src="docs/logo-preview.png" width="42%" alt="Mummud logo" /></p>
-
-<p align="center">
-  <img src="docs/preview-home.png" width="32%" alt="Avaleht ja välitöö kaart" />
-  <img src="docs/preview-game.png" width="32%" alt="Välitöö" />
-  <img src="docs/preview-game-setup.png" width="32%" alt="Välitöö taustavalik" />
-</p>
+![Bug Snack Bar counter](docs/preview-counter.png)
 
 <p align="center">
-  <img src="docs/preview-auth.png" width="23%" alt="Sisselogimine" />
-  <img src="docs/preview-collection.png" width="23%" alt="Kogu" />
-  <img src="docs/preview-detail.png" width="23%" alt="Liigi leht" />
-  <img src="docs/preview-map.png" width="23%" alt="Leiualade kaart" />
+  <img src="docs/preview-prep.png" width="23%" alt="Preparing a snack" />
+  <img src="docs/preview-mystery.png" width="23%" alt="Mystery Customer" />
+  <img src="docs/preview-journal.png" width="23%" alt="Recipe Journal" />
+  <img src="docs/preview-upgrades.png" width="23%" alt="Upgrades" />
 </p>
 
-## Mis see on?
+## The game
 
-Physical stickers carry an illustrated insect and a QR code. Scanning a sticker
-with the app unlocks that species in a Pokédex-style collection, reveals its
-story, and places its generalised sighting area on a map of Estonia. The app is
-in Estonian, uses a playful field-notebook visual language, and is designed to
-make rare-species conservation feel tangible.
+You run a one-counter snack bar in a meadow. Bug customers arrive with an order bubble. Pick the matching recipe from your tray, **hold** the prep station until the honey ring fills, then tap the right customer.
 
-### Features
+- **Correct serve** → crumbs, combo, recipe card progress and a happy bug.
+- **Wrong serve** → no tip, combo resets, and a very disappointed bug.
+- **Let a bug wait too long** → the seat empties (but your combo survives).
+- **Mystery Customer** → three clues, three possible snacks, a 25–100 crumb reward and a chance at rare recipe cards.
+- **Upgrade** → faster prep, better tips, or up to three customer seats.
 
-- **Auth** — email/password signup, login, persistent session, demo account.
-- **QR scanner** — `expo-camera` on iOS/Android, `jsQR` + camera on the web,
-  manual code entry, permission-denied states and a torch on native.
-- **Välitöö (field game)** — a Pokémon GO-style collecting mode. Open the live
-  camera or choose a forest, meadow or paper backdrop. Layered paper specimens
-  drift in a 2.5D parallax scene, drag to look around, tap a specimen to swing
-  the net and add it to the same collection. Bonus woodland creatures (spider,
-  mayfly, stag beetle) can be observed but are not collected.
-- **Catch reveal** — animated new-species reveal with confetti, haptics and a
-  graceful “already collected” variant. Duplicate scans are kept in history but
-  not counted twice in the collection.
-- **Collection** — 8 species, progress tracker, locked silhouettes, filters by
-  collected state, habitat and search, plus three sort modes.
-- **Species detail** — original vector illustration, Estonian + Latin name,
-  red-list status, story, threat, ways to help, fun fact, speech synthesis,
-  facts grid and a location mini-map.
-- **Map** — custom SVG map on web, `react-native-maps` on native, generalised
-  sightings, collected/locked filters, user location with permission, selected
-  area preview and link to the species page.
-- **Stickers** — in-app sticker sheet with QR images and a printable A4 sheet
-  with eight cut-out stickers.
-- **Polish** — empty/loading/error states, accessibility labels on all
-  interactive elements and illustrations, 44 px+ touch targets, responsive
-  phone-first layout with a centred app shell on desktop.
-- **i18n-ready** — Estonian copy plus a typed dictionary and `t()` helper in
-  `src/i18n/index.ts` for adding locales.
+### MVP features
+
+- **12 real bug species** with real diets, Latin names, conservation status, fun facts and “why it matters”.
+- **8 snack recipes** — six core foods plus Sap Drop and Resting Leaf, so every species can actually be served.
+- **Hold-to-prep clicker loop** with a progress ring, combo timer and honey-jar meter.
+- **Combo system** — 1×, 1.5×, 2×, 3× at 5, 10, 20 correct serves.
+- **Crumbs economy** — base 5 + combo multiplier × 2, boosted by bug tip rates and upgrades.
+- **3 upgrade tracks** — Faster Prep, Better Tips, More Seats.
+- **Mystery Customer gacha** — 60% common / 30% uncommon / 10% rare, with a guaranteed rare at worst every 10 mysteries.
+- **12-card Journal** — locked silhouettes, full recipe cards, preferred snack, diet, fun fact, status and serve count.
+- **Local save** — automatic JSON persistence through AsyncStorage.
+- **Onboarding** — a three-step illustrated tutorial plus contextual first-serve hints.
+- **Audio and haptics** — tap, correct, wrong, combo, mystery and upgrade cues with a mute toggle.
+- **Scan stub** — a “coming soon” camera button and a wired `scanBoost(speciesId)` hook that doubles a species’ Mystery Customer weight.
 
 ## Quick start
 
-Requirements: **Node.js 22.12+** and npm. No native toolchain is required for
-the web demo.
+Requires **Node.js 22.12+** and npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-This starts Expo on **http://localhost:8081**. The local demo backend is used by
-default, so you can test the entire journey without configuring a database.
-
-### Demo path (about 60 seconds)
-
-1. On the login screen press **Proovi demokontoga**.
-   Demo account: `demo@mummud.ee` / `mummud123`.
-2. You land on **Avaleht** with 2/8 species already collected.
-3. Open **Kogu** to see the collection.
-4. Open **Kaart** and tap a pin; the preview card links to the species page.
-5. Press the red **Skaneeri** button in the tab bar.
-6. Enter `MUMM-01` and press **Kontrolli koodi**.
-7. Watch the new-species reveal, then open the species.
-8. Back in **Skaneeri**, try the same code again to see duplicate handling.
-9. **Profiil → Kleebised ja testkoodid → Ava prinditav leht** for the A4 sheet.
-10. For the field game, go to **Avaleht → Välitöö**, choose **Mets** (or allow
-    the camera) and tap a specimen. Try dragging the scene to see the parallax;
-    tap the small `?` specimen to read a bonus wildlife note.
-
-Prefer a clean start? **Profiil → Lähtesta demoandmed** wipes local accounts,
-collections and scans.
-
-### Run on a phone
+Open **http://localhost:8081**.
 
 ```bash
-npm start
-```
-
-Scan the QR code with **Expo Go** (Android/iOS) or run `npm run android` /
-`npm run ios` with a local simulator. Camera scanning works in Expo Go. For a
-standalone Android map build, add a Google Maps API key — Expo Go already
-provides the map.
-
-## Test QR codes
-
-The printable sheet contains eight QR codes. They encode plain sticker codes:
-
-`MUMM-01` … `MUMM-08`
-
-The scanner accepts raw codes, lowercase, `MUMM-1`, URLs, deep links such as
-`mummud://scan?code=MUMM-03`, species ids, and the legacy `KLEEPS-01` format.
-
-<p align="center"><img src="docs/preview-sticker-sheet.png" width="60%" alt="A4 kleepsuleht" /></p>
-
-Print the sheet from the app, or open:
-
-- [`public/sticker-sheet.html`](public/sticker-sheet.html) (used by the in-app
-  print button and copied into `dist/` by the web build)
-- [`sticker-sheet.html`](sticker-sheet.html) (same sheet at repo root)
-
-For a real setup, print at **A4 portrait, 100% scale, no margins**, cut on the
-dashed lines and scan the QR from the physical sticker.
-
-## Backend
-
-Two modes share one client interface:
-
-- **Demo (default)** — accounts, sessions and scans persist in `AsyncStorage`.
-  A salted SHA-256 hash is used for the password. Intended only for the demo.
-- **REST** — a dependency-free Node server in [`server/index.mjs`](server/index.mjs)
-  with signup/login, token sessions, `/insects`, `/scans`, duplicate detection
-  and reset. Storage is a JSON file for local development.
-
-```bash
-# terminal 1
-npm run api
-
-# terminal 2 (PowerShell)
-$env:EXPO_PUBLIC_API_URL="http://localhost:8787"; npm run dev
-```
-
-The app shows **REST** instead of **DEMO** and keeps the session after a reload.
-For a physical phone use the computer's LAN address instead of `localhost`.
-
-The schema, endpoints, seed data and an optional Supabase/Postgres deployment
-with row-level security are documented in **[docs/BACKEND.md](docs/BACKEND.md)**.
-SQL migrations live in [`supabase/schema.sql`](supabase/schema.sql) and
-[`supabase/seed.sql`](supabase/seed.sql).
-
-## Adding a new insect
-
-1. Add a `Species` object to [`src/data/species.ts`](src/data/species.ts) with a
-   unique `id`, `number`, `code` (`MUMM-09`), names, story, status, habitat,
-   colors and generalised `location`.
-2. Add its illustration to `src/components/SpeciesArt.tsx` and register it in the
-   `ART` map at the bottom of the file.
-3. Add the ID to the `SpeciesId` union and set a `habitatGroup`.
-4. Run `npm run stickers` to regenerate QR PNGs, the printable sheet and the
-   app's static QR map.
-5. The collection, map, detail page and REST `/insects` endpoint pick it up
-   automatically. Search/filter counts and the map marker are derived from the
-   data.
-6. Update the hard-coded “8 kleepsu” marketing copy if the set size changes, and
-   regenerate `supabase/seed.sql` if you use the optional Supabase variant.
-
-## Scripts
-
-```bash
-npm run dev        # Expo web dev server (local demo backend)
-npm start          # Expo dev server (iOS / Android / web)
-npm run web        # same as dev
-npm run android    # open on Android
-npm run ios        # open on iOS (macOS)
+npm start          # Expo dev server for iOS / Android / web
+npm run web        # web only
 npm run typecheck  # TypeScript
-npm test           # QR parser + REST API integration tests
-npm run api        # local REST backend on :8787
-npm run stickers   # QR images, printable sheet, QR asset manifest
-npm run map        # rebuild src/data/estoniaMap.ts from GeoJSON
+npm test           # 15 logic/data tests
 npm run build      # static web export to dist/
-npm run preview    # serve dist/ at http://localhost:4173
 ```
 
-After `npm run build`, `npm run preview` serves the static export. Netlify and
-Vercel configs are included.
+### First 60 seconds
+
+1. Read the three onboarding steps and tap **Open the snack bar**.
+2. The first customer is always a Ladybug. Her order is **Aphid Mash**.
+3. Pick Aphid Mash, press and hold the prep station until the ring fills.
+4. Tap the Ladybug. Her card gets a green **SERVE** badge when your snack matches.
+5. Serve three Ladybugs to finish the tutorial and unlock the wider meadow menu.
+6. Every first correct serve adds a recipe card to the **Journal**.
+7. The **Mystery** pill tells you how many serves remain until the next special customer.
+
+### Reset
+
+**Journal → Reset all progress** clears the local save and reopens the tutorial.
+Save key: `bug-snack-bar.save.v1`.
+
+## Screens
+
+### Counter
+
+The main loop. The meadow backdrop changes with the customer count; the stage holds one to three customer cards. The combo jar drains in real time, while prep, serving and customer patience pause when you leave the tab or open a modal.
+
+![Counter](docs/preview-counter.png)
+
+### Prep and serve
+
+Match the order bubble. The matching customer is outlined in green and gets a **SERVE** badge as soon as the snack is ready. The recipe tray teases locked foods and their serve thresholds.
+
+### Mystery Customer
+
+Three clues, three snack options. Correct answers pay 25–100 crumbs and may unlock a rare recipe card early. Every tenth mystery at worst is a guaranteed rare.
+
+![Mystery Customer](docs/preview-mystery.png)
+
+### Upgrades
+
+| Track | Effect | Max | Costs |
+| --- | --- | --- | --- |
+| Faster Prep | −10% prep time per level | 5 | 50, 100, 200, 400, 800 |
+| Better Tips | +20% crumbs per level | 5 | 75, 150, 300, 600, 1200 |
+| More Seats | +1 customer seat per level | 2 | 100, 300 |
+
+The seat track caps at three seats, so it has two purchases.
+
+![Upgrades](docs/preview-upgrades.png)
+
+### Journal
+
+Twelve cards. Locked cards use a faint silhouette and a lock; unlocked cards show the original vector illustration, the real diet, a fun fact and the conservation status.
+
+![Journal](docs/preview-journal.png)
+
+![Recipe card](docs/preview-recipe.png)
+
+## Tech
+
+| Area | Choice |
+| --- | --- |
+| Runtime | React Native 0.88 + Expo SDK 58 |
+| Language | TypeScript |
+| Navigation | React Navigation bottom tabs |
+| State | Zustand (game store) |
+| Persistence | AsyncStorage (JSON) |
+| Animation | React Native `Animated` |
+| Art | Hand-built `react-native-svg` illustrations |
+| Audio | `expo-audio` + generated WAV SFX |
+| Haptics | `expo-haptics` |
+| Fonts | Fredoka + Space Grotesk via `@expo-google-fonts` |
+| Tests | Node test runner + `tsx` |
+
+### Why Expo instead of Unity?
+
+The brief recommended Unity 2D, but the project already ships through Expo and the working demo has to run in this environment on iOS, Android and the web. The MVP is UI-and-timing driven rather than physics- or sprite-engine driven, so React Native is a better fit for this iteration: one TypeScript codebase, an instantly testable browser build, and no native toolchain requirement. The data and logic are isolated enough to port if the product later moves to Unity.
+
+### Spec resolutions
+
+- **8 recipes, not 6.** The 12-species roster requires Sap Drop for the cicada and a no-food order for the adult luna moth. Those are implemented as two special recipes. All recipes use the same MVP hold-to-prep interaction; `Food.futureAction` preserves the intended future mini-action.
+- **Capacity capped at 3.** The capacity upgrade has two levels (1 → 2 → 3 seats) so the “up to 3 customers” requirement wins over the third 900-crumb cost entry.
+- **Pity is visible.** The Mystery modal shows the guaranteed-rare counter so the drop table does not feel arbitrary.
+- **Mystery can reveal locked species early.** A rare card can arrive before that species’ normal serve unlock. Rarity is about the gacha pool, not the regular customer rotation.
+
+More detail: [docs/DESIGN_NOTES.md](docs/DESIGN_NOTES.md).
 
 ## Project structure
 
 ```text
-App.tsx                     Font loading, auth gate, web app shell
-app.json                    Expo name, icons, permissions, plugins
+App.tsx                     App shell, fonts, hydration, web frame
+app.json                    Expo config, icons, splash
 src/
-  components/               Design-system UI, species art, map, scanner, reveal
-  data/
-    species.ts              8 species, the canonical seed content
-    estoniaMap.ts           Generated map outline + projection helpers
-    qrAssets.ts             Generated QR image manifest
-  i18n/                     Estonian dictionary and t() helper
-  lib/
-    authStore.ts            Zustand auth store + hydrated session
-    collectionStore.ts      Scans, collection mutations
-    backend.ts              Local/REST selection
-    localBackend.ts         AsyncStorage implementation
-    restBackend.ts          REST client
-    qr.ts                   Tolerant QR/deep-link parser
-    useCollectionSummary.ts Derived collection selectors + date helpers
-  navigation/               Bottom tabs, native stack, custom tab bar
-  screens/                  Auth, Home, Collection, Detail, Scan, Map, Profile,
-                            Stickers, Game
-  theme/                    Colors, type scale, spacing, shadows
-  data/game.ts              Field-game sprites, backgrounds and bonus creatures
-  components/Game*.tsx      Camera backdrop, 2.5D critter, field backdrop
-server/index.mjs            Demo REST API (JSON storage, token sessions)
-scripts/
-  generate-stickers.mjs     QR PNGs + printable A4 sheet (SSR illustrations)
-  generate-map.mjs          GeoJSON → branded SVG paths
-supabase/                   Optional Postgres schema and seed SQL
-tests/                      QR parser and REST end-to-end tests
-public/                     Print sheet, QR PNGs, print fonts
-assets/                     App icons, splash, QR images
-legacy-web/                 Earlier Vite prototype, preserved outside the build
+  components/               UI, brands, bug/food art, game widgets, modals
+    BugArt.tsx              12 original vector bug illustrations
+    FoodIcon.tsx            8 original snack illustrations
+    MeadowBackdrop.tsx      Meadow scene
+    CustomerCard.tsx        Order bubble, patience, happy/sad states
+    PrepStation.tsx         Recipe tray + hold-to-fill interaction
+    ComboJar.tsx            Honey jar combo meter
+    MysteryModal.tsx        Clues, 3 choices, result card, pity
+    OnboardingModal.tsx     3-step tutorial
+    GameHeader, TabBar, ToastHost, AnnouncementBanner, UI
+  screens/                  Counter, Upgrades, Journal (recipe cards + detail modal)
+  game/
+    data.ts                 12 bugs, 8 foods, 3 upgrades, constants
+    types.ts                Pure data types
+    logic.ts                Economy, combo, unlock, gacha, formatting
+    store.ts                Zustand game state, spawning, persistence
+    sfx.ts                  Audio layer
+  navigation/               Bottom tabs
+  screens/                  Counter, Upgrades, Journal
+  theme/                    Palette, type scale, shadows
+  lib/                      Toast store
+assets/
+  icon.png, splash-icon.png, adaptive-icon.png, favicon.png
+  sfx/                      6 generated WAV cues
+docs/                       Screenshots + design notes
+tests/                      Data and logic tests
 ```
 
-## Technical decisions
+## Game systems
 
-**Why Expo / React Native?** One TypeScript codebase covers iOS, Android and the
-web demo, and Expo supplies maintained camera, location, font, haptics and
-speech modules with sensible permission handling. It is the fastest path from a
-physical-sticker idea to a testable app on a real phone.
+- **Customer spawner:** weighted toward recently unlocked species, avoids the same bug when possible, respects unlocked food, and fills seats up to capacity.
+- **Prep:** hold-to-fill progress is local to the station; releasing early pauses, it does not reset. Prep time is applied live from the speed upgrade.
+- **Serve validation:** compares the ready food id to the customer’s preferred food. A wrong serve consumes the snack, breaks combo and makes the bug sad.
+- **Combo:** 8-second window, frozen while the Counter tab is unfocused or a modal is open.
+- **Persistence:** every progression event writes a compact JSON snapshot. Customers, active combo and currently prepared food are session state and are not persisted.
+- **Education:** every bug card is sourced from the same data object used by the game, so the text cannot drift from the mechanic.
 
-**State:** Zustand keeps auth and collection state small, explicit and testable.
-The backend interface is transport-agnostic, so swapping the demo store for
-Supabase does not touch the screens.
+## Save data
 
-**QR:** `expo-camera` handles native barcode scanning. On the web, where barcode
-support varies, the app uses `getUserMedia` + `jsQR` and falls back to manual
-code entry. The scanner is always usable even when the camera is denied.
+```json
+{
+  "version": 1,
+  "crumbs": 86,
+  "serves": 12,
+  "wrongServes": 0,
+  "upgrades": { "speed": 1, "tips": 0, "capacity": 1 },
+  "recipes": { "ladybug": { "unlocked": true, "served": 5 } },
+  "servesUntilMystery": 8,
+  "mysteriesSeen": 2,
+  "pity": 1,
+  "tutorialSeen": true,
+  "soundOn": true,
+  "maxCombo": 7,
+  "mysteriesSolved": 1,
+  "scanBoosts": {}
+}
+```
 
-**Map:** The web build uses a custom, offline SVG map of Estonia projected from
-public GeoJSON — no tile server, no API key, no network dependency, and a visual
-language that matches the sticker album. Native builds use `react-native-maps`
-with the same markers, selected radius and user-location dot.
+## Testing
 
-**Välitöö:** The field game uses the real camera where available and falls back
-to three hand-built backdrops. The creatures are 2D assets placed in a layered
-perspective scene with drag parallax, depth-dependent scale, shadows and gentle
-idle motion. Catches go through the same `recordScan(..., 'game')` path as QR
-scans, so the collection, progress and backend stay in sync.
+```bash
+npm test
+```
 
-**Data:** All eight species, vector illustrations and stories are original project
-content. The six ink nature drawings used by the field game were supplied for
-this project and processed into transparent, tinted sprites. Locations are
-deliberately generalised. The red-list statuses are educational context, not an
-official conservation record.
+The 15 tests cover:
 
-## Accessibility
+- seed-data integrity and food/unlock consistency
+- combo thresholds and reward formula
+- prep-time and upgrade math
+- seat capacity cap
+- unlock schedules
+- customer spawn validity
+- Mystery rarity odds and pity
+- rare candidates before normal unlock
+- three-choice option generation
+- reward bounds and number formatting
 
-- Every illustration has an accessible name when it conveys content; decorative
-  copies are hidden from assistive technology.
-- Interactive controls are at least 42–52 px tall and carry Estonian
-  `accessibilityLabel`s.
-- The collection communicates locked/unlocked state in text, not colour alone.
-- Progress bars and rings expose `accessibilityValue`.
-- Motion is decorative; the core flow remains usable without animation.
-- Text and UI colours target readable contrast on the warm paper palette.
+The web build and the full interaction flow were also exercised in a browser:
+onboarding → prep → serve → combo → Mystery Customer → Journal detail → upgrade purchase → reset.
 
-## Limitations
+## Deploying the web build
 
-- The demo backend is device-local and not suitable for real accounts.
-- The bundled REST server stores data in a JSON file and uses simple bearer
-  tokens; use the Supabase schema for production.
-- The web build cannot access a camera over plain HTTP on a LAN address; use
-  localhost or HTTPS.
-- Native map tiles/provider availability depends on the platform and a Google
-  Maps key for standalone Android builds.
-- Sighting areas are educational approximations, not live observations.
+```bash
+npm run build
+npx serve dist
+```
+
+`netlify.toml` and `vercel.json` are included. The app is a single-page static build.
+
+## Scope and next steps
+
+Intentionally out of MVP scope:
+
+- multiple biomes
+- real camera scanning (stub wired)
+- social features
+- monetisation
+- seasonal events
+- cloud save
+
+The scan stub calls the store’s `scanBoost(bugId)` which increases that species’ Mystery Customer weight by 2× when a future scanner is connected.
 
 ## Credits
 
-- Species text and illustrations: original content for this project, informed by
-  the Estonian Red List and eElurikkus. The ink field-game drawings were supplied
-  for the project and adapted into transparent sprites.
-- Logo: supplied as `assets/brand/logo1.svg`, adapted here for the in-app mark,
-  app icon, adaptive icon, splash screen and favicon.- Map outline: [georgique/world-geojson](https://github.com/georgique/world-geojson) (ISC).
-- Typefaces: [Fraunces](https://fonts.google.com/specimen/Fraunces) and
-  [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) via
-  `@expo-google-fonts`.
-- Icons: Ionicons via `@expo/vector-icons`.
-
-Demo project for EKA, 2026.
+- Game design, writing, illustration and code: original project work for EKA, 2026.
+- Bug facts informed by general entomology sources and conservation status categories (LC / VU / EN).
+- Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka) and [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk).
+- Icons: Ionicons.

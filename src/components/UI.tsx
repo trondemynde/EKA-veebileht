@@ -1,458 +1,218 @@
-import React, { ReactNode, useEffect, useRef, useState } from 'react';
+import React, { ReactNode, useEffect, useRef } from 'react';
 import {
-  ActivityIndicator,
   Animated,
-  KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
-  type KeyboardTypeOptions,
   type StyleProp,
-  type TextInputProps,
-  type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import Svg, { Circle } from 'react-native-svg';
-import {
-  colors,
-  fonts,
-  layout,
-  radius,
-  shadow,
-  shadowSoft,
-  type,
-} from '../theme';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { colors, fonts, layout, radius, shadow, shadowSoft, shadowTiny, type } from '../theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-export function Icon({
-  name,
-  size = 20,
-  color = colors.ink,
-}: {
-  name: IconName;
-  size?: number;
-  color?: string;
-}) {
-  return <Ionicons name={name} size={size} color={color} />;
-}
-
-export function Screen({
-  children,
-  scroll = true,
-  contentStyle,
-  style,
-  padBottom = true,
-}: {
-  children: ReactNode;
-  scroll?: boolean;
-  contentStyle?: StyleProp<ViewStyle>;
-  style?: StyleProp<ViewStyle>;
-  padBottom?: boolean;
-}) {
-  const insets = useSafeAreaInsets();
-  const paddingBottom = padBottom ? layout.tabBarHeight + insets.bottom + 28 : insets.bottom;
+export function Page({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <SafeAreaView style={[styles.screen, style]} edges={['top']}>
-      {scroll ? (
-        <ScrollView
-          style={styles.flex}
-          contentContainerStyle={[
-            styles.scrollContent,
-            { paddingBottom },
-            contentStyle,
-          ]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {children}
-        </ScrollView>
-      ) : (
-        <View style={[styles.flex, contentStyle]}>{children}</View>
-      )}
+    <SafeAreaView style={[styles.page, style]} edges={['top']}>
+      {children}
     </SafeAreaView>
   );
 }
 
-export function PageHeader({
-  kicker,
-  title,
-  subtitle,
-  right,
-}: {
-  kicker?: string;
-  title: string;
-  subtitle?: string;
-  right?: ReactNode;
-}) {
-  return (
-    <View style={styles.pageHeader}>
-      <View style={styles.flex}>
-        {kicker ? <Text style={type.label}>{kicker}</Text> : null}
-        <Text style={[type.displayL, styles.pageTitle]}>{title}</Text>
-        {subtitle ? <Text style={[type.body, styles.pageSubtitle]}>{subtitle}</Text> : null}
-      </View>
-      {right}
-    </View>
-  );
-}
-
-export function BackHeader({
-  onBack,
-  title,
-  right,
-}: {
-  onBack: () => void;
-  title?: string;
-  right?: ReactNode;
-}) {
-  return (
-    <View style={styles.backHeader}>
-      <IconButton name="arrow-back" onPress={onBack} label="Tagasi" />
-      <Text style={styles.backTitle} numberOfLines={1}>
-        {title ?? ''}
-      </Text>
-      <View style={styles.backRight}>{right}</View>
-    </View>
-  );
-}
-
-export function IconButton({
-  name,
-  onPress,
-  label,
-  variant = 'light',
-  size = 20,
+export function ScrollPage({
+  children,
+  contentStyle,
   style,
 }: {
-  name: IconName;
-  onPress: () => void;
-  label: string;
-  variant?: 'light' | 'dark' | 'plain';
-  size?: number;
+  children: ReactNode;
+  contentStyle?: StyleProp<ViewStyle>;
   style?: StyleProp<ViewStyle>;
 }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.iconButton,
-        variant === 'dark' && styles.iconButtonDark,
-        variant === 'plain' && styles.iconButtonPlain,
-        pressed && styles.pressed,
-        style,
-      ]}
-      hitSlop={6}
-    >
-      <Ionicons
-        name={name}
-        size={size}
-        color={variant === 'dark' ? colors.card : colors.ink}
-      />
-    </Pressable>
+    <Page style={style}>
+      <ScrollView
+        contentContainerStyle={[styles.scrollContent, contentStyle]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {children}
+      </ScrollView>
+    </Page>
   );
 }
 
 export function Button({
   label,
   onPress,
-  variant = 'primary',
   icon,
   iconRight,
-  loading,
+  variant = 'primary',
   disabled,
   style,
-  fullWidth = true,
+  compact,
 }: {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'dark' | 'ghost' | 'danger';
   icon?: IconName;
   iconRight?: IconName;
-  loading?: boolean;
+  variant?: 'primary' | 'secondary' | 'dark' | 'ghost' | 'danger';
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
-  fullWidth?: boolean;
+  compact?: boolean;
 }) {
-  const isDarkText = variant === 'secondary';
-  const foreground =
-    variant === 'primary'
-      ? colors.card
+  const textColor =
+    variant === 'primary' || variant === 'dark'
+      ? variant === 'dark'
+        ? colors.white
+        : colors.cocoa
       : variant === 'danger'
-        ? colors.redDeep
-        : variant === 'dark'
-          ? colors.card
-          : colors.ink;
+        ? colors.coralDeep
+        : colors.cocoa;
   return (
     <Pressable
+      onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: Boolean(disabled || loading), busy: Boolean(loading) }}
-      onPress={onPress}
-      disabled={disabled || loading}
+      accessibilityState={{ disabled: Boolean(disabled) }}
       style={({ pressed }) => [
         styles.button,
-        fullWidth && styles.buttonFull,
+        compact && styles.buttonCompact,
         variant === 'primary' && styles.buttonPrimary,
         variant === 'secondary' && styles.buttonSecondary,
         variant === 'dark' && styles.buttonDark,
         variant === 'ghost' && styles.buttonGhost,
         variant === 'danger' && styles.buttonDanger,
-        pressed && styles.buttonPressed,
-        (disabled || loading) && styles.buttonDisabled,
+        disabled && styles.buttonDisabled,
+        pressed && !disabled && styles.pressed,
         style,
       ]}
     >
-      {loading ? (
-        <ActivityIndicator size="small" color={foreground} />
-      ) : icon ? (
-        <Ionicons name={icon} size={18} color={foreground} />
-      ) : null}
-      <Text style={[type.button, { color: foreground }, isDarkText && styles.buttonBold]}>
-        {label}
-      </Text>
-      {iconRight ? <Ionicons name={iconRight} size={17} color={foreground} /> : null}
+      {icon ? <Ionicons name={icon} size={18} color={textColor} /> : null}
+      <Text style={[type.button, styles.buttonText, { color: textColor }]}>{label}</Text>
+      {iconRight ? <Ionicons name={iconRight} size={17} color={textColor} /> : null}
     </Pressable>
   );
 }
 
-export function Chip({
+export function IconButton({
+  icon,
+  onPress,
   label,
   active,
-  onPress,
-  count,
-  icon,
+  size = 19,
+  style,
 }: {
+  icon: IconName;
+  onPress: () => void;
   label: string;
   active?: boolean;
-  onPress: () => void;
-  count?: number;
-  icon?: IconName;
+  size?: number;
+  style?: StyleProp<ViewStyle>;
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: Boolean(active) }}
-      accessibilityLabel={label}
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: active }}
       style={({ pressed }) => [
-        styles.chip,
-        active && styles.chipActive,
+        styles.iconButton,
+        active && styles.iconButtonActive,
         pressed && styles.pressed,
+        style,
       ]}
+      hitSlop={5}
     >
-      {icon ? (
-        <Ionicons name={icon} size={14} color={active ? colors.card : colors.inkSoft} />
-      ) : null}
-      <Text style={[styles.chipLabel, active && styles.chipLabelActive]}>{label}</Text>
-      {typeof count === 'number' ? (
-        <Text style={[styles.chipCount, active && styles.chipCountActive]}>{count}</Text>
-      ) : null}
+      <Ionicons name={icon} size={size} color={active ? colors.white : colors.cocoa} />
     </Pressable>
   );
 }
 
-export function Badge({
+export function Tag({
   label,
-  color = colors.forest,
-  background = colors.sageLight,
-  dot = false,
+  color = colors.cocoaSoft,
+  background = colors.creamDeep,
+  icon,
+  style,
 }: {
   label: string;
   color?: string;
   background?: string;
-  dot?: boolean;
+  icon?: IconName;
+  style?: StyleProp<ViewStyle>;
 }) {
   return (
-    <View style={[styles.badge, { backgroundColor: background }]}>
-      {dot ? <View style={[styles.badgeDot, { backgroundColor: color }]} /> : null}
-      <Text style={[styles.badgeText, { color }]}>{label}</Text>
+    <View style={[styles.tag, { backgroundColor: background }, style]}>
+      {icon ? <Ionicons name={icon} size={10} color={color} /> : null}
+      <Text style={[styles.tagText, { color }]}>{label}</Text>
     </View>
   );
 }
 
 export function ProgressBar({
   value,
-  total,
-  color = colors.forest,
-  track = colors.paperDeep,
   height = 8,
+  color = colors.honey,
+  track = colors.creamDeep,
+  style,
 }: {
   value: number;
-  total: number;
-  color?: string;
-  track?: string;
   height?: number;
-}) {
-  const pct = total ? Math.max(0, Math.min(1, value / total)) : 0;
-  return (
-    <View
-      style={[styles.progressTrack, { backgroundColor: track, height }]}
-      accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max: total, now: value }}
-    >
-      <View
-        style={[
-          styles.progressFill,
-          { backgroundColor: color, width: `${pct * 100}%` as unknown as number, height },
-        ]}
-      />
-    </View>
-  );
-}
-
-export function ProgressRing({
-  value,
-  total,
-  size = 94,
-  stroke = 7,
-  color = colors.forest,
-  track = colors.paperDeep,
-  label,
-  caption,
-  dark = false,
-}: {
-  value: number;
-  total: number;
-  size?: number;
-  stroke?: number;
   color?: string;
   track?: string;
-  label?: string;
-  caption?: string;
-  dark?: boolean;
+  style?: StyleProp<ViewStyle>;
 }) {
-  const radiusValue = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radiusValue;
-  const pct = total ? Math.max(0, Math.min(1, value / total)) : 0;
+  const pct = Math.max(0, Math.min(1, value));
   return (
     <View
-      style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
+      style={[{ height, backgroundColor: track, borderRadius: height, overflow: 'hidden' }, style]}
       accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max: total, now: value }}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}
     >
-      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-        <Circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radiusValue}
-          fill="none"
-          stroke={track}
-          strokeWidth={stroke}
-        />
-        <Circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radiusValue}
-          fill="none"
-          stroke={color}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={`${circumference} ${circumference}`}
-          strokeDashoffset={circumference * (1 - pct)}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        />
-      </Svg>
-      <Text style={[styles.ringValue, dark && { color: colors.card }]}>
-        {label ?? `${value}`}
-      </Text>
-      {caption ? (
-        <Text style={[styles.ringCaption, dark && { color: colors.sage }]}>{caption}</Text>
-      ) : null}
+      <View style={{ width: `${pct * 100}%`, height, backgroundColor: color, borderRadius: height }} />
     </View>
   );
 }
 
-export function Field({
-  label,
-  value,
-  onChangeText,
-  placeholder,
-  secure,
-  error,
-  icon,
-  keyboardType,
-  autoCapitalize = 'none',
-  ...rest
-}: {
-  label: string;
-  value: string;
-  onChangeText: (value: string) => void;
-  placeholder?: string;
-  secure?: boolean;
-  error?: string | null;
-  icon?: IconName;
-  keyboardType?: KeyboardTypeOptions;
-  autoCapitalize?: TextInputProps['autoCapitalize'];
-} & Omit<TextInputProps, 'value' | 'onChangeText' | 'placeholder'>) {
-  const [visible, setVisible] = useState(false);
+export function CrumbIcon({ size = 18 }: { size?: number }) {
   return (
-    <View style={styles.field}>
-      <Text style={styles.fieldLabel}>{label}</Text>
-      <View style={[styles.fieldBox, error && styles.fieldBoxError]}>
-        {icon ? <Ionicons name={icon} size={18} color={colors.muted} /> : null}
-        <TextInput
-          {...rest}
-          value={value}
-          onChangeText={onChangeText}
-          placeholder={placeholder}
-          placeholderTextColor={colors.mutedLight}
-          secureTextEntry={secure && !visible}
-          keyboardType={keyboardType}
-          autoCapitalize={autoCapitalize}
-          style={styles.input}
-          accessibilityLabel={label}
-          selectionColor={colors.red}
-          autoCorrect={false}
-        />
-        {secure ? (
-          <Pressable
-            onPress={() => setVisible((current) => !current)}
-            accessibilityRole="button"
-            accessibilityLabel={visible ? 'Peida parool' : 'Näita parooli'}
-            hitSlop={10}
-          >
-            <Ionicons
-              name={visible ? 'eye-off-outline' : 'eye-outline'}
-              size={19}
-              color={colors.muted}
-            />
-          </Pressable>
-        ) : null}
-      </View>
-      {error ? <Text style={styles.fieldError}>{error}</Text> : null}
-    </View>
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M12 2.8c5.4 0 9.5 4.1 9.5 9.2 0 5.3-4.2 9.2-9.7 9.2-5.5 0-9.3-3.7-9.3-9.1C2.5 6.8 6.7 2.8 12 2.8Z"
+        fill={colors.gold}
+        stroke={colors.cocoa}
+        strokeWidth="1.7"
+      />
+      <Circle cx="8.3" cy="9" r="1.25" fill={colors.cocoa} />
+      <Circle cx="14.8" cy="7.5" r="1.05" fill={colors.cocoa} />
+      <Circle cx="16.2" cy="14.5" r="1.25" fill={colors.cocoa} />
+      <Circle cx="9.7" cy="16.1" r="1.05" fill={colors.cocoa} />
+      <Circle cx="12.3" cy="11.8" r="0.8" fill={colors.cocoa} opacity="0.55" />
+    </Svg>
   );
 }
 
-export function EmptyState({
-  icon = 'leaf-outline',
-  title,
-  body,
-  action,
+export function CrumbPill({
+  value,
+  small = false,
+  style,
 }: {
-  icon?: IconName;
-  title: string;
-  body: string;
-  action?: ReactNode;
+  value: string;
+  small?: boolean;
+  style?: StyleProp<ViewStyle>;
 }) {
   return (
-    <View style={styles.empty}>
-      <View style={styles.emptyIcon}>
-        <Ionicons name={icon} size={28} color={colors.forest} />
-      </View>
-      <Text style={styles.emptyTitle}>{title}</Text>
-      <Text style={styles.emptyBody}>{body}</Text>
-      {action ? <View style={styles.emptyAction}>{action}</View> : null}
+    <View style={[styles.crumbPill, small && styles.crumbPillSmall, style]}>
+      <CrumbIcon size={small ? 15 : 18} />
+      <Text style={[styles.crumbText, small && styles.crumbTextSmall]}>{value}</Text>
     </View>
   );
 }
@@ -460,44 +220,20 @@ export function EmptyState({
 export function SectionTitle({
   kicker,
   title,
-  action,
+  right,
 }: {
   kicker?: string;
   title: string;
-  action?: ReactNode;
+  right?: ReactNode;
 }) {
   return (
-    <View style={styles.sectionTitle}>
+    <View style={styles.sectionTitleRow}>
       <View style={styles.flex}>
         {kicker ? <Text style={type.label}>{kicker}</Text> : null}
-        <Text style={[type.displayS, styles.sectionTitleText]}>{title}</Text>
+        <Text style={[type.displayM, styles.sectionTitle]}>{title}</Text>
       </View>
-      {action}
+      {right}
     </View>
-  );
-}
-
-export function LinkButton({
-  label,
-  onPress,
-  icon = 'arrow-forward',
-  color = colors.forest,
-}: {
-  label: string;
-  onPress: () => void;
-  icon?: IconName;
-  color?: string;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="link"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.linkButton, pressed && styles.pressed]}
-    >
-      <Text style={[styles.linkLabel, { color }]}>{label}</Text>
-      <Ionicons name={icon} size={15} color={color} />
-    </Pressable>
   );
 }
 
@@ -505,10 +241,46 @@ export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.divider, style]} />;
 }
 
+export function ModalShell({
+  visible,
+  onClose,
+  children,
+  dismissable = true,
+  cardStyle,
+  align = 'center',
+}: {
+  visible: boolean;
+  onClose: () => void;
+  children: ReactNode;
+  dismissable?: boolean;
+  cardStyle?: StyleProp<ViewStyle>;
+  align?: 'center' | 'bottom';
+}) {
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+      statusBarTranslucent
+    >
+      <View style={[styles.modalRoot, align === 'bottom' && styles.modalRootBottom]}>
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={dismissable ? onClose : undefined}
+          accessibilityRole="button"
+          accessibilityLabel="Close dialog"
+        />
+        <View style={[styles.modalCard, cardStyle]}>{children}</View>
+      </View>
+    </Modal>
+  );
+}
+
 export function FadeIn({
   children,
   delay = 0,
-  distance = 12,
+  distance = 10,
   style,
 }: {
   children: ReactNode;
@@ -520,7 +292,7 @@ export function FadeIn({
   useEffect(() => {
     const animation = Animated.timing(progress, {
       toValue: 1,
-      duration: 460,
+      duration: 420,
       delay,
       useNativeDriver: Platform.OS !== 'web',
     });
@@ -549,403 +321,151 @@ export function FadeIn({
   );
 }
 
-export function ModalShell({
-  visible,
-  onClose,
-  children,
-  dismissable = true,
-  style,
-}: {
-  visible: boolean;
-  onClose: () => void;
-  children: ReactNode;
-  dismissable?: boolean;
-  style?: StyleProp<ViewStyle>;
-}) {
-  return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-      statusBarTranslucent
-    >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.modalRoot}
-      >
-        <Pressable
-          style={styles.modalOverlay}
-          onPress={dismissable ? onClose : undefined}
-          accessibilityLabel="Sulge"
-          accessibilityRole="button"
-        />
-        <View style={[styles.modalCard, style]}>{children}</View>
-      </KeyboardAvoidingView>
-    </Modal>
-  );
-}
-
-export function ConfirmDialog({
-  visible,
+export function EmptyState({
+  icon = 'leaf-outline',
   title,
   body,
-  confirmLabel,
-  cancelLabel = 'Tühista',
-  danger = false,
-  onCancel,
-  onConfirm,
 }: {
-  visible: boolean;
+  icon?: IconName;
   title: string;
   body: string;
-  confirmLabel: string;
-  cancelLabel?: string;
-  danger?: boolean;
-  onCancel: () => void;
-  onConfirm: () => void;
 }) {
   return (
-    <ModalShell visible={visible} onClose={onCancel} style={styles.confirmCard}>
-      <View style={styles.confirmMark}>
-        <Ionicons
-          name={danger ? 'warning-outline' : 'help-circle-outline'}
-          size={24}
-          color={danger ? colors.red : colors.forest}
-        />
+    <View style={styles.empty}>
+      <View style={styles.emptyIcon}>
+        <Ionicons name={icon} size={25} color={colors.leafDeep} />
       </View>
-      <Text style={[type.displayS, styles.confirmTitle]}>{title}</Text>
-      <Text style={[type.body, styles.confirmBody]}>{body}</Text>
-      <View style={styles.confirmActions}>
-        <Button
-          label={cancelLabel}
-          onPress={onCancel}
-          variant="secondary"
-          style={styles.confirmButton}
-        />
-        <Button
-          label={confirmLabel}
-          onPress={onConfirm}
-          variant={danger ? 'danger' : 'primary'}
-          style={styles.confirmButton}
-        />
-      </View>
-    </ModalShell>
-  );
-}
-
-export function Skeleton({
-  width,
-  height,
-  style,
-}: {
-  width?: number | `${number}%`;
-  height: number;
-  style?: StyleProp<ViewStyle>;
-}) {
-  const opacity = useRef(new Animated.Value(0.55)).current;
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 720,
-          useNativeDriver: Platform.OS !== 'web',
-        }),
-        Animated.timing(opacity, {
-          toValue: 0.55,
-          duration: 720,
-          useNativeDriver: Platform.OS !== 'web',
-        }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [opacity]);
-  return (
-    <Animated.View
-      style={[
-        styles.skeleton,
-        { width: width ?? '100%', height, opacity },
-        style,
-      ]}
-    />
+      <Text style={[type.displayS, styles.emptyTitle]}>{title}</Text>
+      <Text style={[type.bodySmall, styles.emptyBody]}>{body}</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  screen: {
+  page: {
     flex: 1,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.cream,
   },
   scrollContent: {
     paddingHorizontal: layout.screenPadding,
     paddingTop: 10,
-  },
-  pageHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 14,
-    paddingTop: 12,
-    paddingBottom: 18,
-  },
-  pageTitle: {
-    marginTop: 5,
-  },
-  pageSubtitle: {
-    marginTop: 10,
-    maxWidth: 360,
-  },
-  backHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 8,
-    gap: 10,
-  },
-  backTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontFamily: fonts.semibold,
-    fontSize: 14,
-    color: colors.inkSoft,
-  },
-  backRight: {
-    minWidth: 42,
-    alignItems: 'flex-end',
-  },
-  iconButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  iconButtonDark: {
-    backgroundColor: colors.forest,
-    borderColor: colors.forest,
-  },
-  iconButtonPlain: {
-    backgroundColor: 'transparent',
-    borderColor: 'transparent',
-  },
-  pressed: {
-    opacity: 0.65,
+    paddingBottom: layout.tabBarHeight + 40,
   },
   button: {
-    minHeight: 52,
+    minHeight: 50,
+    paddingHorizontal: 20,
     borderRadius: radius.pill,
-    paddingHorizontal: 22,
+    borderWidth: 1.5,
+    borderColor: colors.cocoa,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 9,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
+    gap: 8,
+    ...shadowTiny,
   },
-  buttonFull: {
-    alignSelf: 'stretch',
+  buttonCompact: {
+    minHeight: 42,
+    paddingHorizontal: 15,
   },
   buttonPrimary: {
-    backgroundColor: colors.red,
-    borderColor: colors.red,
+    backgroundColor: colors.honey,
   },
   buttonSecondary: {
-    backgroundColor: colors.card,
+    backgroundColor: colors.paper,
     borderColor: colors.lineStrong,
   },
   buttonDark: {
-    backgroundColor: colors.forest,
-    borderColor: colors.forest,
+    backgroundColor: colors.leafDeep,
+    borderColor: colors.cocoa,
   },
   buttonGhost: {
     backgroundColor: 'transparent',
     borderColor: 'transparent',
+    shadowOpacity: 0,
+    elevation: 0,
   },
   buttonDanger: {
-    backgroundColor: colors.redSoft,
-    borderColor: 'rgba(180,60,40,.22)',
-  },
-  buttonPressed: {
-    opacity: 0.78,
-    transform: [{ scale: 0.99 }],
+    backgroundColor: colors.coralSoft,
+    borderColor: colors.coral,
   },
   buttonDisabled: {
-    opacity: 0.5,
+    opacity: 0.45,
   },
-  buttonBold: {
-    fontFamily: fonts.bold,
+  buttonText: {
+    textAlign: 'center',
   },
-  chip: {
-    height: 38,
-    paddingHorizontal: 14,
+  pressed: {
+    opacity: 0.75,
+    transform: [{ scale: 0.985 }],
+  },
+  iconButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.paper,
+    borderWidth: 1.5,
+    borderColor: colors.lineStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadowTiny,
+  },
+  iconButtonActive: {
+    backgroundColor: colors.leafDeep,
+    borderColor: colors.leafDeep,
+  },
+  tag: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     borderRadius: radius.pill,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.line,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  tagText: {
+    fontFamily: fonts.bold,
+    fontSize: 8,
+    lineHeight: 10,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+  crumbPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-  },
-  chipActive: {
-    backgroundColor: colors.forest,
-    borderColor: colors.forest,
-  },
-  chipLabel: {
-    fontFamily: fonts.medium,
-    fontSize: 12.5,
-    color: colors.inkSoft,
-  },
-  chipLabelActive: {
-    color: colors.card,
-  },
-  chipCount: {
-    fontFamily: fonts.semibold,
-    fontSize: 10,
-    color: colors.muted,
-    backgroundColor: colors.paperDeep,
-    borderRadius: 8,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    overflow: 'hidden',
-  },
-  chipCountActive: {
-    backgroundColor: 'rgba(255,255,255,.16)',
-    color: colors.card,
-  },
-  badge: {
-    alignSelf: 'flex-start',
+    backgroundColor: colors.white,
+    borderWidth: 1.5,
+    borderColor: colors.cocoa,
     borderRadius: radius.pill,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
+    ...shadowTiny,
   },
-  badgeDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+  crumbPillSmall: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
   },
-  badgeText: {
-    fontFamily: fonts.semibold,
-    fontSize: 9.5,
-    letterSpacing: 0.7,
-    textTransform: 'uppercase',
-  },
-  progressTrack: {
-    width: '100%',
-    borderRadius: radius.pill,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    borderRadius: radius.pill,
-  },
-  ringValue: {
+  crumbText: {
     fontFamily: fonts.displayBold,
-    fontSize: 27,
-    lineHeight: 30,
-    color: colors.ink,
+    fontSize: 18,
+    lineHeight: 21,
+    color: colors.cocoa,
+    letterSpacing: -0.4,
   },
-  ringCaption: {
-    fontFamily: fonts.semibold,
-    fontSize: 8,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    color: colors.muted,
-    marginTop: 1,
+  crumbTextSmall: {
+    fontSize: 14,
+    lineHeight: 17,
   },
-  field: {
-    marginBottom: 14,
-  },
-  fieldLabel: {
-    ...type.label,
-    color: colors.inkSoft,
-    marginBottom: 7,
-    fontSize: 10,
-  },
-  fieldBox: {
-    minHeight: 52,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.card,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-    gap: 10,
-  },
-  fieldBoxError: {
-    borderColor: colors.red,
-  },
-  input: {
-    flex: 1,
-    fontFamily: fonts.body,
-    fontSize: 15,
-    color: colors.ink,
-    paddingVertical: 14,
-  },
-  fieldError: {
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    color: colors.red,
-    marginTop: 6,
-  },
-  empty: {
-    alignItems: 'center',
-    paddingVertical: 34,
-    paddingHorizontal: 24,
-    borderRadius: radius.lg,
-    backgroundColor: colors.paperSoft,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  emptyIcon: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: colors.sageLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 14,
-  },
-  emptyTitle: {
-    fontFamily: fonts.display,
-    fontSize: 21,
-    color: colors.ink,
-    textAlign: 'center',
-  },
-  emptyBody: {
-    ...type.bodySmall,
-    textAlign: 'center',
-    marginTop: 7,
-    maxWidth: 280,
-  },
-  emptyAction: {
-    marginTop: 18,
-  },
-  sectionTitle: {
+  sectionTitleRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: 14,
-    marginTop: 26,
-    marginBottom: 14,
+    gap: 12,
+    marginTop: 22,
+    marginBottom: 12,
   },
-  sectionTitleText: {
-    marginTop: 4,
-  },
-  linkButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingVertical: 6,
-  },
-  linkLabel: {
-    fontFamily: fonts.semibold,
-    fontSize: 12.5,
+  sectionTitle: {
+    marginTop: 3,
   },
   divider: {
     height: 1,
@@ -953,9 +473,13 @@ const styles = StyleSheet.create({
   },
   modalRoot: {
     flex: 1,
-    justifyContent: 'center',
     alignItems: 'center',
-    padding: 22,
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalRootBottom: {
+    justifyContent: 'flex-end',
+    padding: 0,
   },
   modalOverlay: {
     position: 'absolute',
@@ -968,44 +492,36 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 440,
-    borderRadius: radius.lg,
-    backgroundColor: colors.card,
-    padding: 24,
+    backgroundColor: colors.paper,
+    borderRadius: radius.xl,
+    borderWidth: 2,
+    borderColor: colors.cocoa,
+    padding: 20,
     ...shadow,
   },
-  confirmCard: {
-    maxWidth: 380,
+  empty: {
+    backgroundColor: colors.paper,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    padding: 25,
     alignItems: 'center',
   },
-  confirmMark: {
+  emptyIcon: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: colors.paperSoft,
+    backgroundColor: colors.leafSoft,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 14,
+    marginBottom: 10,
   },
-  confirmTitle: {
+  emptyTitle: {
     textAlign: 'center',
   },
-  confirmBody: {
+  emptyBody: {
     textAlign: 'center',
-    marginTop: 9,
-    fontSize: 13.5,
-    lineHeight: 20,
-  },
-  confirmActions: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 22,
-    alignSelf: 'stretch',
-  },
-  confirmButton: {
-    flex: 1,
-  },
-  skeleton: {
-    borderRadius: radius.sm,
-    backgroundColor: colors.paperDeep,
+    marginTop: 5,
+    maxWidth: 290,
   },
 });

@@ -1,0 +1,470 @@
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import * as Haptics from 'expo-haptics';
+import { GameHeader } from '../components/GameHeader';
+import { Button, CrumbIcon, FadeIn, ScrollPage, SectionTitle, Tag } from '../components/UI';
+import { UPGRADES, UPGRADE_IDS } from '../game/data';
+import {
+  capacityFor,
+  effectForLevel,
+  isUpgradeMaxed,
+  upgradeCost,
+} from '../game/logic';
+import { useGameStore } from '../game/store';
+import { playSfx } from '../game/sfx';
+import { useToastStore } from '../lib/toastStore';
+import { colors, fonts, radius, shadowSoft, shadowTiny, type } from '../theme';
+import { Platform } from 'react-native';
+
+const ICONS = {
+  speed: 'flash' as const,
+  tips: 'cash' as const,
+  capacity: 'people' as const,
+};
+
+export function UpgradesScreen() {
+  const game = useGameStore();
+  const showToast = useToastStore((state) => state.show);
+
+  const toggleSound = () => {
+    const next = !game.soundOn;
+    game.toggleSound();
+    playSfx('tap');
+  };
+
+  const scanStub = () => {
+    showToast(
+      'Bug scanning is coming soon. It will boost that species’ Mystery Customer odds.',
+      'honey'
+    );
+  };
+
+  const buy = (track: (typeof UPGRADE_IDS)[number]) => {
+    const result = game.buyUpgrade(track);
+    if (!result.ok) {
+      if (result.reason === 'max') {
+        showToast(`${UPGRADES[track].name} is already maxed out.`, 'default');
+      } else {
+        const cost = upgradeCost(track, game.upgrades[track]) ?? 0;
+        showToast(`You need ${Math.max(0, cost - game.crumbs)} more crumbs.`, 'error');
+      }
+      return;
+    }
+    playSfx('upgrade');
+    if (Platform.OS !== 'web') {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+    }
+    showToast(`${UPGRADES[track].name} upgraded to level ${result.level}.`, 'success');
+  };
+
+  return (
+    <ScrollPage>
+      <GameHeader
+        crumbs={game.crumbs}
+        soundOn={game.soundOn}
+        onToggleSound={toggleSound}
+        onScan={scanStub}
+      />
+
+      <View style={styles.hero}>
+        <Text style={styles.kicker}>THE BACK OFFICE</Text>
+        <Text style={styles.title}>Make the bar better.</Text>
+        <Text style={styles.lead}>
+          Spend crumbs on the three things that matter: faster hands, happier tips and more
+          seats at the counter.
+        </Text>
+        <View style={styles.heroStats}>
+          <View style={styles.heroStat}>
+            <Text style={styles.heroStatValue}>{game.serves}</Text>
+            <Text style={styles.heroStatLabel}>Correct serves</Text>
+          </View>
+          <View style={styles.heroDivider} />
+          <View style={styles.heroStat}>
+            <Text style={styles.heroStatValue}>x{game.maxCombo}</Text>
+            <Text style={styles.heroStatLabel}>Best combo</Text>
+          </View>
+          <View style={styles.heroDivider} />
+          <View style={styles.heroStat}>
+            <Text style={styles.heroStatValue}>{game.mysteriesSolved}</Text>
+            <Text style={styles.heroStatLabel}>Mysteries solved</Text>
+          </View>
+        </View>
+      </View>
+
+      <SectionTitle
+        kicker="THREE TRACKS"
+        title="Invest in your snack bar"
+        right={<Tag label={`${capacityFor(game.upgrades.capacity)} ${capacityFor(game.upgrades.capacity) === 1 ? 'seat' : 'seats'}`} color={colors.leafDeep} background={colors.leafSoft} icon="people" />}
+      />
+
+      <View style={styles.list}>
+        {UPGRADE_IDS.map((track, index) => {
+          const upgrade = UPGRADES[track];
+          const level = game.upgrades[track];
+          const maxed = isUpgradeMaxed(track, level);
+          const cost = upgradeCost(track, level);
+          const canAfford = cost !== null && game.crumbs >= cost;
+          return (
+            <FadeIn key={track} delay={index * 70}>
+              <View style={[styles.card, { borderColor: upgrade.color }]}>
+                <View style={[styles.cardGlow, { backgroundColor: upgrade.soft }]} />
+                <View style={styles.cardTop}>
+                  <View style={[styles.icon, { backgroundColor: upgrade.color }]}>
+                    <Ionicons name={ICONS[track]} size={21} color={colors.white} />
+                  </View>
+                  <View style={styles.cardCopy}>
+                    <Text style={styles.cardTitle}>{upgrade.name}</Text>
+                    <Text style={styles.cardDesc}>{upgrade.description}</Text>
+                  </View>
+                  <View style={styles.levelBadge}>
+                    <Text style={styles.levelBadgeText}>
+                      {level}/{upgrade.maxLevel}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.pips}>
+                  {Array.from({ length: upgrade.maxLevel }).map((_, pipIndex) => (
+                    <View
+                      key={pipIndex}
+                      style={[
+                        styles.pip,
+                        pipIndex < level && { backgroundColor: upgrade.color },
+                      ]}
+                    />
+                  ))}
+                </View>
+
+                <View style={styles.effectRow}>
+                  <View style={styles.effectItem}>
+                    <Text style={styles.effectLabel}>NOW</Text>
+                    <Text style={styles.effectValue}>{effectForLevel(track, level)}</Text>
+                  </View>
+                  <Ionicons name="arrow-forward" size={14} color={colors.mutedLight} />
+                  <View style={styles.effectItem}>
+                    <Text style={styles.effectLabel}>NEXT</Text>
+                    <Text style={styles.effectValue}>
+                      {maxed ? 'All done' : effectForLevel(track, level + 1)}
+                    </Text>
+                  </View>
+                </View>
+
+                {maxed ? (
+                  <View style={styles.maxed}>
+                    <Ionicons name="checkmark-circle" size={15} color={colors.leafDeep} />
+                    <Text style={styles.maxedText}>MAXED OUT</Text>
+                  </View>
+                ) : (
+                  <Pressable
+                    onPress={() => buy(track)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Upgrade ${upgrade.name} for ${cost} crumbs`}
+                    style={({ pressed }) => [
+                      styles.buy,
+                      !canAfford && styles.buyDisabled,
+                      pressed && { opacity: 0.78 },
+                    ]}
+                  >
+                    <View style={styles.buyLeft}>
+                      <CrumbIcon size={18} />
+                      <Text style={styles.buyCost}>{cost}</Text>
+                    </View>
+                    <Text style={styles.buyText}>Upgrade</Text>
+                    <Ionicons name="arrow-up-circle" size={17} color={colors.cocoa} />
+                  </Pressable>
+                )}
+              </View>
+            </FadeIn>
+          );
+        })}
+      </View>
+
+      <View style={styles.earnCard}>
+        <View style={styles.earnIcon}>
+          <Ionicons name="bulb-outline" size={19} color={colors.honeyDeep} />
+        </View>
+        <View style={styles.earnCopy}>
+          <Text style={styles.earnTitle}>How to earn more crumbs</Text>
+          <Text style={styles.earnBody}>
+            Keep the honey combo alive for multipliers. A correct serve pays a base tip plus
+            the combo bonus, multiplied by the bug’s own tip rate. Mystery Customers pay 25–100.
+          </Text>
+        </View>
+      </View>
+
+      <Text style={type.label}>YOUR BANK</Text>
+      <View style={styles.bank}>
+        <CrumbIcon size={24} />
+        <Text style={styles.bankValue}>{game.crumbs}</Text>
+        <Text style={styles.bankLabel}>crumbs ready to spend</Text>
+      </View>
+    </ScrollPage>
+  );
+}
+
+const styles = StyleSheet.create({
+  hero: {
+    backgroundColor: colors.leafDeep,
+    borderRadius: radius.xl,
+    padding: 18,
+    overflow: 'hidden',
+    ...shadowSoft,
+  },
+  kicker: {
+    fontFamily: fonts.bold,
+    fontSize: 8,
+    letterSpacing: 1.5,
+    color: colors.honeyLight,
+  },
+  title: {
+    fontFamily: fonts.displayBold,
+    fontSize: 31,
+    lineHeight: 33,
+    letterSpacing: -1.1,
+    color: colors.white,
+    marginTop: 5,
+  },
+  lead: {
+    fontFamily: fonts.body,
+    fontSize: 11.5,
+    lineHeight: 17,
+    color: 'rgba(255,252,244,.7)',
+    marginTop: 7,
+    maxWidth: 340,
+  },
+  heroStats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,.14)',
+    marginTop: 15,
+    paddingTop: 12,
+  },
+  heroStat: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  heroStatValue: {
+    fontFamily: fonts.displayBold,
+    fontSize: 21,
+    lineHeight: 24,
+    color: colors.white,
+  },
+  heroStatLabel: {
+    fontFamily: fonts.medium,
+    fontSize: 7.3,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+    color: 'rgba(255,252,244,.52)',
+    textAlign: 'center',
+    marginTop: 2,
+  },
+  heroDivider: {
+    width: 1,
+    height: 25,
+    backgroundColor: 'rgba(255,255,255,.14)',
+  },
+  list: {
+    gap: 10,
+  },
+  card: {
+    backgroundColor: colors.paper,
+    borderRadius: radius.lg,
+    borderWidth: 1.4,
+    padding: 13,
+    overflow: 'hidden',
+  },
+  cardGlow: {
+    position: 'absolute',
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    right: -44,
+    top: -46,
+    opacity: 0.7,
+  },
+  cardTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 9,
+  },
+  icon: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.3,
+    borderColor: colors.cocoa,
+  },
+  cardCopy: {
+    flex: 1,
+  },
+  cardTitle: {
+    fontFamily: fonts.display,
+    fontSize: 19,
+    lineHeight: 21,
+    color: colors.cocoa,
+  },
+  cardDesc: {
+    fontFamily: fonts.body,
+    fontSize: 10,
+    lineHeight: 14,
+    color: colors.cocoaSoft,
+    marginTop: 2,
+  },
+  levelBadge: {
+    backgroundColor: colors.creamDeep,
+    borderRadius: radius.pill,
+    paddingHorizontal: 7,
+    paddingVertical: 4,
+  },
+  levelBadgeText: {
+    fontFamily: fonts.displayBold,
+    fontSize: 10,
+    color: colors.cocoaSoft,
+  },
+  pips: {
+    flexDirection: 'row',
+    gap: 4,
+    marginTop: 11,
+  },
+  pip: {
+    flex: 1,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: colors.creamDeep,
+  },
+  effectRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 10,
+    backgroundColor: colors.cream,
+    borderRadius: radius.sm,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+  },
+  effectItem: {
+    flex: 1,
+  },
+  effectLabel: {
+    fontFamily: fonts.bold,
+    fontSize: 6.5,
+    letterSpacing: 0.9,
+    color: colors.muted,
+  },
+  effectValue: {
+    fontFamily: fonts.semibold,
+    fontSize: 10,
+    color: colors.cocoa,
+    marginTop: 1,
+  },
+  buy: {
+    minHeight: 41,
+    marginTop: 10,
+    borderRadius: radius.pill,
+    backgroundColor: colors.honey,
+    borderWidth: 1.4,
+    borderColor: colors.cocoa,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    paddingHorizontal: 12,
+    ...shadowTiny,
+  },
+  buyDisabled: {
+    opacity: 0.48,
+  },
+  buyLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  buyCost: {
+    fontFamily: fonts.displayBold,
+    fontSize: 14,
+    color: colors.cocoa,
+  },
+  buyText: {
+    flex: 1,
+    fontFamily: fonts.display,
+    fontSize: 13,
+    color: colors.cocoa,
+  },
+  maxed: {
+    minHeight: 38,
+    marginTop: 10,
+    borderRadius: radius.pill,
+    backgroundColor: colors.leafSoft,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    borderWidth: 1,
+    borderColor: 'rgba(95,141,78,.3)',
+  },
+  maxedText: {
+    fontFamily: fonts.bold,
+    fontSize: 8,
+    letterSpacing: 1.1,
+    color: colors.leafDeep,
+  },
+  earnCard: {
+    flexDirection: 'row',
+    gap: 10,
+    backgroundColor: colors.honeyLight,
+    borderRadius: radius.lg,
+    borderWidth: 1.3,
+    borderColor: 'rgba(217,143,25,.35)',
+    padding: 13,
+    marginTop: 20,
+  },
+  earnIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  earnCopy: {
+    flex: 1,
+  },
+  earnTitle: {
+    fontFamily: fonts.display,
+    fontSize: 16,
+    lineHeight: 18,
+    color: colors.cocoa,
+  },
+  earnBody: {
+    fontFamily: fonts.body,
+    fontSize: 10,
+    lineHeight: 14,
+    color: colors.cocoaSoft,
+    marginTop: 3,
+  },
+  bank: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.paper,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginTop: 8,
+  },
+  bankValue: {
+    fontFamily: fonts.displayBold,
+    fontSize: 24,
+    color: colors.cocoa,
+  },
+  bankLabel: {
+    fontFamily: fonts.body,
+    fontSize: 9.5,
+    color: colors.muted,
+  },
+});
