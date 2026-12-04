@@ -22,6 +22,7 @@ import { useToastStore } from '../lib/toastStore';
 import { rarityStyles, statusStyles } from '../theme';
 import { colors, fonts, radius, shadowSoft, shadowTiny, type } from '../theme';
 import type { BugId } from '../game/types';
+import { FIELD_BUG_IDS } from '../game/types';
 import type { TabScreenNavigation } from '../navigation/types';
 
 export function JournalScreen() {
@@ -83,7 +84,7 @@ export function JournalScreen() {
             </View>
           </View>
           <Text style={styles.lead}>
-            Eight rare field species become VIP customers once you collect them in the Kogu.
+            Seven rare field species become VIP customers once you collect them in the Kogu.
             Four bar regulars unlock by serving. Every card carries a real diet, a fun fact
             and a reason to care.
           </Text>
@@ -95,7 +96,7 @@ export function JournalScreen() {
               {game.mysteriesSolved} {game.mysteriesSolved === 1 ? 'mystery' : 'mysteries'} solved
             </Text>
             <Text style={styles.heroMetaText}>
-              {game.fieldCollected.length}/8 field VIPs · +{Math.round((fieldBonusFor(game.fieldCollected.length) - 1) * 100)}% tips
+              {game.fieldCollected.length}/{FIELD_BUG_IDS.length} field VIPs · +{Math.round((fieldBonusFor(game.fieldCollected.length) - 1) * 100)}% tips
             </Text>
           </View>
         </View>
@@ -205,7 +206,7 @@ export function JournalScreen() {
           <View style={styles.footerCopy}>
             <Text style={styles.footerTitle}>A little education in every order.</Text>
             <Text style={styles.footerBody}>
-            Eight rare species come straight from your Kogu. Four friendly regulars keep the
+            Seven rare species come straight from your Kogu. Four friendly regulars keep the
             bar busy while you are out looking for the others.
           </Text>
           </View>

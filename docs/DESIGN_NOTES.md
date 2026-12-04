@@ -4,7 +4,7 @@
 
 The app is one field journal with two connected modes:
 
-1. **Kogu / Skaneeri** — the expanded thirteen-species collection app.
+1. **Kogu / Skaneeri** — the expanded twelve-species collection app.
 2. **Bug Snack Bar** — a full-screen cooking/clicker game opened from the home
    screen and from every new-species reveal.
 
@@ -14,25 +14,30 @@ back arrow.
 
 ## Canonical roster
 
-The bundled collection contains the original **8 rare Estonian species** plus
-five new hand-drawn species. Twelve species use the supplied illustrations;
-`soo-tahniksinitiib` keeps its vector artwork because no image was supplied. The
+The bundled collection contains the original **7 rare Estonian species** plus
+five new hand-drawn species. All twelve use the supplied illustrations. The
 admin can add custom species, which extend the same Kogu; the bundled seed can
 always be restored from the admin.
 
-- 8 field VIPs: eremiitpõrnikas, väike-punalamesklane, nõmme-tähniksinitiib,
-  soo-tähniksinitiib, suur-kuldtiib, mustlaik-apollo, rohe-vesihobu,
-  männisinelane.
+- 7 field VIPs: eremiitpõrnikas, väike-punalamesklane, nõmme-tähniksinitiib,
+  suur-kuldtiib, mustlaik-apollo, rohe-vesihobu, männisinelane.
 - 4 regulars: caterpillar, dung beetle, ant, luna moth.
 
-The bundled Kogu has 13 species; admin-created species extend it. The bar journal
-shows 12 customer cards for the bundled roster. VIP cards are labelled **VIP**
+The bundled Kogu has 12 species; admin-created species extend it. The bar journal
+shows 11 customer cards for the bundled roster. VIP cards are labelled **VIP**
 in the journal; regular cards are not.
 
 ## Link rules
 
 `App.tsx` hydrates the bar and calls `syncFieldCollection(uniqueInsectIds(scans))`
 whenever the account-scoped collection is ready or changes.
+
+QR links use `https://eka-veebileht.vercel.app/?bug=MUMM-09`. `App.tsx` reads
+`?bug`/`?code` before the auth gate and renders `SharedBugScreen`, so a normal
+phone camera can open a public species page without an account. The in-app
+scanner still extracts the code from the URL; the public page's **Ava Mummud**
+button clears the query and returns to the app/login. Old `MUMMUD:MUMM-09`
+stickers remain scanner-compatible.
 
 For each newly collected VIP:
 
@@ -43,7 +48,7 @@ For each newly collected VIP:
 - the bar shows a “New VIP at the snack bar!” announcement.
 
 For every currently collected VIP: **+5% crumbs per species** on every serve
-(max +40%). The current count and percentage are shown on the Upgrades screen
+(max +35%). The current count and percentage are shown on the Upgrades screen
 and in the Journal hero.
 
 If a species is removed (demo reset, sign-out, account switch), it is removed
@@ -69,7 +74,6 @@ All **8 snacks** are used:
 | Eremiitpõrnikas | Fruit Mash |
 | Väike-punalamesklane | Aphid Mash |
 | Nõmme-tähniksinitiib | Flower Nectar |
-| Soo-tähniksinitiib | Flower Nectar |
 | Suur-kuldtiib | Flower Nectar |
 | Mustlaik-apollo | Flower Nectar |
 | Rohe-vesihobu | Aphid Mash |
@@ -107,14 +111,14 @@ customers are highlighted when the snack is ready.
   Fraunces display type, Space Grotesk body type.
 - Bar: honey/leaf/cocoa palette, Fredoka display type, Mummud logo mark.
 - The bar is intentionally a sub-brand inside the journal, not a replacement.
-- Field species use the supplied hand-drawn illustrations; `soo-tahniksinitiib`
-  falls back to its original vector art. Bar regulars use the playful cartoon set.
+- Field species use the supplied hand-drawn illustrations. Bar regulars use the
+  playful cartoon set.
 
 ## Admin content editor
 
 The field journal has a local CMS at **Profiil → SISU → Mummude haldus**.
 
-- The bundled thirteen are the seed catalog. Edits and new species are stored as a
+- The bundled twelve are the seed catalog. Edits and new species are stored as a
   full `Species[]` snapshot under `mummud.species.catalog.v1`.
 - `App.tsx` hydrates the catalog once. `useCollectionSummary`, Kogu, Skaneeri,
   species detail and Kaart all read the same store, so a saved bug is
@@ -124,21 +128,21 @@ The field journal has a local CMS at **Profiil → SISU → Mummude haldus**.
   and a picture. `statusLabel` and `statusShort` are derived from `STATUS_META`.
 - A picture is picked with `expo-image-picker`, optionally resized with
   `expo-image-manipulator`, compressed and stored as a JPEG data URL. The
-  `SpeciesVisual` component shows the photo when present and falls back to the
-  original vector illustration for `soo-tahniksinitiib`; the other twelve use the
-  supplied hand-drawn images.
+  `SpeciesVisual` component shows an uploaded photo when present, otherwise the
+  bundled hand-drawn image; custom species without a photo use a placeholder.
 - New codes are generated as `MUMM-09`, `MUMM-10`, … and checked for uniqueness.
-  QR codes are rendered from the same payload the scanner expects
-  (`MUMMUD:MUMM-09`). The admin can download a PNG on web; the in-app sticker
-  sheet also renders the generated QR for every catalog entry.
+  QR codes now encode the public bug URL
+  (`https://eka-veebileht.vercel.app/?bug=MUMM-09`); the scanner also accepts the
+  old `MUMMUD:MUMM-09` payload for existing stickers. The admin can download a
+  PNG on web; the in-app sticker sheet renders the URL QR for every catalog entry.
 - The admin can delete species with an explicit confirmation. Deleting a
   snack-bar VIP removes it from the bar's available VIP list through the
   catalog-aware sync; the last remaining species is protected from deletion.
 - The admin is deliberately local: the REST backend still validates scans
   against the bundled seed dataset. Custom species work with the default local
-  backend. The catalog can be reset to the bundled thirteen. It is a content editor,
+  backend. The catalog can be reset to the bundled twelve. It is a content editor,
   not a server-side admin role, and would need an auth gate for production.
-- New species join the field journal. The snack bar's eight VIPs
+- New species join the field journal. The snack bar's seven VIPs
   remain the curated original field roster because the game also needs food,
   tip and balance data; the admin does not silently invent game stats.
 
@@ -172,7 +176,7 @@ The field journal has a local CMS at **Profiil → SISU → Mummude haldus**.
 
 ## Verification notes
 
-- 26 automated tests: 15 bar/roster/economy tests, 9 QR/parser tests and 2 REST
+- 27 automated tests: 15 bar/roster/economy tests, 10 QR/parser tests and 2 REST
   API journey tests.
 - Web production export and Android JS export both succeed.
 - Browser flow verified end to end: demo login → QR scan → reveal → bar VIP →

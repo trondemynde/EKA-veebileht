@@ -83,7 +83,7 @@ but the collection stores each species only once; the response says
 ### `insects`
 
 The app's canonical seed data is [`src/data/species.ts`](../src/data/species.ts)
-— thirteen species in the bundled demo.
+— twelve species in the bundled demo.
 The REST endpoint exposes a database-friendly shape:
 
 ```json
@@ -109,10 +109,9 @@ The REST endpoint exposes a database-friendly shape:
 }
 ```
 
-Bundled illustrations are local PNG assets for twelve species
-([`assets/species`](../assets/species)), with a vector fallback for
-`soo-tahniksinitiib`. `image_url` remains nullable for deployments that want to
-serve remote images instead.
+Bundled illustrations are local PNG assets for all twelve species
+([`assets/species`](../assets/species)). `image_url` remains nullable for
+deployments that want to serve remote images instead.
 
 ### `scans`
 
@@ -139,7 +138,7 @@ Supabase:
 - a trigger that creates a profile after `auth.users` signup
 
 Seed the bundled species with [`supabase/seed.sql`](../supabase/seed.sql). The
-local/REST demo exposes all thirteen from `src/data/species.ts`; the optional
+local/REST demo exposes all twelve from `src/data/species.ts`; the optional
 Supabase seed file should be extended with the newer rows before using that
 deployment.
 
