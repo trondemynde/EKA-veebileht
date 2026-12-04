@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import MapView, { Circle, Marker, PROVIDER_DEFAULT } from 'react-native-maps';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { SpeciesArt } from './SpeciesArt';
+import { SpeciesVisual } from './SpeciesVisual';
 import type { MapCanvasProps } from './MapCanvas';
 import { colors, radius, shadowSoft } from '../theme';
 
@@ -97,7 +97,7 @@ export function MapCanvas({
                 ]}
               >
                 {isCollected ? (
-                  <SpeciesArt id={item.id} title={item.name} size={28} />
+                  <SpeciesVisual species={item} title={item.name} size={28} />
                 ) : (
                   <Ionicons name="lock-closed" size={12} color={colors.muted} />
                 )}

@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
-import { speciesById } from '../data/species';
 import {
   ApiError,
   type AppUser,
@@ -238,7 +237,7 @@ export const localBackend: Backend = {
     const db = await getDb();
     const user = await sessionUser(db, token);
     if (!user) throw new ApiError('UNAUTHORIZED');
-    if (!speciesById[insectId as keyof typeof speciesById]) {
+    if (!insectId || insectId.length > 120) {
       throw new ApiError('UNKNOWN', 'Tundmatu liik.');
     }
     const existing = db.scans.some(

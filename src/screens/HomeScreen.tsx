@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -10,8 +9,8 @@ import { useNavigation } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { BrandMark, Wordmark } from '../components/Brand';
-import { NetGraphic } from '../components/NetGraphic';
-import { SpeciesArt } from '../components/SpeciesArt';
+import { BugArt } from '../bar/components/BugArt';
+import { SpeciesVisual } from '../components/SpeciesVisual';
 import { SpeciesMiniArt } from '../components/SpeciesCard';
 import {
   Badge,
@@ -23,8 +22,9 @@ import {
   SectionTitle,
 } from '../components/UI';
 import { ESTONIA_PATH, projectGeo } from '../data/estoniaMap';
-import { species } from '../data/species';
 import { useAuthStore } from '../lib/authStore';
+import { useSpeciesCatalog } from '../lib/speciesCatalog';
+import { useGameStore } from '../bar/game/store';
 import {
   factForToday,
   formatDate,
@@ -39,9 +39,13 @@ export function HomeScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const user = useAuthStore((state) => state.user);
   const summary = useCollectionSummary();
-  const { species: factSpecies, fact } = factForToday();
+  const items = useSpeciesCatalog((state) => state.items);
+  const vipsInBar = useGameStore((state) => state.fieldCollected.length);
+  const todayFact = factForToday(items);
+  const factSpecies = todayFact.species;
+  const fact = todayFact.fact;
   const firstName = user?.name?.split(' ')[0] ?? 'uurija';
-  const status = statusColors[factSpecies.status];
+  const status = factSpecies ? statusColors[factSpecies.status] : null;
 
   return (
     <Screen contentStyle={styles.content}>
@@ -70,7 +74,7 @@ export function HomeScreen() {
         </Text>
         <Text style={styles.intro}>
           Sinu taskusuurune looduskogu. Iga kleeps avab ühe loo ja viib sind Eesti
-          haruldaste putukate jälile.
+          putukate jälile.
         </Text>
       </FadeIn>
 
@@ -95,7 +99,7 @@ export function HomeScreen() {
               {summary.count === 0
                 ? 'Esimene mumm ootab.'
                 : summary.count === summary.total
-                  ? 'Kõik kaheksa koos!'
+                  ? 'Kõik liigid koos!'
                   : `${summary.count} leitud, ${summary.missing.length} ootel.`}
             </Text>
             <ProgressBar
@@ -129,46 +133,46 @@ export function HomeScreen() {
         />
 
         <Pressable
-          onPress={() => navigation.navigate('Game')}
+          onPress={() => navigation.navigate('Bar')}
           accessibilityRole="button"
-          accessibilityLabel="Ava välitöö ja püüa putukaid"
-          style={({ pressed }) => [styles.huntCard, pressed && styles.pressed]}
+          accessibilityLabel="Ava Bug Snack Bar"
+          style={({ pressed }) => [styles.barCard, pressed && styles.pressed]}
         >
-          <View style={styles.huntCopy}>
-            <View style={styles.huntTop}>
-              <View style={styles.huntBadge}>
-                <Ionicons name="sparkles" size={10} color={colors.forest} />
-                <Text style={styles.huntBadgeText}>UUS · VÄLITÖÖ</Text>
+          <View style={styles.barCopy}>
+            <View style={styles.barTop}>
+              <View style={styles.barBadge}>
+                <Ionicons name="restaurant" size={10} color={colors.gold} />
+                <Text style={styles.barBadgeText}>BUG SNACK BAR</Text>
               </View>
-              <Ionicons name="arrow-forward" size={16} color={colors.gold} />
+              <Ionicons name="arrow-forward" size={16} color={colors.forest} />
             </View>
-            <Text style={styles.huntTitle}>Püüa mumm päris maailmas.</Text>
-            <Text style={styles.huntBody}>
-              Ava kaamera või vali metsa-, niidu- või paberitaust. Lohista vaadet,
-              puuduta putukat ja pane ta kogusse.
+            <Text style={styles.barTitle}>Kogutud mummud on näljased.</Text>
+            <Text style={styles.barBody}>
+              Serveeri oma leitud liikidele nende lemmiktoite. Iga kogutud liik
+              tuleb baari VIP-kliendina, toob boonuspuru ja parandab
+              müsteeriumikliendi võimalusi.
             </Text>
-            <View style={styles.huntLink}>
-              <Text style={styles.huntLinkText}>Alusta jahti</Text>
-              <View style={styles.huntLinkDot} />
+            <View style={styles.barLink}>
+              <Text style={styles.barLinkText}>
+                {vipsInBar > 0
+                  ? `${vipsInBar}/8 ${
+                      vipsInBar === 1 ? 'VIP-klient ootab' : 'VIP-klienti ootavad'
+                    }`
+                  : 'Ava baar ja kohtu püsikliendiga'}
+              </Text>
+              <View style={styles.barLinkDot} />
             </View>
           </View>
-          <View style={styles.huntArt} pointerEvents="none">
-            <View style={[styles.huntToken, styles.huntTokenBack]}>
-              <Image
-                source={require('../../assets/insects/dragonfly.png')}
-                resizeMode="contain"
-                style={styles.huntImage}
-              />
+          <View style={styles.barArt} pointerEvents="none">
+            <View style={styles.barTokenBack}>
+              <BugArt id="mustlaik-apollo" size={82} />
             </View>
-            <View style={[styles.huntToken, styles.huntTokenFront]}>
-              <Image
-                source={require('../../assets/insects/eremiit.png')}
-                resizeMode="contain"
-                style={styles.huntImage}
-              />
+            <View style={styles.barTokenFront}>
+              <BugArt id="caterpillar" size={68} />
             </View>
-            <View style={styles.huntNet}>
-              <NetGraphic size={76} color={colors.card} accent={colors.gold} />
+            <View style={styles.barCrumb}>
+              <Text style={styles.barCrumbText}>PURU</Text>
+              <Ionicons name="sparkles" size={13} color={colors.forest} />
             </View>
           </View>
         </Pressable>
@@ -190,8 +194,8 @@ export function HomeScreen() {
               ]}
             >
               <View style={styles.nextArtInner}>
-                <SpeciesArt
-                  id={summary.next.id}
+                <SpeciesVisual
+                  species={summary.next}
                   title={summary.next.name}
                 />
               </View>
@@ -223,7 +227,7 @@ export function HomeScreen() {
             <BrandMark size={44} variant="cream" />
             <Text style={styles.completeTitle}>Kogu on täis!</Text>
             <Text style={styles.completeBody}>
-              Kõik kaheksa liiki on sinu kogus. Ava kaart ja vaata, kust neid otsida.
+              Kõik {items.length} liiki on sinu kogus. Ava kaart ja vaata, kust neid otsida.
             </Text>
           </View>
         </FadeIn>
@@ -269,19 +273,21 @@ export function HomeScreen() {
         </FadeIn>
       ) : null}
 
-      <FadeIn delay={260}>
-        <SectionTitle kicker="PÄEVA FAKT" title="Väike lugu loodusest" />
-        <View style={[styles.factCard, { backgroundColor: status.soft }]}>
-          <Text style={[styles.quote, { color: status.color }]}>“</Text>
-          <Text style={styles.factText}>{fact}</Text>
-          <View style={styles.factByRow}>
-            <View style={[styles.factDot, { backgroundColor: status.color }]} />
-            <Text style={[styles.factBy, { color: status.color }]}>
-              {factSpecies.name} · {factSpecies.latin}
-            </Text>
+      {factSpecies && status ? (
+        <FadeIn delay={260}>
+          <SectionTitle kicker="PÄEVA FAKT" title="Väike lugu loodusest" />
+          <View style={[styles.factCard, { backgroundColor: status.soft }]}>
+            <Text style={[styles.quote, { color: status.color }]}>“</Text>
+            <Text style={styles.factText}>{fact}</Text>
+            <View style={styles.factByRow}>
+              <View style={[styles.factDot, { backgroundColor: status.color }]} />
+              <Text style={[styles.factBy, { color: status.color }]}>
+                {factSpecies.name} · {factSpecies.latin}
+              </Text>
+            </View>
           </View>
-        </View>
-      </FadeIn>
+        </FadeIn>
+      ) : null}
 
       <FadeIn delay={310}>
         <SectionTitle kicker="LEIUALAD" title="Kus neid veel kohtab?" />
@@ -292,7 +298,7 @@ export function HomeScreen() {
           style={({ pressed }) => [styles.mapCard, pressed && styles.pressed]}
         >
           <View style={styles.mapCopy}>
-            <Text style={styles.mapTitle}>Kaheksa üldistatud leiuala üle Eesti.</Text>
+            <Text style={styles.mapTitle}>{items.length} üldistatud leiuala üle Eesti.</Text>
             <Text style={styles.mapBody}>
               Saared, puisniidud, sood ja jõed — vaata, kuhu iga liik kuulub.
             </Text>
@@ -307,7 +313,7 @@ export function HomeScreen() {
 
       <View style={styles.footer}>
         <Text style={styles.footerText}>
-          8 liiki · 3 kategooriat · Eesti punane nimestik
+          {items.length} liiki · {new Set(items.map((item) => item.group)).size} kategooriat · Eesti punane nimestik
         </Text>
         <Text style={styles.footerFine}>Asukohad on üldistatud.</Text>
       </View>
@@ -468,117 +474,130 @@ const styles = StyleSheet.create({
   scanButton: {
     marginTop: 12,
   },
-  huntCard: {
+  barCard: {
     marginTop: 10,
-    backgroundColor: colors.forest,
+    backgroundColor: colors.amberSoft,
     borderRadius: radius.lg,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'stretch',
     overflow: 'hidden',
     minHeight: 168,
-    ...shadow,
+    borderWidth: 1,
+    borderColor: 'rgba(30, 58, 42, 0.12)',
+    ...shadowSoft,
   },
-  huntCopy: {
+  barCopy: {
     flex: 1,
     paddingRight: 6,
   },
-  huntTop: {
+  barTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
   },
-  huntBadge: {
+  barBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
     borderRadius: radius.pill,
-    backgroundColor: colors.gold,
+    backgroundColor: colors.forest,
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
-  huntBadgeText: {
+  barBadgeText: {
     fontFamily: fonts.bold,
     fontSize: 7.5,
     letterSpacing: 0.9,
-    color: colors.forest,
+    color: colors.gold,
   },
-  huntTitle: {
+  barTitle: {
     fontFamily: fonts.display,
-    fontSize: 23,
+    fontSize: 22,
     lineHeight: 25,
     letterSpacing: -0.6,
-    color: colors.card,
+    color: colors.forest,
     marginTop: 10,
     maxWidth: 245,
   },
-  huntBody: {
+  barBody: {
     fontFamily: fonts.body,
     fontSize: 11,
     lineHeight: 16,
-    color: 'rgba(255,253,248,.64)',
+    color: colors.inkSoft,
     marginTop: 6,
-    maxWidth: 250,
+    maxWidth: 252,
   },
-  huntLink: {
+  barLink: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     marginTop: 10,
   },
-  huntLinkText: {
+  barLinkText: {
     fontFamily: fonts.semibold,
     fontSize: 10.5,
-    color: colors.gold,
+    color: colors.redDeep,
   },
-  huntLinkDot: {
+  barLinkDot: {
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.gold,
+    backgroundColor: colors.redDeep,
   },
-  huntArt: {
+  barArt: {
     width: 108,
     minHeight: 136,
     alignSelf: 'stretch',
   },
-  huntToken: {
+  barTokenBack: {
     position: 'absolute',
-    borderRadius: 999,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    right: 0,
+    top: 2,
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: 'rgba(255,253,248,.45)',
+    borderColor: 'rgba(30, 58, 42, 0.18)',
     alignItems: 'center',
     justifyContent: 'center',
+    transform: [{ rotate: '8deg' }],
     ...shadowSoft,
   },
-  huntTokenBack: {
+  barTokenFront: {
+    position: 'absolute',
     width: 70,
     height: 70,
-    right: 0,
-    top: 5,
-    transform: [{ rotate: '9deg' }],
-    backgroundColor: '#DCE8DD',
-  },
-  huntTokenFront: {
-    width: 82,
-    height: 82,
+    borderRadius: 35,
     left: 0,
     bottom: 2,
+    backgroundColor: colors.paperSoft,
+    borderWidth: 1,
+    borderColor: 'rgba(30, 58, 42, 0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
     transform: [{ rotate: '-7deg' }],
-    backgroundColor: '#EAD9C3',
+    ...shadowSoft,
   },
-  huntImage: {
-    width: '78%',
-    height: '78%',
-  },
-  huntNet: {
+  barCrumb: {
     position: 'absolute',
-    right: -10,
-    bottom: -6,
-    opacity: 0.9,
-    transform: [{ rotate: '-18deg' }],
+    right: -4,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    borderRadius: radius.pill,
+    backgroundColor: colors.forest,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+  },
+  barCrumbText: {
+    fontFamily: fonts.bold,
+    fontSize: 7,
+    letterSpacing: 1,
+    color: colors.gold,
   },
   nextCard: {
     flexDirection: 'row',

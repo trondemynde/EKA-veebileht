@@ -21,7 +21,7 @@ import Svg, {
   Text as SvgText,
 } from 'react-native-svg';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { SpeciesArt } from './SpeciesArt';
+import { SpeciesVisual } from './SpeciesVisual';
 import {
   ESTONIA_PATH,
   MAP_LABELS,
@@ -211,7 +211,7 @@ export function MapCanvas({
               ]}
             >
               {isCollected ? (
-                <SpeciesArt id={item.id} title={item.name} size={30} />
+                <SpeciesVisual species={item} title={item.name} size={30} />
               ) : (
                 <Ionicons name="lock-closed" size={12} color={colors.muted} />
               )}

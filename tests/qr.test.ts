@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { species } from '../src/data/species';
 import { parseStickerCode } from '../src/lib/qr';
 
 test('parses an exact sticker code', () => {
@@ -57,4 +58,28 @@ test('rejects unknown and empty codes', () => {
   if (!unknown.ok) assert.equal(unknown.reason, 'unknown');
   const outOfRange = parseStickerCode('MUMM-99');
   assert.equal(outOfRange.ok, false);
+});
+
+test('accepts admin-created codes and generated QR payloads', () => {
+  const custom = {
+    ...species[0],
+    id: 'testmardikas',
+    name: 'Testmardikas',
+    latin: 'Testus mardikus',
+    code: 'MUMM-09',
+  };
+  const direct = parseStickerCode('MUMM-09', [custom]);
+  assert.equal(direct.ok, true);
+  if (direct.ok) {
+    assert.equal(direct.species.id, 'testmardikas');
+    assert.equal(direct.code, 'MUMM-09');
+  }
+  const qr = parseStickerCode('MUMMUD:MUMM-09', [custom]);
+  assert.equal(qr.ok, true);
+  if (qr.ok) assert.equal(qr.species.id, 'testmardikas');
+});
+
+test('does not accept an admin code that is not in the active catalog', () => {
+  const result = parseStickerCode('MUMM-99', species);
+  assert.equal(result.ok, false);
 });

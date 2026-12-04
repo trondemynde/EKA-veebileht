@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { SpeciesArt } from './SpeciesArt';
+import { SpeciesVisual } from './SpeciesVisual';
 import type { Species } from '../data/species';
 import { colors, fonts, radius, shadowSoft, statusColors } from '../theme';
 
@@ -53,7 +53,10 @@ export function SpeciesCard({
 
       <View style={styles.art}>
         <View style={[styles.artInner, locked && styles.artLocked]}>
-          <SpeciesArt id={species.id} title={locked ? undefined : species.name} />
+          <SpeciesVisual
+            species={species}
+            title={locked ? undefined : species.name}
+          />
         </View>
         {locked ? (
           <View style={styles.lockedMark}>
@@ -109,7 +112,10 @@ export function SpeciesMiniArt({
       ]}
     >
       <View style={[styles.miniInner, locked && styles.artLocked]}>
-        <SpeciesArt id={species.id} title={locked ? undefined : species.name} />
+        <SpeciesVisual
+          species={species}
+          title={locked ? undefined : species.name}
+        />
       </View>
     </View>
   );

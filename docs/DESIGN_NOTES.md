@@ -1,0 +1,181 @@
+# Kuhu kadusid mummud? × Bug Snack Bar — design notes
+
+## Product shape
+
+The app is one field journal with two connected modes:
+
+1. **Kogu / Skaneeri** — the expanded thirteen-species collection app.
+2. **Bug Snack Bar** — a full-screen cooking/clicker game opened from the home
+   screen and from every new-species reveal.
+
+The field journal remains the source of truth for the collection. The bar is a
+guest mode: it has its own Counter / Upgrades / Journal tabs and exits with the
+back arrow.
+
+## Canonical roster
+
+The bundled collection contains the original **8 rare Estonian species** plus
+five new hand-drawn species. Twelve species use the supplied illustrations;
+`soo-tahniksinitiib` keeps its vector artwork because no image was supplied. The
+admin can add custom species, which extend the same Kogu; the bundled seed can
+always be restored from the admin.
+
+- 8 field VIPs: eremiitpõrnikas, väike-punalamesklane, nõmme-tähniksinitiib,
+  soo-tähniksinitiib, suur-kuldtiib, mustlaik-apollo, rohe-vesihobu,
+  männisinelane.
+- 4 regulars: caterpillar, dung beetle, ant, luna moth.
+
+The bundled Kogu has 13 species; admin-created species extend it. The bar journal
+shows 12 customer cards for the bundled roster. VIP cards are labelled **VIP**
+in the journal; regular cards are not.
+
+## Link rules
+
+`App.tsx` hydrates the bar and calls `syncFieldCollection(uniqueInsectIds(scans))`
+whenever the account-scoped collection is ready or changes.
+
+For each newly collected VIP:
+
+- the customer is added to the bar's spawn pool;
+- the recipe card unlocks without needing a serve;
+- the species is added to the Mystery pool with **2× weight**;
+- a one-time **75 crumb** welcome reward is granted;
+- the bar shows a “New VIP at the snack bar!” announcement.
+
+For every currently collected VIP: **+5% crumbs per species** on every serve
+(max +40%). The current count and percentage are shown on the Upgrades screen
+and in the Journal hero.
+
+If a species is removed (demo reset, sign-out, account switch), it is removed
+from the current VIP pool and its recipe card is relocked. The one-time welcome
+rewards are tracked separately in `linkedVipIds`, so they cannot be farmed by
+logging in and out.
+
+## Bar progression
+
+| Serves | Regular customers | Foods |
+| --- | --- | --- |
+| 0 | Caterpillar | Aphid Mash, Flower Nectar, Leaf Wrap, Fruit Mash, Sap Drop |
+| 10 | Ant, Dung Beetle | Sugar Drop, Dung Ball, Resting Leaf |
+| 25 | Luna Moth | — |
+
+Field VIPs do not use a serve threshold. They appear as soon as they are
+collected, but the spawner filters them out while they are uncollected.
+
+All **8 snacks** are used:
+
+| Customer | Snack |
+| --- | --- |
+| Eremiitpõrnikas | Fruit Mash |
+| Väike-punalamesklane | Aphid Mash |
+| Nõmme-tähniksinitiib | Flower Nectar |
+| Soo-tähniksinitiib | Flower Nectar |
+| Suur-kuldtiib | Flower Nectar |
+| Mustlaik-apollo | Flower Nectar |
+| Rohe-vesihobu | Aphid Mash |
+| Männisinelane | Sap Drop |
+| Caterpillar | Leaf Wrap |
+| Dung Beetle | Dung Ball |
+| Ant | Sugar Drop |
+| Luna Moth | Resting Leaf |
+
+The first three customers are always caterpillars with Leaf Wrap. The player
+selects the recipe explicitly and holds the single prep station; matching
+customers are highlighted when the snack is ready.
+
+## Economy and gacha
+
+- Combo: 1× (0–4), 1.5× (5–9), 2× (10–19), 3× (20+), 8-second window.
+- Reward: `round((5 + combo × 2) × bug tip × (1 + 0.2 × tips) × field bonus)`.
+- Mystery: 25–100 crumbs correct, 5 wrong; visible pity; rare guaranteed by
+  the 10th draw.
+- Mystery rarity: 60% common, 30% uncommon, 10% rare. The rare pool always has
+  the regular luna moth, and expands with collected VIPs.
+- Capacity caps at 3 seats (two purchases, 100 and 300 crumbs).
+
+## Navigation
+
+- Field tabs: **Avaleht · Kogu · Skaneeri · Kaart · Profiil**.
+- Stack screens: **Species**, **Stickers**, **Bar**, **Admin**.
+- Bar tabs: **Counter · Upgrades · Journal**.
+- The field tab bar hides while the bar is focused; the bar header arrow returns
+  to the field journal.
+
+## Visual language
+
+- Field journal: original Mummud mark, cream paper, forest green, gold and red,
+  Fraunces display type, Space Grotesk body type.
+- Bar: honey/leaf/cocoa palette, Fredoka display type, Mummud logo mark.
+- The bar is intentionally a sub-brand inside the journal, not a replacement.
+- Field species use the supplied hand-drawn illustrations; `soo-tahniksinitiib`
+  falls back to its original vector art. Bar regulars use the playful cartoon set.
+
+## Admin content editor
+
+The field journal has a local CMS at **Profiil → SISU → Mummude haldus**.
+
+- The bundled thirteen are the seed catalog. Edits and new species are stored as a
+  full `Species[]` snapshot under `mummud.species.catalog.v1`.
+- `App.tsx` hydrates the catalog once. `useCollectionSummary`, Kogu, Skaneeri,
+  species detail and Kaart all read the same store, so a saved bug is
+  visible immediately and after reload.
+- The form exposes the whole species model: identity, taxonomy/group, habitat,
+  red-list status, copy, facts, measurements, diet, location, colours, audio URL
+  and a picture. `statusLabel` and `statusShort` are derived from `STATUS_META`.
+- A picture is picked with `expo-image-picker`, optionally resized with
+  `expo-image-manipulator`, compressed and stored as a JPEG data URL. The
+  `SpeciesVisual` component shows the photo when present and falls back to the
+  original vector illustration for `soo-tahniksinitiib`; the other twelve use the
+  supplied hand-drawn images.
+- New codes are generated as `MUMM-09`, `MUMM-10`, … and checked for uniqueness.
+  QR codes are rendered from the same payload the scanner expects
+  (`MUMMUD:MUMM-09`). The admin can download a PNG on web; the in-app sticker
+  sheet also renders the generated QR for every catalog entry.
+- The admin can delete species with an explicit confirmation. Deleting a
+  snack-bar VIP removes it from the bar's available VIP list through the
+  catalog-aware sync; the last remaining species is protected from deletion.
+- The admin is deliberately local: the REST backend still validates scans
+  against the bundled seed dataset. Custom species work with the default local
+  backend. The catalog can be reset to the bundled thirteen. It is a content editor,
+  not a server-side admin role, and would need an auth gate for production.
+- New species join the field journal. The snack bar's eight VIPs
+  remain the curated original field roster because the game also needs food,
+  tip and balance data; the admin does not silently invent game stats.
+
+## Persistence
+
+- Field collection: local demo backend by default, account-scoped. Optional REST
+  API and Supabase schema are included.
+- Catalog: `mummud.species.catalog.v1` stores the full species snapshot,
+  including admin edits, additions, deletions and base64 photos.
+- Demo auth/scans: `mummud.demo.db.v1`; current token:
+  `mummud.demo.token.v1`.
+- Bar: `AsyncStorage`, key `bug-snack-bar.save.v1`, device-local. Persists
+  crumbs, serves, upgrades, recipes, mystery state, field VIPs, linked rewards
+  and sound preference.
+- Deleting a species removes it from the catalog and all catalog-driven views.
+  Scan history stays in the demo DB but is filtered out; if the deleted species
+  is a bar VIP, the catalog-aware sync removes it from the bar and relocks its
+  recipe. Re-adding the same id can surface the old scan again.
+- No backend is required to demo the whole product.
+
+## Accessibility
+
+- Every interactive control has an explicit accessibility label.
+- Field collection locked states use text, lock icons and faint silhouettes, not
+  colour alone.
+- VIP cards are labelled “VIP” in text and in the customer card accessibility
+  label.
+- Progress bars and the mystery pity counter expose accessible values.
+- The bar's 40–54 px controls and the field app's 44 px+ touch targets are
+  retained.
+
+## Verification notes
+
+- 26 automated tests: 15 bar/roster/economy tests, 9 QR/parser tests and 2 REST
+  API journey tests.
+- Web production export and Android JS export both succeed.
+- Browser flow verified end to end: demo login → QR scan → reveal → bar VIP →
+  prep/serve → Journal → Upgrades → back. The removed field-catching mode leaves
+  QR scanning and the collection intact.
+- Physical iOS/Android device testing remains out of scope for this environment.

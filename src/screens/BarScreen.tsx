@@ -1,0 +1,97 @@
+import React, { useCallback, useEffect } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { LogoMark } from '../bar/components/Brand';
+import { ToastHost } from '../bar/components/ToastHost';
+import { primeAudio, setSfxEnabled } from '../bar/game/sfx';
+import { useGameStore } from '../bar/game/store';
+import { colors, fonts } from '../bar/theme';
+import { BarExitContext } from '../bar/navigation/BarExitContext';
+import { BarTabs } from '../bar/navigation/BarTabs';
+import { useCollectionStore, uniqueInsectIds } from '../lib/collectionStore';
+import { useUIStore } from '../lib/uiStore';
+import type { RootNavigation } from '../navigation/types';
+
+export function BarScreen() {
+  const navigation = useNavigation<RootNavigation>();
+  const setImmersive = useUIStore((state) => state.setImmersive);
+  const hydrated = useGameStore((state) => state.hydrated);
+  const soundOn = useGameStore((state) => state.soundOn);
+  const scans = useCollectionStore((state) => state.scans);
+  const collectionStatus = useCollectionStore((state) => state.status);
+
+  useEffect(() => {
+    useGameStore.getState().hydrate();
+    primeAudio();
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      setImmersive(true);
+      return () => setImmersive(false);
+    }, [setImmersive])
+  );
+
+  useEffect(() => {
+    setSfxEnabled(soundOn);
+  }, [soundOn]);
+
+  useEffect(() => {
+    if (!hydrated || collectionStatus !== 'ready') return;
+    useGameStore.getState().syncFieldCollection(uniqueInsectIds(scans));
+  }, [hydrated, collectionStatus, scans]);
+
+  if (!hydrated) {
+    return (
+      <View style={styles.boot}>
+        <View style={styles.bootMark}>
+          <LogoMark size={62} />
+        </View>
+        <Text style={styles.bootTitle}>Opening the snack bar…</Text>
+        <ActivityIndicator color={colors.honeyDeep} style={styles.spinner} />
+      </View>
+    );
+  }
+
+  return (
+    <BarExitContext.Provider value={() => navigation.goBack()}>
+      <View style={styles.root}>
+        <BarTabs />
+        <ToastHost />
+      </View>
+    </BarExitContext.Provider>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: colors.cream,
+  },
+  boot: {
+    flex: 1,
+    backgroundColor: colors.cream,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 30,
+  },
+  bootMark: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  bootTitle: {
+    marginTop: 18,
+    fontFamily: fonts.display,
+    fontSize: 19,
+    color: colors.cocoa,
+  },
+  spinner: {
+    marginTop: 14,
+  },
+});

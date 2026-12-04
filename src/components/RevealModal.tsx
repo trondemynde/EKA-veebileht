@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { SpeciesArt } from './SpeciesArt';
+import { SpeciesVisual } from './SpeciesVisual';
 import { Button } from './UI';
 import type { Species } from '../data/species';
 import { colors, fonts, radius, statusColors } from '../theme';
@@ -118,7 +118,7 @@ export function RevealModal({
   onClose,
   onView,
   onScanAgain,
-  context = 'scan',
+  onOpenBar,
 }: {
   species: Species | null;
   duplicate?: boolean;
@@ -126,7 +126,7 @@ export function RevealModal({
   onClose: () => void;
   onView: () => void;
   onScanAgain: () => void;
-  context?: 'scan' | 'game';
+  onOpenBar?: () => void;
 }) {
   const scale = useRef(new Animated.Value(0.82)).current;
   const copy = useRef(new Animated.Value(0)).current;
@@ -181,13 +181,7 @@ export function RevealModal({
             <View style={styles.topKicker}>
               <View style={[styles.liveDot, duplicate && { backgroundColor: colors.amber }]} />
               <Text style={styles.topKickerText}>
-                {context === 'game'
-                  ? duplicate
-                    ? 'JUBA KOGUS'
-                    : 'VÄLITÖÖ LEID'
-                  : duplicate
-                    ? 'JUBA KOGUS'
-                    : 'UUS LEID'}
+                {duplicate ? 'JUBA KOGUS' : 'UUS LEID'}
               </Text>
             </View>
             <View style={styles.close} />
@@ -195,22 +189,10 @@ export function RevealModal({
 
           <View style={styles.content}>
             <Text style={styles.kicker}>
-              {context === 'game'
-                ? duplicate
-                  ? 'See liik on juba sinu kogus'
-                  : 'Püüdsid kinni ja vaatasid lähemalt'
-                : duplicate
-                  ? 'See mumm on juba sinu kogus'
-                  : 'Üks mumm vähem kadunud'}
+              {duplicate ? 'See mumm on juba sinu kogus' : 'Üks mumm vähem kadunud'}
             </Text>
             <Text style={[styles.title, compact && styles.titleCompact]}>
-              {context === 'game'
-                ? duplicate
-                  ? 'Juba kogus!'
-                  : 'Püüdsid kinni!'
-                : duplicate
-                  ? 'Juba kogus!'
-                  : 'Leidsid uue liigi!'}
+              {duplicate ? 'Juba kogus!' : 'Leidsid uue liigi!'}
             </Text>
 
             <Animated.View
@@ -229,7 +211,7 @@ export function RevealModal({
                 </View>
               </View>
               <View style={styles.art}>
-                <SpeciesArt id={species.id} title={species.name} />
+                <SpeciesVisual species={species} title={species.name} />
               </View>
               <View style={styles.artCaption}>
                 <Text style={styles.artName}>{species.name}</Text>
@@ -248,15 +230,28 @@ export function RevealModal({
                   color={colors.sage}
                 />
                 <Text style={styles.caughtText}>
-                  {context === 'game'
-                    ? duplicate
-                      ? 'Lugu on sinu kogus alles'
-                      : 'Pärast tutvumist laseme ta elupaika tagasi'
-                    : duplicate
-                      ? 'Lugu on sinu kogus alles'
-                      : `${species.group} · ${species.code}`}
+                  {duplicate
+                    ? 'Lugu on sinu kogus alles'
+                    : `${species.group} · ${species.code}`}
                 </Text>
               </View>
+              {onOpenBar ? (
+                <Pressable
+                  onPress={onOpenBar}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Ava Bug Snack Bar ja vaata liiki ${species.name}`}
+                  style={({ pressed }) => [
+                    styles.barLink,
+                    pressed && { opacity: 0.7 },
+                  ]}
+                >
+                  <Ionicons name="restaurant-outline" size={14} color={colors.gold} />
+                  <Text style={styles.barLinkText}>
+                    See liik ootab sind baaris · Ava baar
+                  </Text>
+                  <Ionicons name="arrow-forward" size={13} color={colors.gold} />
+                </Pressable>
+              ) : null}
             </Animated.View>
           </View>
 
@@ -270,10 +265,10 @@ export function RevealModal({
               style={styles.actionButton}
             />
             <Button
-              label={context === 'game' ? 'Jätka jahti' : 'Skaneeri veel'}
+              label="Skaneeri veel"
               onPress={onScanAgain}
               variant="primary"
-              icon={context === 'game' ? 'compass-outline' : 'scan-outline'}
+              icon="scan-outline"
               style={styles.actionButton}
             />
           </Animated.View>
@@ -441,6 +436,24 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     letterSpacing: 0.5,
     color: colors.sage,
+  },
+  barLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 12,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: 'rgba(214,162,73,.45)',
+    backgroundColor: 'rgba(214,162,73,.10)',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  barLinkText: {
+    fontFamily: fonts.semibold,
+    fontSize: 9.5,
+    letterSpacing: 0.2,
+    color: colors.gold,
   },
   actions: {
     flexDirection: 'row',

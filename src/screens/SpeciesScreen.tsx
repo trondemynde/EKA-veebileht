@@ -9,7 +9,7 @@ import {
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Speech from 'expo-speech';
-import { SpeciesArt } from '../components/SpeciesArt';
+import { SpeciesVisual } from '../components/SpeciesVisual';
 import { MapCanvas } from '../components/MapCanvas';
 import {
   BackHeader,
@@ -18,7 +18,8 @@ import {
   Divider,
   Screen,
 } from '../components/UI';
-import { getSpecies, statusOrder } from '../data/species';
+import { statusOrder } from '../data/species';
+import { useSpeciesCatalog } from '../lib/speciesCatalog';
 import { useCollectionSummary, formatDateOn } from '../lib/useCollectionSummary';
 import { useToastStore } from '../lib/toastStore';
 import {
@@ -35,7 +36,8 @@ import type { RootNavigation, RootStackParamList } from '../navigation/types';
 export function SpeciesScreen() {
   const navigation = useNavigation<RootNavigation>();
   const route = useRoute<RouteProp<RootStackParamList, 'Species'>>();
-  const species = getSpecies(route.params?.id);
+  const items = useSpeciesCatalog((state) => state.items);
+  const species = items.find((item) => item.id === route.params?.id);
   const summary = useCollectionSummary();
   const showToast = useToastStore((state) => state.show);
   const [speaking, setSpeaking] = useState(false);
@@ -129,7 +131,7 @@ export function SpeciesScreen() {
         </View>
 
         <View style={styles.heroArt}>
-          <SpeciesArt id={species.id} title={species.name} />
+          <SpeciesVisual species={species} title={species.name} />
         </View>
 
         <View style={styles.heroCopy}>
@@ -301,7 +303,7 @@ export function SpeciesScreen() {
           <Text style={styles.backToListText}>Tagasi kogusse</Text>
         </Pressable>
         <Text style={styles.redListNote}>
-          Eesti punase nimestiku staatus: {statusOrder.indexOf(species.status) + 1}/3
+          Eesti punase nimestiku staatus: {statusOrder.indexOf(species.status) + 1}/4
         </Text>
       </View>
     </Screen>

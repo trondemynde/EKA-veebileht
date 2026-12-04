@@ -55,6 +55,12 @@
           "locationWhenInUsePermission": "Asukohta kasutatakse sinu lähedal asuvate leiualade näitamiseks."
         }
       ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Fotode valimiseks, et lisada uutele liikidele pilt."
+        }
+      ],
       "expo-font"
     ]
   }

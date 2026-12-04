@@ -1,19 +1,20 @@
 import { useMemo } from 'react';
-import { species } from '../data/species';
-import { useCollectionStore, uniqueInsectIds } from './collectionStore';
 import type { Species } from '../data/species';
+import { useCollectionStore, uniqueInsectIds } from './collectionStore';
+import { useSpeciesCatalog } from './speciesCatalog';
 
 export function useCollectionSummary() {
   const scans = useCollectionStore((state) => state.scans);
   const status = useCollectionStore((state) => state.status);
+  const items = useSpeciesCatalog((state) => state.items);
   return useMemo(() => {
     const ids = uniqueInsectIds(scans);
     const collected = new Set(ids);
-    const collectedSpecies = species.filter((item) => collected.has(item.id));
-    const missing = species.filter((item) => !collected.has(item.id));
+    const collectedSpecies = items.filter((item) => collected.has(item.id));
+    const missing = items.filter((item) => !collected.has(item.id));
     const lastScan = scans[0] ?? null;
     const lastSpecies = lastScan
-      ? species.find((item) => item.id === lastScan.insectId) ?? null
+      ? items.find((item) => item.id === lastScan.insectId) ?? null
       : null;
     return {
       status,
@@ -23,19 +24,20 @@ export function useCollectionSummary() {
       collectedSpecies,
       missing,
       count: collectedSpecies.length,
-      total: species.length,
+      total: items.length,
       lastScan,
       lastSpecies,
       next: missing[0] ?? null,
     };
-  }, [scans, status]);
+  }, [scans, status, items]);
 }
 
-export function factForToday(day = new Date()) {
+export function factForToday(items: Species[], day = new Date()) {
+  if (!items.length) return { species: null, fact: '' };
   const key = Math.floor(
     Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 86_400_000
   );
-  const item = species[Math.abs(key) % species.length];
+  const item = items[Math.abs(key) % items.length];
   return { species: item, fact: item.fact };
 }
 

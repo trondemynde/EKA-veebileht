@@ -13,11 +13,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { BrandMark, Wordmark } from '../components/Brand';
-import { SpeciesArt } from '../components/SpeciesArt';
+import { SpeciesVisual } from '../components/SpeciesVisual';
 import { Button, Field, Icon } from '../components/UI';
 import { speciesById } from '../data/species';
 import { hasRemoteBackend } from '../lib/backend';
 import { useAuthStore } from '../lib/authStore';
+import { useSpeciesCatalog } from '../lib/speciesCatalog';
 import { useToastStore } from '../lib/toastStore';
 import { colors, fonts, radius, shadow, shadowSoft } from '../theme';
 
@@ -38,6 +39,7 @@ export function AuthScreen() {
   const [password, setPassword] = useState('');
   const { signIn, signUp, busy, errorCode, clearError } = useAuthStore();
   const showToast = useToastStore((state) => state.show);
+  const catalogCount = useSpeciesCatalog((state) => state.items.length);
   const hero = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -127,13 +129,13 @@ export function AuthScreen() {
               </View>
 
               <View style={styles.heroCopy}>
-                <Text style={styles.heroKicker}>EESTI HARULDASED PUTUKAD</Text>
+                <Text style={styles.heroKicker}>EESTI PUTUKAD</Text>
                 <Text style={styles.heroTitle}>
                   Kuhu kadusid{'\n'}
                   <Text style={styles.heroItalic}>mummud?</Text>
                 </Text>
                 <Text style={styles.heroSub}>
-                  Skaneeri kleepse, avasta kaheksa haruldast liiki ja pane kokku oma
+                  Skaneeri kleepse, avasta {catalogCount} Eesti liiki ja pane kokku oma
                   väike looduskogu.
                 </Text>
               </View>
@@ -143,7 +145,7 @@ export function AuthScreen() {
                   <View style={[styles.fanCard, styles.fanLeft, { backgroundColor: eremiit.paper }]}>
                     <Text style={styles.fanNo}>NO. 01</Text>
                     <View style={styles.fanArt}>
-                      <SpeciesArt id={eremiit.id} title={eremiit.name} />
+                      <SpeciesVisual species={eremiit} title={eremiit.name} />
                     </View>
                   </View>
                 ) : null}
@@ -153,7 +155,7 @@ export function AuthScreen() {
                   >
                     <Text style={styles.fanNo}>NO. 07</Text>
                     <View style={styles.fanArt}>
-                      <SpeciesArt id={vesihobu.id} title={vesihobu.name} />
+                      <SpeciesVisual species={vesihobu} title={vesihobu.name} />
                     </View>
                   </View>
                 ) : null}
@@ -168,7 +170,7 @@ export function AuthScreen() {
                       </View>
                     </View>
                     <View style={styles.fanArtLarge}>
-                      <SpeciesArt id={apollo.id} title={apollo.name} />
+                      <SpeciesVisual species={apollo} title={apollo.name} />
                     </View>
                     <Text style={styles.fanName}>{apollo.name}</Text>
                     <Text style={styles.fanLatin}>{apollo.latin}</Text>
@@ -176,7 +178,7 @@ export function AuthScreen() {
                 ) : null}
                 <View style={styles.fanBadge}>
                   <Ionicons name="sparkles" size={13} color={colors.card} />
-                  <Text style={styles.fanBadgeText}>8 kleepsu</Text>
+                  <Text style={styles.fanBadgeText}>{catalogCount} kleepsu</Text>
                 </View>
               </View>
             </LinearGradient>

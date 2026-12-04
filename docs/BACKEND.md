@@ -82,7 +82,8 @@ but the collection stores each species only once; the response says
 
 ### `insects`
 
-The app's canonical seed data is [`src/data/species.ts`](../src/data/species.ts).
+The app's canonical seed data is [`src/data/species.ts`](../src/data/species.ts)
+— thirteen species in the bundled demo.
 The REST endpoint exposes a database-friendly shape:
 
 ```json
@@ -108,9 +109,10 @@ The REST endpoint exposes a database-friendly shape:
 }
 ```
 
-Illustrations are original vector components
-([`SpeciesArt.tsx`](../src/components/SpeciesArt.tsx)) rather than remote images,
-so they work offline and scale cleanly.
+Bundled illustrations are local PNG assets for twelve species
+([`assets/species`](../assets/species)), with a vector fallback for
+`soo-tahniksinitiib`. `image_url` remains nullable for deployments that want to
+serve remote images instead.
 
 ### `scans`
 
@@ -136,7 +138,10 @@ Supabase:
 - row-level security so users can only read/write their own scans/profile
 - a trigger that creates a profile after `auth.users` signup
 
-Seed the eight species with [`supabase/seed.sql`](../supabase/seed.sql).
+Seed the bundled species with [`supabase/seed.sql`](../supabase/seed.sql). The
+local/REST demo exposes all thirteen from `src/data/species.ts`; the optional
+Supabase seed file should be extended with the newer rows before using that
+deployment.
 
 To use Supabase from the Expo client, set `EXPO_PUBLIC_SUPABASE_URL` and
 `EXPO_PUBLIC_SUPABASE_ANON_KEY`, map the three tables to the

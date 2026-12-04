@@ -14,6 +14,9 @@ import { useFonts } from 'expo-font';
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Fraunces_600SemiBold_Italic } from '@expo-google-fonts/fraunces/600SemiBold_Italic';
+import { Fredoka_500Medium } from '@expo-google-fonts/fredoka/500Medium';
+import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold';
+import { Fredoka_700Bold } from '@expo-google-fonts/fredoka/700Bold';
 import { SpaceGrotesk_400Regular } from '@expo-google-fonts/space-grotesk/400Regular';
 import { SpaceGrotesk_500Medium } from '@expo-google-fonts/space-grotesk/500Medium';
 import { SpaceGrotesk_600SemiBold } from '@expo-google-fonts/space-grotesk/600SemiBold';
@@ -23,7 +26,9 @@ import { ToastHost } from './src/components/ToastHost';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { useAuthStore } from './src/lib/authStore';
-import { useCollectionStore } from './src/lib/collectionStore';
+import { useCollectionStore, uniqueInsectIds } from './src/lib/collectionStore';
+import { useSpeciesCatalog } from './src/lib/speciesCatalog';
+import { useGameStore } from './src/bar/game/store';
 import { colors, fonts, radius, shadow } from './src/theme';
 
 function BootScreen() {
@@ -44,9 +49,15 @@ function AppContent() {
   const token = useAuthStore((state) => state.token);
   const loadCollection = useCollectionStore((state) => state.load);
   const clearCollection = useCollectionStore((state) => state.clear);
+  const collectionStatus = useCollectionStore((state) => state.status);
+  const scans = useCollectionStore((state) => state.scans);
+  const gameHydrated = useGameStore((state) => state.hydrated);
+  const catalogItems = useSpeciesCatalog((state) => state.items);
 
   useEffect(() => {
     useAuthStore.getState().hydrate();
+    useGameStore.getState().hydrate();
+    useSpeciesCatalog.getState().hydrate();
   }, []);
 
   useEffect(() => {
@@ -56,6 +67,20 @@ function AppContent() {
       clearCollection();
     }
   }, [authStatus, token, loadCollection, clearCollection]);
+
+  useEffect(() => {
+    if (!gameHydrated) return;
+    if (authStatus === 'anonymous') {
+      useGameStore.getState().syncFieldCollection([]);
+      return;
+    }
+    if (authStatus === 'authenticated' && collectionStatus === 'ready') {
+      const activeIds = new Set(catalogItems.map((item) => item.id));
+      useGameStore
+        .getState()
+        .syncFieldCollection(uniqueInsectIds(scans).filter((id) => activeIds.has(id)));
+    }
+  }, [authStatus, catalogItems, collectionStatus, gameHydrated, scans]);
 
   if (authStatus === 'booting') return <BootScreen />;
   if (authStatus === 'anonymous') return <AuthScreen />;
@@ -67,6 +92,9 @@ export default function App() {
     Fraunces_600SemiBold,
     Fraunces_700Bold,
     Fraunces_600SemiBold_Italic,
+    Fredoka_500Medium,
+    Fredoka_600SemiBold,
+    Fredoka_700Bold,
     SpaceGrotesk_400Regular,
     SpaceGrotesk_500Medium,
     SpaceGrotesk_600SemiBold,

@@ -15,7 +15,8 @@ export type RootStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList> | undefined;
   Species: { id: string };
   Stickers: undefined;
-  Game: undefined;
+  Bar: undefined;
+  Admin: undefined;
 };
 
 export type RootNavigation = NativeStackNavigationProp<RootStackParamList>;

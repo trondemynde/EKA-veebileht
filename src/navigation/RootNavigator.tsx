@@ -14,7 +14,8 @@ import { MapScreen } from '../screens/MapScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { SpeciesScreen } from '../screens/SpeciesScreen';
 import { StickersScreen } from '../screens/StickersScreen';
-import { GameScreen } from '../screens/GameScreen';
+import { BarScreen } from '../screens/BarScreen';
+import { AdminScreen } from '../screens/AdminScreen';
 import { colors } from '../theme';
 import type { RootStackParamList, TabParamList } from './types';
 
@@ -56,7 +57,10 @@ function MainTabs() {
 
 export function RootNavigator() {
   return (
-    <NavigationContainer theme={theme}>
+    <NavigationContainer
+      theme={theme}
+      documentTitle={{ enabled: true, formatter: () => 'Kuhu kadusid mummud?' }}
+    >
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
@@ -68,9 +72,14 @@ export function RootNavigator() {
         <Stack.Screen name="Species" component={SpeciesScreen} />
         <Stack.Screen name="Stickers" component={StickersScreen} />
         <Stack.Screen
-          name="Game"
-          component={GameScreen}
+          name="Bar"
+          component={BarScreen}
           options={{ animation: 'fade', gestureEnabled: false }}
+        />
+        <Stack.Screen
+          name="Admin"
+          component={AdminScreen}
+          options={{ animation: 'slide_from_right' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

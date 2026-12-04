@@ -13,7 +13,8 @@ import * as Haptics from 'expo-haptics';
 import { ScanCamera } from '../components/ScanCamera';
 import { RevealModal } from '../components/RevealModal';
 import { Button, Field, PageHeader, Screen } from '../components/UI';
-import { species, type Species } from '../data/species';
+import type { Species } from '../data/species';
+import { useSpeciesCatalog } from '../lib/speciesCatalog';
 import { parseStickerCode } from '../lib/qr';
 import { useCollectionStore } from '../lib/collectionStore';
 import { useToastStore } from '../lib/toastStore';
@@ -29,6 +30,7 @@ export function ScanScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const record = useCollectionStore((state) => state.record);
   const showToast = useToastStore((state) => state.show);
+  const items = useSpeciesCatalog((state) => state.items);
   const [manualCode, setManualCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +40,7 @@ export function ScanScreen() {
     async (raw: string, source: 'qr' | 'manual' | 'demo') => {
       if (busy) return;
       setError(null);
-      const parsed = parseStickerCode(raw);
+      const parsed = parseStickerCode(raw, items);
       if (!parsed.ok) {
         setError('Tundmatu kood. Kontrolli, kas skaneerisid õige kleepsu või sisesta kood allpool.');
         showToast('Tundmatu kood', 'error');
@@ -67,7 +69,7 @@ export function ScanScreen() {
         setBusy(false);
       }
     },
-    [busy, record, showToast]
+    [busy, items, record, showToast]
   );
 
   const onCameraCode = useCallback(
@@ -186,7 +188,7 @@ export function ScanScreen() {
           sisestada.
         </Text>
         <View style={styles.codeGrid}>
-          {species.map((item) => {
+          {items.map((item) => {
             const active = manualCode === item.code;
             return (
               <Pressable
@@ -240,6 +242,10 @@ export function ScanScreen() {
         onClose={() => setReveal(null)}
         onView={viewSpecies}
         onScanAgain={() => setReveal(null)}
+        onOpenBar={() => {
+          setReveal(null);
+          navigation.navigate('Bar');
+        }}
       />
     </Screen>
   );

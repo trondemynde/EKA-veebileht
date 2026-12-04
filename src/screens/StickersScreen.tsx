@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Image,
   Platform,
   Pressable,
   StyleSheet,
@@ -9,15 +8,16 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { SpeciesArt } from '../components/SpeciesArt';
+import { SpeciesVisual } from '../components/SpeciesVisual';
+import { QrCodeView } from '../components/QrCodeView';
 import {
   BackHeader,
   Badge,
   Button,
   Screen,
 } from '../components/UI';
-import { species } from '../data/species';
-import { QR_ASSETS } from '../data/qrAssets';
+import { useSpeciesCatalog } from '../lib/speciesCatalog';
+import { qrPayloadFor } from '../lib/qr';
 import { useCollectionSummary } from '../lib/useCollectionSummary';
 import { useToastStore } from '../lib/toastStore';
 import { colors, fonts, radius, shadowSoft, statusColors, type } from '../theme';
@@ -26,6 +26,7 @@ import type { RootNavigation } from '../navigation/types';
 export function StickersScreen() {
   const navigation = useNavigation<RootNavigation>();
   const summary = useCollectionSummary();
+  const items = useSpeciesCatalog((state) => state.items);
   const showToast = useToastStore((state) => state.show);
 
   const openSheet = () => {
@@ -40,7 +41,7 @@ export function StickersScreen() {
     <Screen>
       <BackHeader onBack={() => navigation.goBack()} title="Kleebised" />
       <View style={styles.hero}>
-        <Text style={type.label}>DEMO · 8 KLEEPSU</Text>
+        <Text style={type.label}>DEMO · {items.length} KLEEPSU</Text>
         <Text style={styles.title}>Prindi, lõika, skaneeri.</Text>
         <Text style={styles.lead}>
           See on sama kleepsuleht, mis päris tootes. Prindi A4-le, lõika kleepsud välja
@@ -54,7 +55,7 @@ export function StickersScreen() {
             style={styles.printButton}
           />
           <View style={styles.countPill}>
-            <Text style={styles.countText}>{summary.count}/8 kogutud</Text>
+            <Text style={styles.countText}>{summary.count}/{items.length} kogutud</Text>
           </View>
         </View>
         <View style={styles.heroFine}>
@@ -69,7 +70,7 @@ export function StickersScreen() {
       <View style={styles.steps}>
         {[
           ['1', 'Prindi', 'Ava kleepsuleht ja prindi A4-le, 100% suurusega.'],
-          ['2', 'Lõika', 'Lõika mööda katkendlikku joont kaheksa kleepsu.'],
+          ['2', 'Lõika', 'Lõika mööda katkendlikku joont kleepsud.'],
           ['3', 'Skaneeri', 'Ava rakenduses Skaneeri ja suuna kaamera koodile.'],
         ].map(([number, title, body]) => (
           <View key={number} style={styles.step}>
@@ -84,7 +85,7 @@ export function StickersScreen() {
 
       <View style={styles.sectionHead}>
         <Text style={type.label}>KLEEPSULEHT</Text>
-        <Text style={styles.sectionTitle}>Kaheksa kleepsu</Text>
+        <Text style={styles.sectionTitle}>Kõik kleepsud</Text>
         <Text style={styles.sectionBody}>
           Iga kleeps vastab ühele liigile. Koodi võid alati ka skanneris käsitsi
           sisestada.
@@ -92,7 +93,7 @@ export function StickersScreen() {
       </View>
 
       <View style={styles.grid}>
-        {species.map((item) => {
+        {items.map((item) => {
           const collected = summary.collected.has(item.id);
           const status = statusColors[item.status];
           return (
@@ -133,16 +134,17 @@ export function StickersScreen() {
                   <Text style={styles.stickerCode}>{item.code}</Text>
                 </View>
                 <View style={styles.stickerArt}>
-                  <SpeciesArt id={item.id} title={item.name} />
+                  <SpeciesVisual species={item} title={item.name} />
                 </View>
               </View>
               <View style={styles.qrWrap}>
-                <Image
-                  source={QR_ASSETS[item.code]}
-                  style={styles.qr}
-                  resizeMode="contain"
-                  accessibilityLabel={`QR-kood ${item.code}`}
-                />
+                <View style={styles.qr}>
+                  <QrCodeView
+                    value={qrPayloadFor(item.code)}
+                    size={54}
+                    title={`QR-kood ${item.code}`}
+                  />
+                </View>
                 <View style={styles.qrCaption}>
                   <Ionicons name="scan-outline" size={10} color={colors.inkSoft} />
                   <Text style={styles.qrCaptionText}>Skaneeri mind</Text>
@@ -168,8 +170,8 @@ export function StickersScreen() {
       </View>
 
       <Text style={styles.printHint}>
-        Prindifail: public/sticker-sheet.html · Iga kleepsu juures on unikaalne
-        QR-kood.
+        Prindifail katab põhikaheksa liiki. Adminis loodud liikide QR-koodid on
+        all ja allalaaditavad haldusvaates.
       </Text>
     </Screen>
   );

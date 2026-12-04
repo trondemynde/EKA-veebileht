@@ -50,10 +50,10 @@ test('REST backend supports the full scan journey', { timeout: 45_000 }, async (
 
   const health = await fetch(`${base}/health`).then((response) => response.json());
   assert.equal(health.ok, true);
-  assert.equal(health.species, 8);
+  assert.equal(health.species, 13);
 
   const insects = await fetch(`${base}/insects`).then((response) => response.json());
-  assert.equal(insects.insects.length, 8);
+  assert.equal(insects.insects.length, 13);
   assert.ok(insects.insects.every((item: { name_et: string }) => item.name_et));
 
   const email = `test-${Date.now()}@mummud.ee`;

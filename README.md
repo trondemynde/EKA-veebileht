@@ -1,287 +1,259 @@
-# Kuhu kadusid mummud?
+# Kuhu kadusid mummud? × Bug Snack Bar
 
-**Eesti haruldaste putukate kleepsu- ja avastusrakendus.** Kaheksa liiki, kaheksa QR-koodi, üks A4 kleepsuleht ja taskusuurune looduskogu.
+**One field journal, thirteen Estonian insects, and a snack bar full of hungry bugs.**
 
-Built with **React Native + Expo**, running on iOS, Android and the web.
-
-<p align="center"><img src="docs/logo-preview.png" width="42%" alt="Mummud logo" /></p>
-
-<p align="center">
-  <img src="docs/preview-home.png" width="32%" alt="Avaleht ja välitöö kaart" />
-  <img src="docs/preview-game.png" width="32%" alt="Välitöö" />
-  <img src="docs/preview-game-setup.png" width="32%" alt="Välitöö taustavalik" />
-</p>
+The original **Kuhu kadusid mummud?** collection app is back — same name, same
+eight original species, now joined by five new hand-drawn species. The Bug Snack
+Bar lives inside the same app and uses the insects you find in the field.
 
 <p align="center">
-  <img src="docs/preview-auth.png" width="23%" alt="Sisselogimine" />
-  <img src="docs/preview-collection.png" width="23%" alt="Kogu" />
-  <img src="docs/preview-detail.png" width="23%" alt="Liigi leht" />
-  <img src="docs/preview-map.png" width="23%" alt="Leiualade kaart" />
+  <img src="docs/integrated-home.png" width="32%" alt="Kuhu kadusid mummud? home screen with the Bug Snack Bar entry card" />
+  <img src="docs/integrated-scan.png" width="32%" alt="Scanning a sticker and opening the snack bar" />
+  <img src="docs/integrated-bar.png" width="32%" alt="A collected field species visiting the snack bar as a VIP" />
 </p>
 
-## Mis see on?
+## The two halves
 
-Physical stickers carry an illustrated insect and a QR code. Scanning a sticker
-with the app unlocks that species in a Pokédex-style collection, reveals its
-story, and places its generalised sighting area on a map of Estonia. The app is
-in Estonian, uses a playful field-notebook visual language, and is designed to
-make rare-species conservation feel tangible.
+### 1. The field journal — the original app
 
-### Features
+- **Thirteen real species** — the original eight rare species plus five new
+  hand-drawn additions, with Estonian and Latin names, red-list status, stories,
+  threats, ways to help and fun facts.
+- **Hand-drawn species art** — twelve supplied illustrations replace the old
+  vector art. `Soo-tähniksinitiib` keeps its vector illustration because no photo
+  was supplied; it can be replaced from the admin.
+- **QR sticker scanner** — native camera, web camera + `jsQR`, manual code
+  entry, torch on native and a printable A4 sticker sheet.
+- **Collection** — progress by insect group, locked silhouettes, filters,
+  search and three sort modes.
+- **Map** — generalised sighting areas across Estonia, with collected/locked
+  filters and species previews.
+- **Species detail** — full story, facts, help actions, speech synthesis and a
+  location mini-map.
+- **Stickers** — the in-app sheet, QR test codes and the printable A3/A4 sheet.
+- **Demo account** — `demo@mummud.ee` / `mummud123`, starting with 2/13 species.
 
-- **Auth** — email/password signup, login, persistent session, demo account.
-- **QR scanner** — `expo-camera` on iOS/Android, `jsQR` + camera on the web,
-  manual code entry, permission-denied states and a torch on native.
-- **Välitöö (field game)** — a Pokémon GO-style collecting mode. Open the live
-  camera or choose a forest, meadow or paper backdrop. Layered paper specimens
-  drift in a 2.5D parallax scene, drag to look around, tap a specimen to swing
-  the net and add it to the same collection. Bonus woodland creatures (spider,
-  mayfly, stag beetle) can be observed but are not collected.
-- **Catch reveal** — animated new-species reveal with confetti, haptics and a
-  graceful “already collected” variant. Duplicate scans are kept in history but
-  not counted twice in the collection.
-- **Collection** — 8 species, progress tracker, locked silhouettes, filters by
-  collected state, habitat and search, plus three sort modes.
-- **Species detail** — original vector illustration, Estonian + Latin name,
-  red-list status, story, threat, ways to help, fun fact, speech synthesis,
-  facts grid and a location mini-map.
-- **Map** — custom SVG map on web, `react-native-maps` on native, generalised
-  sightings, collected/locked filters, user location with permission, selected
-  area preview and link to the species page.
-- **Stickers** — in-app sticker sheet with QR images and a printable A4 sheet
-  with eight cut-out stickers.
-- **Polish** — empty/loading/error states, accessibility labels on all
-  interactive elements and illustrations, 44 px+ touch targets, responsive
-  phone-first layout with a centred app shell on desktop.
-- **i18n-ready** — Estonian copy plus a typed dictionary and `t()` helper in
-  `src/i18n/index.ts` for adding locales.
+The five new field species are **Pääsusaba**, **Põhja-kannikesetäpik**,
+**Põllu-liivikas**, **Puidumesilane** and **Ristikukimalane**.
 
-## Quick start
+### 2. Bug Snack Bar — the game inside the journal
 
-Requirements: **Node.js 22.12+** and npm. No native toolchain is required for
-the web demo.
+- Take orders from **12 bug customers**, prep their favourite snacks and keep
+  the honey combo alive.
+- **8 of the 12 customers are the original field species.** They are the VIPs.
+  A rare bug can only walk into the bar after you have collected it.
+- **4 bar regulars** keep the counter busy while you are out looking:
+  caterpillar, dung beetle, ant and luna moth.
+- Combo multipliers, 8 snack recipes, three upgrade tracks, mystery customers
+  with visible pity, and a 12-card recipe journal.
+
+<p align="center">
+  <img src="docs/integrated-collection.png" width="32%" alt="The thirteen-species field collection" />
+  <img src="docs/integrated-journal.png" width="32%" alt="The snack bar recipe journal with field VIP cards" />
+  <img src="docs/admin-list.png" width="32%" alt="The species admin" />
+</p>
+
+## How the two halves connect
+
+When a species is recorded — by QR or manual code — the app syncs the collection
+into the snack bar:
+
+| Field event | Effect in Bug Snack Bar |
+| --- | --- |
+| New species collected | Becomes a VIP customer and recipe card |
+| New species collected | One-time **75 crumb** welcome bonus |
+| New species collected | Mystery Customer odds for that species are **doubled** |
+| Every collected field species | **+5% crumbs** on every serve (max +40%) |
+| Species removed on demo reset | VIP status is removed; linked rewards stay claimed |
+
+The flow is deliberately one-way: the field journal is the source of truth for
+the collection, and the bar reads from it. The bar never invents a field record.
+
+<p align="center">
+  <img src="docs/integrated-upgrades.png" width="32%" alt="Field journal bonus in the bar upgrades screen" />
+  <img src="docs/integrated-species.png" width="32%" alt="Species detail page" />
+  <img src="docs/integrated-stickers.png" width="32%" alt="Printable sticker sheet with QR codes" />
+</p>
+
+## Demo path (about 90 seconds)
+
+1. Start the app and press **Proovi demokontoga**.
+2. The home screen shows **2/13** collected and the new **Bug Snack Bar** card.
+3. Open **Skaneeri**, type `MUMM-01` and press **Kontrolli koodi**.
+4. In the reveal, press **See liik ootab sind baaris · Ava baar**.
+5. Dismiss the onboarding. The bar already shows **225 crumbs**, **3/8 field
+   VIPs** and a **New VIP** announcement.
+6. Pick **Leaf Wrap**, hold the prep station, then tap the caterpillar.
+7. Open **Journal** to see the field VIP cards and the four bar regulars.
+8. Open **Upgrades** to see the **+15%** field-journal bonus.
+9. Use the back arrow to return to the field journal.
+
+## Admin / content editor
+
+Open **Profiil → SISU → Mummude haldus** to manage the field journal.
+
+![Admin species list](docs/admin-list.png)
+
+The editor supports:
+
+- adding new species and editing all thirteen bundled ones;
+- every field in the species model: name, Latin name, id, number, code,
+  group, habitat group, red-list status, tagline, summary, story paragraphs,
+  threats, help actions, fun fact, size, wingspan, active period, food,
+  habitat, location name/county/coordinates/radius, accent colours, optional
+  audio URL and a square photo;
+- photo upload from the device (compressed to a max-width 800 px JPEG and stored
+  as a data URL in this browser's storage);
+- a live species preview and QR preview;
+- **QR PNG download** for any species, including new `MUMM-09`, `MUMM-10`, …
+  codes;
+- search across name, Latin name and code;
+- delete a species with a confirmation step. Deleting a snack-bar VIP removes it
+  from the bar’s available VIP list; the last remaining species cannot be deleted;
+- reset the catalog to the bundled thirteen species.
+
+New species immediately appear in **Kogu**, **Skaneeri**, species detail and
+**Kaart**. The snack bar's eight VIPs remain the curated original field roster;
+admin species are field-journal content.
+
+![Editing a species and generating its QR code](docs/admin-edit.png)
+
+Admin changes are stored in the browser/device (`mummud.species.catalog.v1`)
+and survive reloads. In REST mode the API still validates against the bundled
+seed dataset, so the editor is intended for the default local demo backend.
+This is a local content editor, not a server-side admin role; anyone logged
+into the demo on this device can use it. A production deployment would need an
+auth gate and a hosted catalog.
+
+
+## Run
+
+Requirements: **Node.js 22.12+** and npm. No native toolchain is needed for the
+web demo.
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:8081
+npm run check      # typecheck + all tests
+npm run build      # static web build in dist/
 ```
 
-This starts Expo on **http://localhost:8081**. The local demo backend is used by
-default, so you can test the entire journey without configuring a database.
-
-### Demo path (about 60 seconds)
-
-1. On the login screen press **Proovi demokontoga**.
-   Demo account: `demo@mummud.ee` / `mummud123`.
-2. You land on **Avaleht** with 2/8 species already collected.
-3. Open **Kogu** to see the collection.
-4. Open **Kaart** and tap a pin; the preview card links to the species page.
-5. Press the red **Skaneeri** button in the tab bar.
-6. Enter `MUMM-01` and press **Kontrolli koodi**.
-7. Watch the new-species reveal, then open the species.
-8. Back in **Skaneeri**, try the same code again to see duplicate handling.
-9. **Profiil → Kleebised ja testkoodid → Ava prinditav leht** for the A4 sheet.
-10. For the field game, go to **Avaleht → Välitöö**, choose **Mets** (or allow
-    the camera) and tap a specimen. Try dragging the scene to see the parallax;
-    tap the small `?` specimen to read a bonus wildlife note.
-
-Prefer a clean start? **Profiil → Lähtesta demoandmed** wipes local accounts,
-collections and scans.
-
-### Run on a phone
+Optional backend mode:
 
 ```bash
-npm start
+npm run api        # local REST API on :8787
+npm run stickers   # regenerate the printable sticker sheet
+npm run map        # regenerate the Estonia map paths
 ```
 
-Scan the QR code with **Expo Go** (Android/iOS) or run `npm run android` /
-`npm run ios` with a local simulator. Camera scanning works in Expo Go. For a
-standalone Android map build, add a Google Maps API key — Expo Go already
-provides the map.
+The app defaults to the local demo backend. Supabase schema and seed files are
+in `supabase/` if you want a hosted version.
 
-## Test QR codes
+## Architecture
 
-The printable sheet contains eight QR codes. They encode plain sticker codes:
-
-`MUMM-01` … `MUMM-08`
-
-The scanner accepts raw codes, lowercase, `MUMM-1`, URLs, deep links such as
-`mummud://scan?code=MUMM-03`, species ids, and the legacy `KLEEPS-01` format.
-
-<p align="center"><img src="docs/preview-sticker-sheet.png" width="60%" alt="A4 kleepsuleht" /></p>
-
-Print the sheet from the app, or open:
-
-- [`public/sticker-sheet.html`](public/sticker-sheet.html) (used by the in-app
-  print button and copied into `dist/` by the web build)
-- [`sticker-sheet.html`](sticker-sheet.html) (same sheet at repo root)
-
-For a real setup, print at **A4 portrait, 100% scale, no margins**, cut on the
-dashed lines and scan the QR from the physical sticker.
-
-## Backend
-
-Two modes share one client interface:
-
-- **Demo (default)** — accounts, sessions and scans persist in `AsyncStorage`.
-  A salted SHA-256 hash is used for the password. Intended only for the demo.
-- **REST** — a dependency-free Node server in [`server/index.mjs`](server/index.mjs)
-  with signup/login, token sessions, `/insects`, `/scans`, duplicate detection
-  and reset. Storage is a JSON file for local development.
-
-```bash
-# terminal 1
-npm run api
-
-# terminal 2 (PowerShell)
-$env:EXPO_PUBLIC_API_URL="http://localhost:8787"; npm run dev
+```
+src/                    Original field-journal app
+  screens/              Home, Kogu, Skaneeri, Kaart, Profiil, liik
+  components/           Original brand, species art, scanner, map
+  data/species.ts       Bundled seed species (13) and the species schema
+  lib/speciesCatalog.ts Runtime catalog: saved edits, new species, persistence
+  screens/AdminScreen.tsx  Species CMS, photo upload and QR generation
+  lib/                  Auth, collection, QR, local/REST backend
+  bar/                  Bug Snack Bar module
+    game/               Roster, economy, gacha, persistence
+    components/         Bar UI, bug/food art, prep station, Mystery modal
+    screens/            Counter, Upgrades, Journal
+    navigation/         Bar's own three-tab shell
+src/screens/BarScreen.tsx   Hosts the bar inside the field journal
 ```
 
-The app shows **REST** instead of **DEMO** and keeps the session after a reload.
-For a physical phone use the computer's LAN address instead of `localhost`.
+- **Collection:** original local/REST backend, account-scoped.
+- **Bar:** `AsyncStorage` save key `bug-snack-bar.save.v1`, device-local.
+- **Sync:** `App.tsx` hydrates the bar once and calls
+  `syncFieldCollection(...)` whenever the collection is ready or changes,
+  filtered to species that still exist in the active catalog.
+- **Brand:** the field journal keeps the original **Mummud** logo, paper/forest
+  palette and Fraunces/Space Grotesk type. Bug Snack Bar keeps its honey/leaf
+  palette and Fredoka type, and uses the Mummud logo at the top of the game.
 
-The schema, endpoints, seed data and an optional Supabase/Postgres deployment
-with row-level security are documented in **[docs/BACKEND.md](docs/BACKEND.md)**.
-SQL migrations live in [`supabase/schema.sql`](supabase/schema.sql) and
-[`supabase/seed.sql`](supabase/seed.sql).
+## Storage
 
-## Adding a new insect
+Everything is local by default. The app uses four AsyncStorage keys:
 
-1. Add a `Species` object to [`src/data/species.ts`](src/data/species.ts) with a
-   unique `id`, `number`, `code` (`MUMM-09`), names, story, status, habitat,
-   colors and generalised `location`.
-2. Add its illustration to `src/components/SpeciesArt.tsx` and register it in the
-   `ART` map at the bottom of the file.
-3. Add the ID to the `SpeciesId` union and set a `habitatGroup`.
-4. Run `npm run stickers` to regenerate QR PNGs, the printable sheet and the
-   app's static QR map.
-5. The collection, map, detail page and REST `/insects` endpoint pick it up
-   automatically. Search/filter counts and the map marker are derived from the
-   data.
-6. Update the hard-coded “8 kleepsu” marketing copy if the set size changes, and
-   regenerate `supabase/seed.sql` if you use the optional Supabase variant.
+| Key | Contents |
+| --- | --- |
+| `mummud.species.catalog.v1` | The full species catalog: bundled species, admin edits, added species and uploaded photos (data URLs). |
+| `mummud.demo.db.v1` | Demo users, sessions and scan history; scans store only species ids. |
+| `mummud.demo.token.v1` | The current demo session token. |
+| `bug-snack-bar.save.v1` | Bar progression: crumbs, serves, upgrades, recipes, Mystery state, linked VIPs and field-collected ids. |
 
-## Scripts
+Bundled artwork lives in `assets/species/`; generated QR codes and downloaded PNGs
+are produced at runtime and are not written into the catalog.
 
-```bash
-npm run dev        # Expo web dev server (local demo backend)
-npm start          # Expo dev server (iOS / Android / web)
-npm run web        # same as dev
-npm run android    # open on Android
-npm run ios        # open on iOS (macOS)
-npm run typecheck  # TypeScript
-npm test           # QR parser + REST API integration tests
-npm run api        # local REST backend on :8787
-npm run stickers   # QR images, printable sheet, QR asset manifest
-npm run map        # rebuild src/data/estoniaMap.ts from GeoJSON
-npm run build      # static web export to dist/
-npm run preview    # serve dist/ at http://localhost:4173
-```
+Deleting a species removes it from the catalog and therefore from Kogu, scanning,
+the map, stickers and the admin. Its scan history remains in `mummud.demo.db.v1`
+but is filtered out because the species is no longer in the catalog. If it was
+one of the eight snack-bar VIPs, the catalog-aware sync also removes it from the
+bar’s available VIP list and relocks its recipe. Re-adding the same id can make
+old scan history visible again; reset the demo data for a completely clean slate.
 
-After `npm run build`, `npm run preview` serves the static export. Netlify and
-Vercel configs are included.
+Reset actions: **Admin → Lähtesta kataloog** restores the bundled thirteen
+species; **Profiil → Lähtesta demoandmed** resets the local account, scans and
+bar. Browser storage limits (typically around 5 MB) are the practical ceiling
+for uploaded photos; the admin rejects individual images larger than 2.5 MB.
 
-## Project structure
 
-```text
-App.tsx                     Font loading, auth gate, web app shell
-app.json                    Expo name, icons, permissions, plugins
-src/
-  components/               Design-system UI, species art, map, scanner, reveal
-  data/
-    species.ts              8 species, the canonical seed content
-    estoniaMap.ts           Generated map outline + projection helpers
-    qrAssets.ts             Generated QR image manifest
-  i18n/                     Estonian dictionary and t() helper
-  lib/
-    authStore.ts            Zustand auth store + hydrated session
-    collectionStore.ts      Scans, collection mutations
-    backend.ts              Local/REST selection
-    localBackend.ts         AsyncStorage implementation
-    restBackend.ts          REST client
-    qr.ts                   Tolerant QR/deep-link parser
-    useCollectionSummary.ts Derived collection selectors + date helpers
-  navigation/               Bottom tabs, native stack, custom tab bar
-  screens/                  Auth, Home, Collection, Detail, Scan, Map, Profile,
-                            Stickers, Game
-  theme/                    Colors, type scale, spacing, shadows
-  data/game.ts              Field-game sprites, backgrounds and bonus creatures
-  components/Game*.tsx      Camera backdrop, 2.5D critter, field backdrop
-server/index.mjs            Demo REST API (JSON storage, token sessions)
-scripts/
-  generate-stickers.mjs     QR PNGs + printable A4 sheet (SSR illustrations)
-  generate-map.mjs          GeoJSON → branded SVG paths
-supabase/                   Optional Postgres schema and seed SQL
-tests/                      QR parser and REST end-to-end tests
-public/                     Print sheet, QR PNGs, print fonts
-assets/                     App icons, splash, QR images
-legacy-web/                 Earlier Vite prototype, preserved outside the build
-```
+## Roster and recipes
 
-## Technical decisions
+| Field VIP | Preferred snack |
+| --- | --- |
+| Eremiitpõrnikas | Fruit Mash |
+| Väike-punalamesklane | Aphid Mash |
+| Nõmme-tähniksinitiib | Flower Nectar |
+| Soo-tähniksinitiib | Flower Nectar |
+| Suur-kuldtiib | Flower Nectar |
+| Mustlaik-apollo | Flower Nectar |
+| Rohe-vesihobu | Aphid Mash |
+| Männisinelane | Sap Drop |
 
-**Why Expo / React Native?** One TypeScript codebase covers iOS, Android and the
-web demo, and Expo supplies maintained camera, location, font, haptics and
-speech modules with sensible permission handling. It is the fastest path from a
-physical-sticker idea to a testable app on a real phone.
+| Bar regular | Preferred snack | Unlock |
+| --- | --- | --- |
+| Caterpillar | Leaf Wrap | tutorial |
+| Ant | Sugar Drop | 10 serves |
+| Dung Beetle | Dung Ball | 10 serves |
+| Luna Moth | Resting Leaf | 25 serves |
 
-**State:** Zustand keeps auth and collection state small, explicit and testable.
-The backend interface is transport-agnostic, so swapping the demo store for
-Supabase does not touch the screens.
+All eight snacks are used. Capacity caps at three seats. The first three
+customers are always caterpillars so the tutorial is predictable.
 
-**QR:** `expo-camera` handles native barcode scanning. On the web, where barcode
-support varies, the app uses `getUserMedia` + `jsQR` and falls back to manual
-code entry. The scanner is always usable even when the camera is denied.
+## Verification
 
-**Map:** The web build uses a custom, offline SVG map of Estonia projected from
-public GeoJSON — no tile server, no API key, no network dependency, and a visual
-language that matches the sticker album. Native builds use `react-native-maps`
-with the same markers, selected radius and user-location dot.
+- `npm run typecheck` passes.
+- **26 tests** pass: 15 bar/roster tests, 9 QR/parser tests and 2 REST API
+  journey tests.
+- Web production build succeeds.
+- Android JavaScript bundle export succeeds.
+- Verified in a real browser: login, demo collection, QR scan,
+  reveal-to-bar link, VIP spawn, prep/serve, Journal, Upgrades, back
+  navigation, Home VIP count and scan-to-bar reward.
+- Verified admin flow: add a species with a photo, generate/download its QR,
+  scan the new code, see it in Kogu, edit an existing species, reload and
+  confirm persistence, then reset the catalog.
+- Physical iOS/Android device testing was not available in this environment.
 
-**Välitöö:** The field game uses the real camera where available and falls back
-to three hand-built backdrops. The creatures are 2D assets placed in a layered
-perspective scene with drag parallax, depth-dependent scale, shadows and gentle
-idle motion. Catches go through the same `recordScan(..., 'game')` path as QR
-scans, so the collection, progress and backend stay in sync.
+## Design decisions
 
-**Data:** All eight species, vector illustrations and stories are original project
-content. The six ink nature drawings used by the field game were supplied for
-this project and processed into transparent, tinted sprites. Locations are
-deliberately generalised. The red-list statuses are educational context, not an
-official conservation record.
+- **The bundled thirteen-species collection is canonical.** The game adds four
+  bar regulars, and the admin can extend the field catalog with custom species,
+  but the bundled Kogu starts at exactly 13 and can be reset to it.
+- **Rare game customers are gated by the collection.** This makes field work
+  matter instead of turning the collection into a detached checklist.
+- **The bar is a full-screen mode with its own three tabs.** It keeps its
+  existing Counter / Upgrades / Journal navigation and exits with the back
+  arrow, while the field journal keeps its original five tabs.
+- **Language:** the field journal remains Estonian. Bug Snack Bar keeps its
+  English game UI and uses the original Estonian species names for VIPs.
+- **Local-first.** No account or network is required for the demo; the REST and
+  Supabase paths remain optional.
 
-## Accessibility
-
-- Every illustration has an accessible name when it conveys content; decorative
-  copies are hidden from assistive technology.
-- Interactive controls are at least 42–52 px tall and carry Estonian
-  `accessibilityLabel`s.
-- The collection communicates locked/unlocked state in text, not colour alone.
-- Progress bars and rings expose `accessibilityValue`.
-- Motion is decorative; the core flow remains usable without animation.
-- Text and UI colours target readable contrast on the warm paper palette.
-
-## Limitations
-
-- The demo backend is device-local and not suitable for real accounts.
-- The bundled REST server stores data in a JSON file and uses simple bearer
-  tokens; use the Supabase schema for production.
-- The web build cannot access a camera over plain HTTP on a LAN address; use
-  localhost or HTTPS.
-- Native map tiles/provider availability depends on the platform and a Google
-  Maps key for standalone Android builds.
-- Sighting areas are educational approximations, not live observations.
-
-## Credits
-
-- Species text and illustrations: original content for this project, informed by
-  the Estonian Red List and eElurikkus. The ink field-game drawings were supplied
-  for the project and adapted into transparent sprites.
-- Logo: supplied as `assets/brand/logo1.svg`, adapted here for the in-app mark,
-  app icon, adaptive icon, splash screen and favicon.- Map outline: [georgique/world-geojson](https://github.com/georgique/world-geojson) (ISC).
-- Typefaces: [Fraunces](https://fonts.google.com/specimen/Fraunces) and
-  [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) via
-  `@expo-google-fonts`.
-- Icons: Ionicons via `@expo/vector-icons`.
-
-Demo project for EKA, 2026.
+More detail in [docs/DESIGN_NOTES.md](docs/DESIGN_NOTES.md).

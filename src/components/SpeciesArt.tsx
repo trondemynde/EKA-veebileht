@@ -1,10 +1,10 @@
 import { useId } from 'react';
 import { Platform } from 'react-native';
 import Svg from 'react-native-svg';
-import type { SpeciesId } from '../data/species';
+import type { SeedSpeciesId } from '../data/species';
 
 type ArtProps = {
-  id: SpeciesId;
+  id: SeedSpeciesId;
   title?: string;
   size?: number | string;
 };
@@ -704,7 +704,7 @@ function RoheVesihobu() {
   );
 }
 
-const ART: Record<SpeciesId, () => React.ReactElement> = {
+const ART: Record<SeedSpeciesId, () => React.ReactElement> = {
   eremiitpornikas: Eremiitpornikas,
   'vaike-punalamesklane': VaikePunalamesklane,
   'nomme-tahniksinitiib': Arion,

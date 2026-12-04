@@ -1,4 +1,4 @@
-export type SpeciesId =
+export type SeedSpeciesId =
   | 'eremiitpornikas'
   | 'vaike-punalamesklane'
   | 'nomme-tahniksinitiib'
@@ -8,7 +8,13 @@ export type SpeciesId =
   | 'rohe-vesihobu'
   | 'mannisinelane';
 
-export type RedListStatus = 'CR' | 'EN' | 'VU';
+/**
+ * Admin-created species use their own string ids. The original eight keep
+ * literal ids because their illustrations are vector components.
+ */
+export type SpeciesId = SeedSpeciesId | (string & {});
+
+export type RedListStatus = 'CR' | 'EN' | 'VU' | 'LC';
 
 export type HabitatGroup = 'mets' | 'nõmm' | 'soo' | 'niit' | 'vesi' | 'park';
 
@@ -20,6 +26,7 @@ export type Species = {
   group: string;
   habitatGroup: HabitatGroup;
   audioUrl?: string;
+  imageUri?: string;
   status: RedListStatus;
   statusLabel: string;
   statusShort: string;
@@ -72,6 +79,13 @@ export const STATUS_META: Record<
     description: 'Liik võib lähitulevikus muutuda ohustatuks.',
     color: '#a67822',
     soft: '#f1e6c9',
+  },
+  LC: {
+    label: 'Elinvõimeline',
+    short: 'LC',
+    description: 'Liik on praegu elinvõimeline, kuid vajab seiret.',
+    color: '#3f7a4e',
+    soft: '#dfeedd',
   },
 };
 
@@ -428,19 +442,259 @@ export const species: Species[] = [
     },
     code: 'MUMM-08',
   },
+  {
+    id: 'paasusaba',
+    number: '09',
+    name: 'Pääsusaba',
+    latin: 'Papilio machaon',
+    group: 'Liblikad',
+    habitatGroup: 'niit',
+    status: 'LC',
+    statusLabel: STATUS_META.LC.label,
+    statusShort: 'LC',
+    tagline: 'Suur kollakirju liblikas, kelle röövik elab sarikalisel.',
+    summary:
+      'Eesti suurim päevaliblikas, keda kohtab õiterohketel niitudel, aedades ja metsaservades.',
+    about: [
+      'Pääsusaba on suur ja värvikas liblikas, kelle kollased tiivad on kaetud mustade mustritega. Tagatiibadel paistavad silmatorkavad punakad laigud ja pikad sabataolised väljaulatuvad osad.',
+      'Röövik toitub sarikalistest taimedest, näiteks tillilt, porgandilt ja metskõrvalistelt sarikalistelt. Häirituna ajab ta välja lõhnanäärme, mis eritab vastikut lõhna ja peletab röövloomi.',
+    ],
+    why:
+      'Pääsusaba on Eestis laialt levinud, kuid õiterohkete niitude ja aedviljakasvatuse vähenemine mõjutab tema elupaiku. Liik on kaitstud ja vajab seiret.',
+    help: [
+      'Hoia aias alles tilli, porgandi ja teiste sarikaliste õitsevaid taimi.',
+      'Jäta niitudele õiterohkeid servi, kus liblikas saab toituda.',
+      'Ära pritsi aedviljadele putukamürki liblika lennuajal.',
+    ],
+    fact:
+      'Pääsusaba röövikul on lõhnanäärmed, mis eritavad häirimise korral tugevat, ebameeldivat lõhna.',
+    size: '70–90 mm',
+    wingspan: '70–90 mm',
+    active: 'Mai–august',
+    food: 'Sarikaliselised (röövik), nektar (valmik)',
+    habitat: 'Niidud, aedviljapõllud, metsaservad, pargid',
+    accent: '#D9A62E',
+    accentDeep: '#6B4B16',
+    paper: '#F4E3B8',
+    location: {
+      label: 'Lääne-Eesti rannaniidud',
+      county: 'Läänemaa',
+      lat: 58.9,
+      lng: 23.5,
+      radiusKm: 25,
+      note: 'Üldistatud leiuala. Täpseid leiukohti ei avalikusta, et hoida liiki häirimise eest.',
+    },
+    code: 'MUMM-09',
+  },
+  {
+    id: 'pohja-kannikesetapik',
+    number: '10',
+    name: 'Põhja-kannikesetäpik',
+    latin: 'Boloria freija',
+    group: 'Liblikad',
+    habitatGroup: 'soo',
+    status: 'CR',
+    statusLabel: STATUS_META.CR.label,
+    statusShort: 'CR',
+    tagline: 'Põhjala rabade haruldane täpiline liblikas.',
+    summary:
+      'Väike, pruunikirju liblikas, kes on Eestis äärmiselt haruldane ja seotud rabadega.',
+    about: [
+      'Põhja-kannikesetäpik on põhjapoolse levikuga liblikas, kes elab rabades ja soosaartel. Tema tiivad on pruunikarva musta täpimustriga, mis aitab teda rabataimestikus varjata.',
+      'Röövik toitub rabasarvikul ja teistel sootaimedel. Liik on Eestis väga lokaalne ja teda kohatakse harva; sobivate rabakoosluste hoidmine on tema püsimise eeltingimus.',
+    ],
+    why:
+      'Rabade kuivendamine, turba kaevandamine ja sooääreste elupaikade kadumine on liigi peamised ohud. Eestis on teada vaid üksikud leiukohad.',
+    help: [
+      'Hoia rabad ja soosaared looduslikuna, ilma kuivenduskraavideta.',
+      'Ära korja rabataimi ega talla õrnu soopindu.',
+      'Teata leiust eElurikkuse andmebaasi, kui märkad seda liiki.',
+    ],
+    fact:
+      'Põhja-kannikesetäpik on Eestis üks haruldasemaid päevaliblikaid — teda on leitud vaid üksikutest rabades.',
+    size: '34–42 mm',
+    wingspan: '34–42 mm',
+    active: 'Juuni–juuli',
+    food: 'Rabasarvik (röövik), nektar (valmik)',
+    habitat: 'Rabasood, soosaared, põhjapoolsed sood',
+    accent: '#C97A3F',
+    accentDeep: '#5C301B',
+    paper: '#F1D8C4',
+    location: {
+      label: 'Põhja-Eesti rabad',
+      county: 'Harjumaa',
+      lat: 59.4,
+      lng: 25.6,
+      radiusKm: 20,
+      note: 'Üldistatud leiuala. Täpseid leiukohti ei avalikusta, et hoida liiki häirimise eest.',
+    },
+    code: 'MUMM-10',
+  },
+  {
+    id: 'pollu-liivikas',
+    number: '11',
+    name: 'Põllu-liivikas',
+    latin: 'Cicindela campestris',
+    group: 'Mardikalised',
+    habitatGroup: 'niit',
+    status: 'LC',
+    statusLabel: STATUS_META.LC.label,
+    statusShort: 'LC',
+    tagline: 'Säravroheline jooksik, kes jahtib palaval liival.',
+    summary:
+      'Väle liivikmardikas, kelle roheline kest ja pikkade jalgadega jooks on kergesti märgatavad.',
+    about: [
+      'Põllu-liivikas on ere rohelise kestaga mardikas, kes eelistab palaval päeval liivaseid ja kuivi elupaiku. Ta jookseb kiiresti ja lendab väledalt, mistõttu on teda raske jälgida.',
+      'Valmikud ja vastsed on kiskjad, kes püüavad väikesi putukaid ja ämblikke. Vastsed elavad liivas urgudes ja varitsevad saaki liivapinna lähedal.',
+    ],
+    why:
+      'Liivikute kinnikasvamine, tallamine ja metsastamine vähendavad avatud liivaalasid, kus liik saab pesitseda. Liik on Eestis siiski veel laialt levinud.',
+    help: [
+      'Hoia liivikud avatuna ja väldi nende tallamist suvel.',
+      'Ära raja liivikutele suuri prügimägesid ega ehitusalasid.',
+      'Jäta liivaseid metsateid ja põlluservi looduslikuks.',
+    ],
+    fact:
+      'Põllu-liivikas võib lühikest maad joosta kiiremini kui paljud teised Eesti mardikad.',
+    size: '12–16 mm',
+    wingspan: '—',
+    active: 'Aprill–september',
+    food: 'Väikesed putukad, ämblikud',
+    habitat: 'Liivased nõmmed, põlluservad, metsateed',
+    accent: '#4C7A3A',
+    accentDeep: '#233D1A',
+    paper: '#E1EBCB',
+    location: {
+      label: 'Edela-Eesti liivikud',
+      county: 'Pärnumaa',
+      lat: 58.4,
+      lng: 24.5,
+      radiusKm: 25,
+      note: 'Üldistatud leiuala. Täpseid leiukohti ei avalikusta, et hoida liiki häirimise eest.',
+    },
+    code: 'MUMM-11',
+  },
+  {
+    id: 'puidumesilane',
+    number: '12',
+    name: 'Puidumesilane',
+    latin: 'Xylocopa valga',
+    group: 'Kiletiivalised',
+    habitatGroup: 'park',
+    status: 'VU',
+    statusLabel: STATUS_META.VU.label,
+    statusShort: 'VU',
+    tagline: 'Suur must mesilane, kes uuristab pesa vanasse puusse.',
+    summary:
+      'Eesti suurimaid mesilasi, kes pesitseb vanades puudes ja puithoonetes.',
+    about: [
+      'Puidumesilane on suur, tumeda, metallilise läikega mesilane. Emane uuristab kuiva puusse käigud, kuhu rajab pesa ja kasvatab järglasi.',
+      'Täiskasvanud isendid toituvad nektarist ja õietolmust. Liik on seotud vanade aedade, puithoonete ja kuivade puudega, mida Eesti maastikus jääb üha vähemaks.',
+    ],
+    why:
+      'Vanade puude ja puithoonete kadumine, renoveerimine ja sobivate pesitsuspaikade vähenemine ohustavad liiki. Puidumesilane on Eestis ohualdis.',
+    help: [
+      'Jäta aeda kuivanud puu või vana puithoone, kui see on ohutu.',
+      'Ära sulge kõiki puidusi ja pragusid, kus mesilane võiks pesitseda.',
+      'Kasvata aias õiterohkeid taimi, et pakkuda toitu.',
+    ],
+    fact:
+      'Puidumesilane on üks Eesti suurimaid mesilasi ja võib pesa rajada aastateks samasse puusse.',
+    size: '20–28 mm',
+    wingspan: '—',
+    active: 'Mai–august',
+    food: 'Nektar ja õietolm',
+    habitat: 'Vanad aiad, puithooned, kuivad puud',
+    accent: '#3B3550',
+    accentDeep: '#191724',
+    paper: '#E4DFEB',
+    location: {
+      label: 'Lääne-Eesti vanad aiad',
+      county: 'Saaremaa',
+      lat: 58.4,
+      lng: 22.5,
+      radiusKm: 18,
+      note: 'Üldistatud leiuala. Täpseid leiukohti ei avalikusta, et hoida liiki häirimise eest.',
+    },
+    code: 'MUMM-12',
+  },
+  {
+    id: 'ristikukimalane',
+    number: '13',
+    name: 'Ristikukimalane',
+    latin: 'Bombus distinguendus',
+    group: 'Kiletiivalised',
+    habitatGroup: 'niit',
+    status: 'EN',
+    statusLabel: STATUS_META.EN.label,
+    statusShort: 'EN',
+    tagline: 'Ristikuõisi armastav suur kimalane.',
+    summary:
+      'Suur kollase ja musta kirjuga kimalane, kelle elu on tihedalt seotud ristiku ja rohumaadega.',
+    about: [
+      'Ristikukimalane on suur ja tugev kimalane, kes toitub peamiselt ristikuõitest. Emane rajab kevadel pesa maapinnale, vanadesse rohutüügastesse või hiireurgudesse.',
+      'Liik on oluline ristiku tolmeldaja. Tema arvukus sõltub õiterohketest rohumaadest, ristikupõldudest ja mesilastele sobivatest pesitsuspaikadest.',
+    ],
+    why:
+      'Ristikupõldude vähenemine, rohumaade kinnikasvamine ja pestitsiidid on liigi peamised ohud. Eestis on liik väljasuremisohus.',
+    help: [
+      'Hoia rohumaad õiterohkena ja jäta ristikule õitsema.',
+      'Ära pritsi õitsevaid põlde putukamürkidega.',
+      'Jäta aia serva metsikuid rohumaid ja pesitsuspaiku.',
+    ],
+    fact:
+      'Ristikukimalane on üks parimaid ristiku tolmeldajaid — ilma temata jäävad paljud ristikuseemned väiksemaks.',
+    size: '18–24 mm',
+    wingspan: '—',
+    active: 'Mai–september',
+    food: 'Ristikuõied, nektar ja õietolm',
+    habitat: 'Rohumaad, ristikupõllud, niidud',
+    accent: '#D6A62A',
+    accentDeep: '#4A3614',
+    paper: '#F3E7B8',
+    location: {
+      label: 'Lääne-Eesti ristikupõllud',
+      county: 'Läänemaa',
+      lat: 58.9,
+      lng: 23.5,
+      radiusKm: 25,
+      note: 'Üldistatud leiuala. Täpseid leiukohti ei avalikusta, et hoida liiki häirimise eest.',
+    },
+    code: 'MUMM-13',
+  },
 ];
 
 export const speciesById = Object.fromEntries(
   species.map((item) => [item.id, item]),
-) as Record<SpeciesId, Species>;
+) as Record<string, Species>;
 
 export const speciesByCode = Object.fromEntries(
   species.map((item) => [item.code.toUpperCase(), item]),
 ) as Record<string, Species>;
 
-export function getSpecies(id: string | undefined): Species | undefined {
-  if (!id) return undefined;
-  return speciesById[id as SpeciesId];
+export const seedSpeciesIds: SeedSpeciesId[] = [
+  'eremiitpornikas',
+  'vaike-punalamesklane',
+  'nomme-tahniksinitiib',
+  'soo-tahniksinitiib',
+  'suur-kuldtiib',
+  'mustlaik-apollo',
+  'rohe-vesihobu',
+  'mannisinelane',
+];
+
+const seedSpeciesIdSet = new Set<string>(seedSpeciesIds);
+
+export function isSeedSpeciesId(id: string | undefined): id is SeedSpeciesId {
+  return Boolean(id && seedSpeciesIdSet.has(id));
 }
 
-export const statusOrder: RedListStatus[] = ['CR', 'EN', 'VU'];
+export function getSpecies(
+  id: string | undefined,
+  items: Species[] = species,
+): Species | undefined {
+  if (!id) return undefined;
+  return items.find((item) => item.id === id);
+}
+
+export const statusOrder: RedListStatus[] = ['CR', 'EN', 'VU', 'LC'];

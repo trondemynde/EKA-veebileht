@@ -21,7 +21,8 @@ import {
   Skeleton,
 } from '../components/UI';
 import { SpeciesCard } from '../components/SpeciesCard';
-import { species, type HabitatGroup } from '../data/species';
+import type { HabitatGroup } from '../data/species';
+import { useSpeciesCatalog } from '../lib/speciesCatalog';
 import { useCollectionSummary } from '../lib/useCollectionSummary';
 import { colors, fonts, radius, shadowSoft, type } from '../theme';
 import type { TabScreenNavigation } from '../navigation/types';
@@ -45,11 +46,12 @@ const HABITATS: { id: HabitatGroup | 'all'; label: string }[] = [
   { id: 'park', label: 'Pargid' },
 ];
 
-const STATUS_ORDER: Record<string, number> = { CR: 0, EN: 1, VU: 2 };
+const STATUS_ORDER: Record<string, number> = { CR: 0, EN: 1, VU: 2, LC: 3 };
 
 export function CollectionScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const summary = useCollectionSummary();
+  const items = useSpeciesCatalog((state) => state.items);
   const [filter, setFilter] = useState<CollectionFilter>('all');
   const [habitat, setHabitat] = useState<HabitatGroup | 'all'>('all');
   const [sort, setSort] = useState<SortMode>('number');
@@ -58,7 +60,7 @@ export function CollectionScreen() {
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    const rows = species.filter((item) => {
+    const rows = items.filter((item) => {
       const collected = summary.collected.has(item.id);
       if (filter === 'collected' && !collected) return false;
       if (filter === 'missing' && collected) return false;
@@ -78,19 +80,18 @@ export function CollectionScreen() {
       }
       return a.number.localeCompare(b.number);
     });
-  }, [filter, habitat, query, sort, summary.collected]);
+  }, [filter, habitat, items, query, sort, summary.collected]);
 
   const loading = summary.status === 'loading' && summary.scans.length === 0;
-  const groups = [
-    { name: 'Mardikalised', count: 3 },
-    { name: 'Liblikad', count: 4 },
-    { name: 'Kiililised', count: 1 },
-  ];
+  const groups = Array.from(new Set(items.map((item) => item.group))).map((name) => ({
+    name,
+    count: items.filter((item) => item.group === name).length,
+  }));
 
   return (
     <Screen>
       <PageHeader
-        kicker="POKÉDEX · 8 LIIKI"
+        kicker={`POKÉDEX · ${items.length} LIIKI`}
         title="Sinu kogu"
         subtitle="Iga kleeps avab ühe loo. Kogutud liigid on värvilised, leidmata veel varjus."
         right={
@@ -132,15 +133,6 @@ export function CollectionScreen() {
                 ? 'Kõik liigid on koos. Tubli!' 
                 : `Veel ${summary.missing.length} liiki ootab avastamist.`}
           </Text>
-          <Pressable
-            onPress={() => navigation.navigate('Game')}
-            accessibilityRole="button"
-            accessibilityLabel="Ava välitöö"
-            style={styles.huntLink}
-          >
-            <Ionicons name="compass-outline" size={13} color={colors.forest} />
-            <Text style={styles.huntLinkText}>Välitöö</Text>
-          </Pressable>
           <Pressable
             onPress={() => navigation.navigate('Scan')}
             accessibilityRole="button"
@@ -361,17 +353,6 @@ const styles = StyleSheet.create({
     fontSize: 9.5,
     color: colors.muted,
     flex: 1,
-  },
-  huntLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingLeft: 10,
-  },
-  huntLinkText: {
-    fontFamily: fonts.semibold,
-    fontSize: 10,
-    color: colors.forest,
   },
   scanLink: {
     flexDirection: 'row',

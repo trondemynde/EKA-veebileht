@@ -35,6 +35,7 @@ export const statusColors = {
   CR: { color: '#A52C20', soft: '#F0D9D2', label: 'Kriitilises seisundis', short: 'CR' },
   EN: { color: '#BA4E2E', soft: '#F3DFD2', label: 'Väljasuremisohus', short: 'EN' },
   VU: { color: '#9D7121', soft: '#F1E6C9', label: 'Ohualtid', short: 'VU' },
+  LC: { color: '#3F7A4E', soft: '#DFEEDD', label: 'Elinvõimeline', short: 'LC' },
 } as const;
 
 export const fonts = {

@@ -23,7 +23,8 @@ import {
   SectionTitle,
 } from '../components/UI';
 import { isInsideEstonia } from '../data/estoniaMap';
-import { species, type Species } from '../data/species';
+import type { Species } from '../data/species';
+import { useSpeciesCatalog } from '../lib/speciesCatalog';
 import { useCollectionSummary } from '../lib/useCollectionSummary';
 import { useToastStore } from '../lib/toastStore';
 import { colors, fonts, radius, shadowSoft, statusColors, type } from '../theme';
@@ -35,6 +36,7 @@ export function MapScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const route = useRoute<RouteProp<TabParamList, 'Map'>>();
   const summary = useCollectionSummary();
+  const items = useSpeciesCatalog((state) => state.items);
   const showToast = useToastStore((state) => state.show);
   const [filter, setFilter] = useState<MapFilter>('all');
   const [selectedId, setSelectedId] = useState<string | null>(
@@ -54,12 +56,12 @@ export function MapScreen() {
   }, [route.params?.focusId]);
 
   const visible = useMemo(() => {
-    return species.filter((item) => {
+    return items.filter((item) => {
       if (filter === 'collected') return summary.collected.has(item.id);
       if (filter === 'missing') return !summary.collected.has(item.id);
       return true;
     });
-  }, [filter, summary.collected]);
+  }, [filter, items, summary.collected]);
 
   useEffect(() => {
     if (selectedId && !visible.some((item) => item.id === selectedId)) {
@@ -68,7 +70,7 @@ export function MapScreen() {
   }, [selectedId, visible]);
 
   const selected = selectedId
-    ? species.find((item) => item.id === selectedId) ?? null
+    ? items.find((item) => item.id === selectedId) ?? null
     : null;
   const selectedCollected = selected ? summary.collected.has(selected.id) : false;
   const selectedStatus = selected ? statusColors[selected.status] : null;
@@ -146,7 +148,7 @@ export function MapScreen() {
       <View style={styles.filterRow}>
         <Chip
           label="Kõik liigid"
-          count={species.length}
+          count={items.length}
           active={filter === 'all'}
           onPress={() => setFilter('all')}
         />
@@ -300,7 +302,7 @@ export function MapScreen() {
         </View>
         <View style={styles.legendDivider} />
         <View style={styles.statusLegend}>
-          {(['CR', 'EN', 'VU'] as const).map((status) => (
+          {(['CR', 'EN', 'VU', 'LC'] as const).map((status) => (
             <View key={status} style={styles.statusLegendItem}>
               <View
                 style={[styles.statusLegendDot, { backgroundColor: statusColors[status].color }]}

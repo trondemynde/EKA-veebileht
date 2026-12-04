@@ -16,6 +16,7 @@ import {
 } from '../components/UI';
 import { useAuthStore } from '../lib/authStore';
 import { useCollectionStore } from '../lib/collectionStore';
+import { useGameStore } from '../bar/game/store';
 import { hasRemoteBackend } from '../lib/backend';
 import { useToastStore } from '../lib/toastStore';
 import {
@@ -58,6 +59,7 @@ export function ProfileScreen() {
     setResetOpen(false);
     await resetDemo();
     clearCollection();
+    await useGameStore.getState().resetGame(true);
     showToast('Demoandmed lähtestatud', 'success');
   };
 
@@ -184,12 +186,17 @@ export function ProfileScreen() {
           label="Skaneeri kleeps"
           onPress={() => navigation.navigate('Scan')}
         />
-        <Divider />
+      </View>
+
+      <View style={styles.sectionHead}>
+        <Text style={styles.sectionLabel}>SISU</Text>
+      </View>
+      <View style={styles.listCard}>
         <Row
-          icon="compass-outline"
-          label="Välitöö"
-          value="Kaamera või taust"
-          onPress={() => navigation.navigate('Game')}
+          icon="construct-outline"
+          label="Mummude haldus"
+          value="Lisa · muuda · QR"
+          onPress={() => navigation.navigate('Admin')}
         />
       </View>
 
@@ -211,9 +218,7 @@ export function ProfileScreen() {
         </View>
         <Text style={styles.aboutTitle}>Väike kogu suurest loodusest.</Text>
         <Text style={styles.aboutBody}>
-          „Kuhu kadusid mummud?“ on Eesti haruldaste putukate kleepsukogu. Kaheksa
-          liiki, kaheksa kleepsu ja kaheksa lugu sellest, mida saame nende hoidmiseks
-          teha.
+          {`„Kuhu kadusid mummud?“ on Eesti putukate kleepsukogu. ${summary.total} liiki, ${summary.total} kleepsu ja ${summary.total} lugu sellest, mida saame nende hoidmiseks teha.`}
         </Text>
         <Text style={styles.aboutFine}>
           Asukohad on üldistatud. Täpseid leiukohti ei avalikustata ega salvestata.
