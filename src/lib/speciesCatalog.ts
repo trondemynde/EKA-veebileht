@@ -7,6 +7,7 @@ import {
 } from '../data/species';
 
 const CATALOG_KEY = 'mummud.species.catalog.v1';
+const RETIRED_SPECIES_IDS = new Set(['soo-tahniksinitiib']);
 
 type PersistedCatalog = {
   version: 1;
@@ -69,10 +70,26 @@ export const useSpeciesCatalog = create<SpeciesCatalogState>((set, get) => ({
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<PersistedCatalog>;
         if (isSpeciesArray(parsed.species)) {
+          const activeSpecies = parsed.species.filter(
+            (item) => !RETIRED_SPECIES_IDS.has(item.id),
+          );
+          if (activeSpecies.length === 0) {
+            set({ status: 'ready', items: cloneSeed() });
+            return;
+          }
           set({
             status: 'ready',
-            items: parsed.species.map(withStatusLabels),
+            items: activeSpecies.map(withStatusLabels),
           });
+          if (activeSpecies.length !== parsed.species.length) {
+            await AsyncStorage.setItem(
+              CATALOG_KEY,
+              JSON.stringify({
+                version: 1,
+                species: activeSpecies.map(withStatusLabels),
+              } satisfies PersistedCatalog),
+            );
+          }
           return;
         }
       }

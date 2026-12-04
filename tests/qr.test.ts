@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { species } from '../src/data/species';
-import { parseStickerCode } from '../src/lib/qr';
+import { APP_SHARE_URL, parseStickerCode, qrPayloadFor } from '../src/lib/qr';
 
 test('parses an exact sticker code', () => {
   const result = parseStickerCode('MUMM-01');
@@ -19,6 +19,16 @@ test('accepts lowercase, spaces and a single digit', () => {
     assert.equal(result.code, 'MUMM-07');
     assert.equal(result.species.id, 'rohe-vesihobu');
   }
+});
+
+test('QR payload points at the public bug page and still parses', () => {
+  assert.equal(
+    qrPayloadFor('MUMM-09'),
+    `${APP_SHARE_URL}?bug=09`
+  );
+  const result = parseStickerCode(qrPayloadFor('MUMM-09'));
+  assert.equal(result.ok, true);
+  if (result.ok) assert.equal(result.species.id, 'paasusaba');
 });
 
 test('extracts a code from a URL query', () => {

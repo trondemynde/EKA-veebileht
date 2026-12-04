@@ -155,7 +155,7 @@ export function HomeScreen() {
             <View style={styles.barLink}>
               <Text style={styles.barLinkText}>
                 {vipsInBar > 0
-                  ? `${vipsInBar}/8 ${
+                  ? `${vipsInBar}/7 ${
                       vipsInBar === 1 ? 'VIP-klient ootab' : 'VIP-klienti ootavad'
                     }`
                   : 'Ava baar ja kohtu püsikliendiga'}

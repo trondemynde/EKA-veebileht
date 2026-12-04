@@ -68,4 +68,32 @@ export function downloadQrPng(value: string, filename: string) {
   return true;
 }
 
+export function qrSvg(value: string) {
+  const matrix = createQrMatrix(value);
+  const total = matrix.size + QUIET_ZONE * 2;
+  let path = '';
+  for (let row = 0; row < matrix.size; row += 1) {
+    for (let column = 0; column < matrix.size; column += 1) {
+      if (!matrix.data[row * matrix.size + column]) continue;
+      path += `M${column + QUIET_ZONE} ${row + QUIET_ZONE}h1v1h-1z`;
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#FFFFFF"/><path fill="#000000" d="${path}"/></svg>`;
+}
+
+export function downloadQrSvg(value: string, filename: string) {
+  if (typeof document === 'undefined') return false;
+  const svg = qrSvg(value);
+  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename.endsWith('.svg') ? filename : `${filename}.svg`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
+}
+
 export { QUIET_ZONE };

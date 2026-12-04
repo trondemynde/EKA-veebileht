@@ -4,7 +4,6 @@ export const FIELD_BUG_IDS = [
   'eremiitpornikas',
   'vaike-punalamesklane',
   'nomme-tahniksinitiib',
-  'soo-tahniksinitiib',
   'suur-kuldtiib',
   'mustlaik-apollo',
   'rohe-vesihobu',

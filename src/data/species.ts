@@ -9,7 +9,7 @@ export type SeedSpeciesId =
   | 'mannisinelane';
 
 /**
- * Admin-created species use their own string ids. The original eight keep
+ * Admin-created species use their own string ids. The original seven keep
  * literal ids because their illustrations are vector components.
  */
 export type SpeciesId = SeedSpeciesId | (string & {});
@@ -221,50 +221,6 @@ export const species: Species[] = [
       note: 'Üldistatud leiuala. Täpseid leiukohti ei avalikusta, et hoida liiki häirimise eest.',
     },
     code: 'MUMM-03',
-  },
-  {
-    id: 'soo-tahniksinitiib',
-    number: '04',
-    name: 'Soo-tähniksinitiib',
-    latin: 'Phengaris alcon',
-    group: 'Liblikad',
-    habitatGroup: 'soo',
-    status: 'CR',
-    statusLabel: STATUS_META.CR.label,
-    statusShort: 'CR',
-    tagline: 'Soode sinine vari, kes sõltub südamerohust.',
-    summary:
-      'Suur sinine liblikas, kelle elu on seotud soo-südamerohu ja sipelgapesadega — ja mida Eestis on järel vaid vähestes soodes.',
-    about: [
-      'Soo-tähniksinitiib on tumeäärise sinise tiivaga liblikas, kes lendab soode servades ja niisketel soostunud niitudel. Emasliblikas muneb munad soo-südamerohu õitele.',
-      'Röövik toitub algul õie sees, seejärel laskub maapinnale. Sipelgad viivad ta pessa, kus ta elab sipelgate vastsete arvel. Liik on seotud just niiskeid tingimusi armastava sipelgaliigiga, mistõttu kuivendamine mõjub talle hukatuslikult.',
-    ],
-    why:
-      'Soode kuivendamine, turba kaevandamine ja sooservade kinnikasvamine on liigi peamised ohud. Eestis on liik kriitilises seisundis ning teadaolevad leiukohad on väga vähesed.',
-    help: [
-      'Hoia sood ja nende servad kuivendamata.',
-      'Ära rajada sooservadele teid ega kraave.',
-      'Teata soo-südamerohu ja liblika leiukohtadest asjatundjatele.',
-    ],
-    fact:
-      'Soo-tähniksinitiib võib veeta sipelgapesas peaaegu aasta — ja kogu Eesti populatsioon sõltub vaid mõnest allesjäänud soost.',
-    size: '—',
-    wingspan: '35–42 mm',
-    active: 'Juuli–august',
-    food: 'Soo-südamerohi (röövik), nektar (valmik)',
-    habitat: 'Sood, sooservad, niisked soostunud niidud',
-    accent: '#6d7fab',
-    accentDeep: '#2e3652',
-    paper: '#dfe2ea',
-    location: {
-      label: 'Soomaa sooservad',
-      county: 'Viljandimaa',
-      lat: 58.44,
-      lng: 25.1,
-      radiusKm: 20,
-      note: 'Üldistatud leiuala. Täpseid leiukohti ei avalikusta, et hoida liiki häirimise eest.',
-    },
-    code: 'MUMM-04',
   },
   {
     id: 'suur-kuldtiib',
@@ -676,7 +632,6 @@ export const seedSpeciesIds: SeedSpeciesId[] = [
   'eremiitpornikas',
   'vaike-punalamesklane',
   'nomme-tahniksinitiib',
-  'soo-tahniksinitiib',
   'suur-kuldtiib',
   'mustlaik-apollo',
   'rohe-vesihobu',

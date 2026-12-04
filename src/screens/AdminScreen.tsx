@@ -32,7 +32,7 @@ import {
   type RedListStatus,
   type Species,
 } from '../data/species';
-import { downloadQrPng } from '../lib/qrMatrix';
+import { downloadQrSvg } from '../lib/qrMatrix';
 import { qrPayloadFor } from '../lib/qr';
 import {
   isCodeTaken,
@@ -406,9 +406,9 @@ export function AdminScreen() {
 
   const downloadQr = () => {
     if (!editing) return;
-    const ok = downloadQrPng(qrPayloadFor(editing.code), editing.code);
+    const ok = downloadQrSvg(qrPayloadFor(editing.code), editing.code);
     if (!ok) {
-      showToast('PNG allalaadimine töötab veebiversioonis', 'default');
+      showToast('SVG allalaadimine töötab veebiversioonis', 'default');
     }
   };
 
@@ -484,7 +484,7 @@ export function AdminScreen() {
               Skaneerimisel avaneb see liik kogus. Kood salvestub liigiandmetesse.
             </Text>
             <Button
-              label="Laadi QR PNG"
+              label="Laadi QR SVG"
               icon="download-outline"
               variant="secondary"
               onPress={downloadQr}
@@ -920,7 +920,7 @@ export function AdminScreen() {
         <Ionicons name="information-circle-outline" size={18} color={colors.forest} />
         <Text style={styles.tipText}>
           Uus kood lisatakse automaatselt järgmise numbriga. QR-kood genereeritakse
-          liigi koodist ja seda saab allalaadida PNG-failina.
+          liigi koodist ja seda saab allalaadida SVG-failina.
         </Text>
       </View>
 

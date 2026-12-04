@@ -77,17 +77,17 @@ export function JournalScreen() {
             <View style={styles.progressBadge}>
               <Text style={styles.progressValue}>
                 {unlocked.length}
-                <Text style={styles.progressTotal}>/12</Text>
+                <Text style={styles.progressTotal}>/11</Text>
               </Text>
               <Text style={styles.progressLabel}>cards</Text>
             </View>
           </View>
           <Text style={styles.lead}>
-            Eight rare field species become VIP customers once you collect them in the Kogu.
+            Seven rare field species become VIP customers once you collect them in the Kogu.
             Four bar regulars unlock by serving. Every card carries a real diet, a fun fact
             and a reason to care.
           </Text>
-          <ProgressBar value={unlocked.length / 12} height={9} color={colors.honey} track="rgba(255,255,255,.16)" />
+          <ProgressBar value={unlocked.length / 11} height={9} color={colors.honey} track="rgba(255,255,255,.16)" />
           <View style={styles.heroMeta}>
             <Text style={styles.heroMetaText}>{game.serves} serves</Text>
             <Text style={styles.heroMetaText}>x{game.maxCombo} best combo</Text>
@@ -95,7 +95,7 @@ export function JournalScreen() {
               {game.mysteriesSolved} {game.mysteriesSolved === 1 ? 'mystery' : 'mysteries'} solved
             </Text>
             <Text style={styles.heroMetaText}>
-              {game.fieldCollected.length}/8 field VIPs · +{Math.round((fieldBonusFor(game.fieldCollected.length) - 1) * 100)}% tips
+              {game.fieldCollected.length}/7 field VIPs · +{Math.round((fieldBonusFor(game.fieldCollected.length) - 1) * 100)}% tips
             </Text>
           </View>
         </View>
@@ -205,7 +205,7 @@ export function JournalScreen() {
           <View style={styles.footerCopy}>
             <Text style={styles.footerTitle}>A little education in every order.</Text>
             <Text style={styles.footerBody}>
-            Eight rare species come straight from your Kogu. Four friendly regulars keep the
+            Seven rare species come straight from your Kogu. Four friendly regulars keep the
             bar busy while you are out looking for the others.
           </Text>
           </View>
@@ -311,7 +311,7 @@ export function JournalScreen() {
                   ? 'Meadow regular'
                   : `Unlocked at ${selected.unlockAtServes} serves`}
               </Text>
-              <Text style={styles.detailFooterText}>CARD {BUGS.indexOf(selected) + 1}/12</Text>
+              <Text style={styles.detailFooterText}>CARD {BUGS.indexOf(selected) + 1}/11</Text>
             </View>
 
             <Button

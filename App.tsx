@@ -1,5 +1,5 @@
 import 'react-native-gesture-handler';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -25,9 +25,11 @@ import { BrandMark } from './src/components/Brand';
 import { ToastHost } from './src/components/ToastHost';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { AuthScreen } from './src/screens/AuthScreen';
+import { SharedBugScreen } from './src/screens/SharedBugScreen';
 import { useAuthStore } from './src/lib/authStore';
 import { useCollectionStore, uniqueInsectIds } from './src/lib/collectionStore';
 import { useSpeciesCatalog } from './src/lib/speciesCatalog';
+import { parseStickerCode } from './src/lib/qr';
 import { useGameStore } from './src/bar/game/store';
 import { colors, fonts, radius, shadow } from './src/theme';
 
@@ -44,7 +46,27 @@ function BootScreen() {
   );
 }
 
+function readSharedBugCode() {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  const value = (params.get('bug') ?? params.get('code'))?.trim();
+  if (!value) return null;
+  if (/^\d{1,4}$/.test(value)) {
+    return `MUMM-${value.padStart(2, '0')}`;
+  }
+  return value;
+}
+
+function clearSharedBugParam() {
+  if (typeof window === 'undefined') return;
+  const url = new URL(window.location.href);
+  url.searchParams.delete('bug');
+  url.searchParams.delete('code');
+  window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+}
+
 function AppContent() {
+  const [sharedCode, setSharedCode] = useState<string | null>(() => readSharedBugCode());
   const authStatus = useAuthStore((state) => state.status);
   const token = useAuthStore((state) => state.token);
   const loadCollection = useCollectionStore((state) => state.load);
@@ -53,6 +75,13 @@ function AppContent() {
   const scans = useCollectionStore((state) => state.scans);
   const gameHydrated = useGameStore((state) => state.hydrated);
   const catalogItems = useSpeciesCatalog((state) => state.items);
+  const catalogStatus = useSpeciesCatalog((state) => state.status);
+
+  const shared = sharedCode ? parseStickerCode(sharedCode, catalogItems) : null;
+  const closeShared = () => {
+    clearSharedBugParam();
+    setSharedCode(null);
+  };
 
   useEffect(() => {
     useAuthStore.getState().hydrate();
@@ -81,6 +110,17 @@ function AppContent() {
         .syncFieldCollection(uniqueInsectIds(scans).filter((id) => activeIds.has(id)));
     }
   }, [authStatus, catalogItems, collectionStatus, gameHydrated, scans]);
+
+  if (sharedCode) {
+    if (catalogStatus !== 'ready') return <BootScreen />;
+    return (
+      <SharedBugScreen
+        species={shared?.ok ? shared.species : null}
+        code={sharedCode}
+        onOpenApp={closeShared}
+      />
+    );
+  }
 
   if (authStatus === 'booting') return <BootScreen />;
   if (authStatus === 'anonymous') return <AuthScreen />;

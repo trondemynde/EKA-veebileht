@@ -1,4 +1,7 @@
 import { species as seedSpecies, type Species } from '../data/species';
+import { bugShareUrl } from './share';
+
+export { APP_SHARE_URL, bugShareUrl } from './share';
 
 export type ParsedCode =
   | { ok: true; code: string; species: Species; raw: string }
@@ -24,6 +27,25 @@ export function parseStickerCode(
   const direct = byCode.get(raw.toUpperCase().replace(/\s+/g, ''));
   if (direct) return { ok: true, code: direct.code, species: direct, raw };
 
+  // Short public links use only the numeric part, e.g. ?bug=09.
+  const numeric = raw.match(/^\d{1,4}$/);
+  if (numeric) {
+    const code = `MUMM-${numeric[0].padStart(2, '0')}`;
+    const found = byCode.get(code);
+    if (found) return { ok: true, code: found.code, species: found, raw };
+  }
+
+  const query = raw.match(/[?&](?:bug|code|kood)=([^&#]+)/i);
+  if (query?.[1]) {
+    const value = decodeURIComponent(query[1]).trim();
+    const queryNumeric = value.match(/^\d{1,4}$/);
+    const code = queryNumeric
+      ? `MUMM-${queryNumeric[0].padStart(2, '0')}`
+      : value.toUpperCase().replace(/\s+/g, '');
+    const found = byCode.get(code);
+    if (found) return { ok: true, code: found.code, species: found, raw };
+  }
+
   const match = raw.match(CODE_PATTERN);
   if (match?.[1]) {
     const number = String(Number(match[1])).padStart(2, '0');
@@ -39,7 +61,7 @@ export function parseStickerCode(
 }
 
 export function qrPayloadFor(code: string) {
-  return `MUMMUD:${code}`;
+  return bugShareUrl(code);
 }
 
 export function stickerCodes(items: Species[] = seedSpecies) {

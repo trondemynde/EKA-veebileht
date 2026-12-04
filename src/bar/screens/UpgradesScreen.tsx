@@ -96,7 +96,7 @@ export function UpgradesScreen() {
           <View style={styles.fieldBonusCopy}>
             <Text style={styles.fieldBonusKicker}>FIELD JOURNAL BONUS</Text>
             <Text style={styles.fieldBonusText}>
-              {game.fieldCollected.length}/8 VIPs linked · +{fieldPercent}% on every serve
+              {game.fieldCollected.length}/7 VIPs linked · +{fieldPercent}% on every serve
             </Text>
           </View>
           <Text style={styles.fieldBonusValue}>+{fieldPercent}%</Text>

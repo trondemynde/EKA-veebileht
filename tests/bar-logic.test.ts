@@ -41,11 +41,11 @@ function sequence(values: number[]) {
 }
 
 test('seed data merges the field collection with four bar regulars', () => {
-  assert.equal(BUGS.length, 12);
-  assert.equal(FIELD_BUG_IDS.length, 8);
-  assert.equal(BUGS.filter((bug) => bug.isVip).length, 8);
+  assert.equal(BUGS.length, 11);
+  assert.equal(FIELD_BUG_IDS.length, 7);
+  assert.equal(BUGS.filter((bug) => bug.isVip).length, 7);
   assert.equal(FOODS.length, 8);
-  assert.equal(new Set(BUGS.map((bug) => bug.id)).size, 12);
+  assert.equal(new Set(BUGS.map((bug) => bug.id)).size, 11);
   for (const bug of BUGS) {
     assert.ok(FOOD_BY_ID[bug.preferredFoodId], `${bug.name} has a valid food`);
     assert.ok(FOOD_BY_ID[bug.preferredFoodId].unlockAtServes <= bug.unlockAtServes);
@@ -119,7 +119,7 @@ test('field species are hidden from the regular rotation until collected', () =>
     ['aphid_mash', 'flower_nectar', 'leaf_wrap', 'fruit_mash', 'sap_drop']
   );
   assert.ok(unlockedBugs(0).length > 1);
-  assert.equal(unlockedBugs(25).length, 12);
+  assert.equal(unlockedBugs(25).length, 11);
 
   for (let serves = 0; serves <= 40; serves += 5) {
     for (let roll = 0; roll < 10; roll += 1) {
@@ -172,10 +172,10 @@ test('mystery pool expands with the field collection', () => {
   const collected = mysteryCandidates(
     'rare',
     foods.map((food) => food.id),
-    ['eremiitpornikas', 'soo-tahniksinitiib']
+    ['eremiitpornikas', 'vaike-punalamesklane']
   );
   assert.ok(collected.some((bug) => bug.id === 'eremiitpornikas'));
-  assert.ok(collected.some((bug) => bug.id === 'soo-tahniksinitiib'));
+  assert.ok(collected.some((bug) => bug.id === 'vaike-punalamesklane'));
 
   const rareBug = pickMysteryBug(
     'rare',
