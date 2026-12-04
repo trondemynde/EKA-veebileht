@@ -24,7 +24,11 @@ test('accepts lowercase, spaces and a single digit', () => {
 test('QR payload points at the public bug page and still parses', () => {
   assert.equal(
     qrPayloadFor('MUMM-09'),
+<<<<<<< HEAD
     `${APP_SHARE_URL}?bug=09`
+=======
+    `${APP_SHARE_URL}?bug=MUMM-09`
+>>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
   );
   const result = parseStickerCode(qrPayloadFor('MUMM-09'));
   assert.equal(result.ok, true);

@@ -25,6 +25,7 @@ import { ESTONIA_PATH, projectGeo } from '../data/estoniaMap';
 import { useAuthStore } from '../lib/authStore';
 import { useSpeciesCatalog } from '../lib/speciesCatalog';
 import { useGameStore } from '../bar/game/store';
+import { FIELD_BUG_IDS } from '../bar/game/types';
 import {
   factForToday,
   formatDate,
@@ -155,7 +156,11 @@ export function HomeScreen() {
             <View style={styles.barLink}>
               <Text style={styles.barLinkText}>
                 {vipsInBar > 0
+<<<<<<< HEAD
                   ? `${vipsInBar}/7 ${
+=======
+                  ? `${vipsInBar}/${FIELD_BUG_IDS.length} ${
+>>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
                       vipsInBar === 1 ? 'VIP-klient ootab' : 'VIP-klienti ootavad'
                     }`
                   : 'Ava baar ja kohtu püsikliendiga'}

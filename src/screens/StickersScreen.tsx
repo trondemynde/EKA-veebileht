@@ -141,7 +141,11 @@ export function StickersScreen() {
                 <View style={styles.qr}>
                   <QrCodeView
                     value={qrPayloadFor(item.code)}
+<<<<<<< HEAD
                     size={84}
+=======
+                    size={68}
+>>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
                     title={`QR-kood ${item.code}`}
                   />
                 </View>
@@ -380,8 +384,13 @@ const styles = StyleSheet.create({
     borderTopColor: 'rgba(23,39,29,.1)',
   },
   qr: {
+<<<<<<< HEAD
     width: 84,
     height: 84,
+=======
+    width: 68,
+    height: 68,
+>>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
     borderRadius: 5,
     backgroundColor: colors.white,
   },

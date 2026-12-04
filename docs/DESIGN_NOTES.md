@@ -32,7 +32,11 @@ in the journal; regular cards are not.
 `App.tsx` hydrates the bar and calls `syncFieldCollection(uniqueInsectIds(scans))`
 whenever the account-scoped collection is ready or changes.
 
+<<<<<<< HEAD
 QR links use `https://eka-veebileht.vercel.app/?bug=09`. `App.tsx` reads
+=======
+QR links use `https://eka-veebileht.vercel.app/?bug=MUMM-09`. `App.tsx` reads
+>>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
 `?bug`/`?code` before the auth gate and renders `SharedBugScreen`, so a normal
 phone camera can open a public species page without an account. The in-app
 scanner still extracts the code from the URL; the public page's **Ava Mummud**
@@ -132,11 +136,17 @@ The field journal has a local CMS at **Profiil → SISU → Mummude haldus**.
   bundled hand-drawn image; custom species without a photo use a placeholder.
 - New codes are generated as `MUMM-09`, `MUMM-10`, … and checked for uniqueness.
   QR codes now encode the public bug URL
+<<<<<<< HEAD
   (`https://eka-veebileht.vercel.app/?bug=09`); the scanner also accepts the
   old `MUMMUD:MUMM-09` payload for existing stickers. SVG masters are written to
   `assets/qr/` and `public/qr/`; the printable sheet embeds the SVG versions, and
   the admin downloads SVG on web. The in-app sticker sheet renders the URL QR for
   every catalog entry.
+=======
+  (`https://eka-veebileht.vercel.app/?bug=MUMM-09`); the scanner also accepts the
+  old `MUMMUD:MUMM-09` payload for existing stickers. The admin can download a
+  PNG on web; the in-app sticker sheet renders the URL QR for every catalog entry.
+>>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
 - The admin can delete species with an explicit confirmation. Deleting a
   snack-bar VIP removes it from the bar's available VIP list through the
   catalog-aware sync; the last remaining species is protected from deletion.

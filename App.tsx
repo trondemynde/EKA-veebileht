@@ -49,12 +49,17 @@ function BootScreen() {
 function readSharedBugCode() {
   if (typeof window === 'undefined') return null;
   const params = new URLSearchParams(window.location.search);
+<<<<<<< HEAD
   const value = (params.get('bug') ?? params.get('code'))?.trim();
   if (!value) return null;
   if (/^\d{1,4}$/.test(value)) {
     return `MUMM-${value.padStart(2, '0')}`;
   }
   return value;
+=======
+  const value = params.get('bug') ?? params.get('code');
+  return value?.trim() || null;
+>>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
 }
 
 function clearSharedBugParam() {

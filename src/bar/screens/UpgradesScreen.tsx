@@ -13,6 +13,7 @@ import {
   upgradeCost,
 } from '../game/logic';
 import { useGameStore } from '../game/store';
+import { FIELD_BUG_IDS } from '../game/types';
 import { playSfx } from '../game/sfx';
 import { useToastStore } from '../lib/toastStore';
 import { colors, fonts, radius, shadowSoft, shadowTiny, type } from '../theme';
@@ -96,7 +97,11 @@ export function UpgradesScreen() {
           <View style={styles.fieldBonusCopy}>
             <Text style={styles.fieldBonusKicker}>FIELD JOURNAL BONUS</Text>
             <Text style={styles.fieldBonusText}>
+<<<<<<< HEAD
               {game.fieldCollected.length}/7 VIPs linked · +{fieldPercent}% on every serve
+=======
+              {game.fieldCollected.length}/{FIELD_BUG_IDS.length} VIPs linked · +{fieldPercent}% on every serve
+>>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
             </Text>
           </View>
           <Text style={styles.fieldBonusValue}>+{fieldPercent}%</Text>
