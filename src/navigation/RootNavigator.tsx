@@ -1,47 +1,87 @@
 import React from 'react';
-import { DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
+import {
+  DefaultTheme,
+  NavigationContainer,
+  type Theme,
+} from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { TabBar } from './TabBar';
-import { CounterScreen } from '../screens/CounterScreen';
-import { UpgradesScreen } from '../screens/UpgradesScreen';
-import { JournalScreen } from '../screens/JournalScreen';
+import { HomeScreen } from '../screens/HomeScreen';
+import { CollectionScreen } from '../screens/CollectionScreen';
+import { ScanScreen } from '../screens/ScanScreen';
+import { MapScreen } from '../screens/MapScreen';
+import { ProfileScreen } from '../screens/ProfileScreen';
+import { SpeciesScreen } from '../screens/SpeciesScreen';
+import { StickersScreen } from '../screens/StickersScreen';
+import { BarScreen } from '../screens/BarScreen';
+import { AdminScreen } from '../screens/AdminScreen';
 import { colors } from '../theme';
-import type { TabParamList } from './types';
+import type { RootStackParamList, TabParamList } from './types';
 
 const Tab = createBottomTabNavigator<TabParamList>();
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const theme: Theme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    primary: colors.leafDeep,
-    background: colors.cream,
-    card: colors.paper,
-    text: colors.cocoa,
+    primary: colors.forest,
+    background: colors.paper,
+    card: colors.card,
+    text: colors.ink,
     border: colors.line,
-    notification: colors.coral,
+    notification: colors.red,
   },
 };
+
+function MainTabs() {
+  return (
+    <Tab.Navigator
+      tabBar={(props) => <TabBar {...props} />}
+      backBehavior="history"
+      screenOptions={{
+        headerShown: false,
+        lazy: true,
+        sceneStyle: { backgroundColor: colors.paper },
+      }}
+    >
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Collection" component={CollectionScreen} />
+      <Tab.Screen name="Scan" component={ScanScreen} />
+      <Tab.Screen name="Map" component={MapScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+    </Tab.Navigator>
+  );
+}
 
 export function RootNavigator() {
   return (
     <NavigationContainer
       theme={theme}
-      documentTitle={{ enabled: true, formatter: () => 'Bug Snack Bar' }}
+      documentTitle={{ enabled: true, formatter: () => 'Kuhu kadusid mummud?' }}
     >
-      <Tab.Navigator
-        tabBar={(props) => <TabBar {...props} />}
-        backBehavior="history"
+      <Stack.Navigator
         screenOptions={{
           headerShown: false,
-          lazy: true,
-          sceneStyle: { backgroundColor: colors.cream },
+          contentStyle: { backgroundColor: colors.paper },
+          animation: 'slide_from_right',
         }}
       >
-        <Tab.Screen name="Counter" component={CounterScreen} />
-        <Tab.Screen name="Upgrades" component={UpgradesScreen} />
-        <Tab.Screen name="Journal" component={JournalScreen} />
-      </Tab.Navigator>
+        <Stack.Screen name="Tabs" component={MainTabs} />
+        <Stack.Screen name="Species" component={SpeciesScreen} />
+        <Stack.Screen name="Stickers" component={StickersScreen} />
+        <Stack.Screen
+          name="Bar"
+          component={BarScreen}
+          options={{ animation: 'fade', gestureEnabled: false }}
+        />
+        <Stack.Screen
+          name="Admin"
+          component={AdminScreen}
+          options={{ animation: 'slide_from_right' }}
+        />
+      </Stack.Navigator>
     </NavigationContainer>
   );
 }

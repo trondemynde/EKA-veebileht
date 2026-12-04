@@ -1,255 +1,259 @@
-# Bug Snack Bar
+# Kuhu kadusid mummud? × Bug Snack Bar
 
-**A tiny clicker game about serving real snacks to very real bugs.** Run the Meadow branch, learn what twelve species actually eat, keep the honey combo alive, and build a recipe journal.
+**One field journal, thirteen Estonian insects, and a snack bar full of hungry bugs.**
 
-Built with **React Native + Expo** for iOS, Android and the web.
-
-![Bug Snack Bar counter](docs/preview-counter.png)
+The original **Kuhu kadusid mummud?** collection app is back — same name, same
+eight original species, now joined by five new hand-drawn species. The Bug Snack
+Bar lives inside the same app and uses the insects you find in the field.
 
 <p align="center">
-  <img src="docs/preview-prep.png" width="23%" alt="Preparing a snack" />
-  <img src="docs/preview-mystery.png" width="23%" alt="Mystery Customer" />
-  <img src="docs/preview-journal.png" width="23%" alt="Recipe Journal" />
-  <img src="docs/preview-upgrades.png" width="23%" alt="Upgrades" />
+  <img src="docs/integrated-home.png" width="32%" alt="Kuhu kadusid mummud? home screen with the Bug Snack Bar entry card" />
+  <img src="docs/integrated-scan.png" width="32%" alt="Scanning a sticker and opening the snack bar" />
+  <img src="docs/integrated-bar.png" width="32%" alt="A collected field species visiting the snack bar as a VIP" />
 </p>
 
-## The game
+## The two halves
 
-You run a one-counter snack bar in a meadow. Bug customers arrive with an order bubble. Pick the matching recipe from your tray, **hold** the prep station until the honey ring fills, then tap the right customer.
+### 1. The field journal — the original app
 
-- **Correct serve** → crumbs, combo, recipe card progress and a happy bug.
-- **Wrong serve** → no tip, combo resets, and a very disappointed bug.
-- **Let a bug wait too long** → the seat empties (but your combo survives).
-- **Mystery Customer** → three clues, three possible snacks, a 25–100 crumb reward and a chance at rare recipe cards.
-- **Upgrade** → faster prep, better tips, or up to three customer seats.
+- **Thirteen real species** — the original eight rare species plus five new
+  hand-drawn additions, with Estonian and Latin names, red-list status, stories,
+  threats, ways to help and fun facts.
+- **Hand-drawn species art** — twelve supplied illustrations replace the old
+  vector art. `Soo-tähniksinitiib` keeps its vector illustration because no photo
+  was supplied; it can be replaced from the admin.
+- **QR sticker scanner** — native camera, web camera + `jsQR`, manual code
+  entry, torch on native and a printable A4 sticker sheet.
+- **Collection** — progress by insect group, locked silhouettes, filters,
+  search and three sort modes.
+- **Map** — generalised sighting areas across Estonia, with collected/locked
+  filters and species previews.
+- **Species detail** — full story, facts, help actions, speech synthesis and a
+  location mini-map.
+- **Stickers** — the in-app sheet, QR test codes and the printable A3/A4 sheet.
+- **Demo account** — `demo@mummud.ee` / `mummud123`, starting with 2/13 species.
 
-### MVP features
+The five new field species are **Pääsusaba**, **Põhja-kannikesetäpik**,
+**Põllu-liivikas**, **Puidumesilane** and **Ristikukimalane**.
 
-- **12 real bug species** with real diets, Latin names, conservation status, fun facts and “why it matters”.
-- **8 snack recipes** — six core foods plus Sap Drop and Resting Leaf, so every species can actually be served.
-- **Hold-to-prep clicker loop** with a progress ring, combo timer and honey-jar meter.
-- **Combo system** — 1×, 1.5×, 2×, 3× at 5, 10, 20 correct serves.
-- **Crumbs economy** — base 5 + combo multiplier × 2, boosted by bug tip rates and upgrades.
-- **3 upgrade tracks** — Faster Prep, Better Tips, More Seats.
-- **Mystery Customer gacha** — 60% common / 30% uncommon / 10% rare, with a guaranteed rare at worst every 10 mysteries.
-- **12-card Journal** — locked silhouettes, full recipe cards, preferred snack, diet, fun fact, status and serve count.
-- **Local save** — automatic JSON persistence through AsyncStorage.
-- **Onboarding** — a three-step illustrated tutorial plus contextual first-serve hints.
-- **Audio and haptics** — tap, correct, wrong, combo, mystery and upgrade cues with a mute toggle.
-- **Scan stub** — a “coming soon” camera button and a wired `scanBoost(speciesId)` hook that doubles a species’ Mystery Customer weight.
+### 2. Bug Snack Bar — the game inside the journal
 
-## Quick start
+- Take orders from **12 bug customers**, prep their favourite snacks and keep
+  the honey combo alive.
+- **8 of the 12 customers are the original field species.** They are the VIPs.
+  A rare bug can only walk into the bar after you have collected it.
+- **4 bar regulars** keep the counter busy while you are out looking:
+  caterpillar, dung beetle, ant and luna moth.
+- Combo multipliers, 8 snack recipes, three upgrade tracks, mystery customers
+  with visible pity, and a 12-card recipe journal.
 
-Requires **Node.js 22.12+** and npm.
+<p align="center">
+  <img src="docs/integrated-collection.png" width="32%" alt="The thirteen-species field collection" />
+  <img src="docs/integrated-journal.png" width="32%" alt="The snack bar recipe journal with field VIP cards" />
+  <img src="docs/admin-list.png" width="32%" alt="The species admin" />
+</p>
+
+## How the two halves connect
+
+When a species is recorded — by QR or manual code — the app syncs the collection
+into the snack bar:
+
+| Field event | Effect in Bug Snack Bar |
+| --- | --- |
+| New species collected | Becomes a VIP customer and recipe card |
+| New species collected | One-time **75 crumb** welcome bonus |
+| New species collected | Mystery Customer odds for that species are **doubled** |
+| Every collected field species | **+5% crumbs** on every serve (max +40%) |
+| Species removed on demo reset | VIP status is removed; linked rewards stay claimed |
+
+The flow is deliberately one-way: the field journal is the source of truth for
+the collection, and the bar reads from it. The bar never invents a field record.
+
+<p align="center">
+  <img src="docs/integrated-upgrades.png" width="32%" alt="Field journal bonus in the bar upgrades screen" />
+  <img src="docs/integrated-species.png" width="32%" alt="Species detail page" />
+  <img src="docs/integrated-stickers.png" width="32%" alt="Printable sticker sheet with QR codes" />
+</p>
+
+## Demo path (about 90 seconds)
+
+1. Start the app and press **Proovi demokontoga**.
+2. The home screen shows **2/13** collected and the new **Bug Snack Bar** card.
+3. Open **Skaneeri**, type `MUMM-01` and press **Kontrolli koodi**.
+4. In the reveal, press **See liik ootab sind baaris · Ava baar**.
+5. Dismiss the onboarding. The bar already shows **225 crumbs**, **3/8 field
+   VIPs** and a **New VIP** announcement.
+6. Pick **Leaf Wrap**, hold the prep station, then tap the caterpillar.
+7. Open **Journal** to see the field VIP cards and the four bar regulars.
+8. Open **Upgrades** to see the **+15%** field-journal bonus.
+9. Use the back arrow to return to the field journal.
+
+## Admin / content editor
+
+Open **Profiil → SISU → Mummude haldus** to manage the field journal.
+
+![Admin species list](docs/admin-list.png)
+
+The editor supports:
+
+- adding new species and editing all thirteen bundled ones;
+- every field in the species model: name, Latin name, id, number, code,
+  group, habitat group, red-list status, tagline, summary, story paragraphs,
+  threats, help actions, fun fact, size, wingspan, active period, food,
+  habitat, location name/county/coordinates/radius, accent colours, optional
+  audio URL and a square photo;
+- photo upload from the device (compressed to a max-width 800 px JPEG and stored
+  as a data URL in this browser's storage);
+- a live species preview and QR preview;
+- **QR PNG download** for any species, including new `MUMM-09`, `MUMM-10`, …
+  codes;
+- search across name, Latin name and code;
+- delete a species with a confirmation step. Deleting a snack-bar VIP removes it
+  from the bar’s available VIP list; the last remaining species cannot be deleted;
+- reset the catalog to the bundled thirteen species.
+
+New species immediately appear in **Kogu**, **Skaneeri**, species detail and
+**Kaart**. The snack bar's eight VIPs remain the curated original field roster;
+admin species are field-journal content.
+
+![Editing a species and generating its QR code](docs/admin-edit.png)
+
+Admin changes are stored in the browser/device (`mummud.species.catalog.v1`)
+and survive reloads. In REST mode the API still validates against the bundled
+seed dataset, so the editor is intended for the default local demo backend.
+This is a local content editor, not a server-side admin role; anyone logged
+into the demo on this device can use it. A production deployment would need an
+auth gate and a hosted catalog.
+
+
+## Run
+
+Requirements: **Node.js 22.12+** and npm. No native toolchain is needed for the
+web demo.
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:8081
+npm run check      # typecheck + all tests
+npm run build      # static web build in dist/
 ```
 
-Open **http://localhost:8081**.
+Optional backend mode:
 
 ```bash
-npm start          # Expo dev server for iOS / Android / web
-npm run web        # web only
-npm run typecheck  # TypeScript
-npm test           # 15 logic/data tests
-npm run build      # static web export to dist/
+npm run api        # local REST API on :8787
+npm run stickers   # regenerate the printable sticker sheet
+npm run map        # regenerate the Estonia map paths
 ```
 
-### First 60 seconds
+The app defaults to the local demo backend. Supabase schema and seed files are
+in `supabase/` if you want a hosted version.
 
-1. Read the three onboarding steps and tap **Open the snack bar**.
-2. The first customer is always a Ladybug. Her order is **Aphid Mash**.
-3. Pick Aphid Mash, press and hold the prep station until the ring fills.
-4. Tap the Ladybug. Her card gets a green **SERVE** badge when your snack matches.
-5. Serve three Ladybugs to finish the tutorial and unlock the wider meadow menu.
-6. Every first correct serve adds a recipe card to the **Journal**.
-7. The **Mystery** pill tells you how many serves remain until the next special customer.
+## Architecture
 
-### Reset
+```
+src/                    Original field-journal app
+  screens/              Home, Kogu, Skaneeri, Kaart, Profiil, liik
+  components/           Original brand, species art, scanner, map
+  data/species.ts       Bundled seed species (13) and the species schema
+  lib/speciesCatalog.ts Runtime catalog: saved edits, new species, persistence
+  screens/AdminScreen.tsx  Species CMS, photo upload and QR generation
+  lib/                  Auth, collection, QR, local/REST backend
+  bar/                  Bug Snack Bar module
+    game/               Roster, economy, gacha, persistence
+    components/         Bar UI, bug/food art, prep station, Mystery modal
+    screens/            Counter, Upgrades, Journal
+    navigation/         Bar's own three-tab shell
+src/screens/BarScreen.tsx   Hosts the bar inside the field journal
+```
 
-**Journal → Reset all progress** clears the local save and reopens the tutorial.
-Save key: `bug-snack-bar.save.v1`.
+- **Collection:** original local/REST backend, account-scoped.
+- **Bar:** `AsyncStorage` save key `bug-snack-bar.save.v1`, device-local.
+- **Sync:** `App.tsx` hydrates the bar once and calls
+  `syncFieldCollection(...)` whenever the collection is ready or changes,
+  filtered to species that still exist in the active catalog.
+- **Brand:** the field journal keeps the original **Mummud** logo, paper/forest
+  palette and Fraunces/Space Grotesk type. Bug Snack Bar keeps its honey/leaf
+  palette and Fredoka type, and uses the Mummud logo at the top of the game.
 
-## Screens
+## Storage
 
-### Counter
+Everything is local by default. The app uses four AsyncStorage keys:
 
-The main loop. The meadow backdrop changes with the customer count; the stage holds one to three customer cards. The combo jar drains in real time, while prep, serving and customer patience pause when you leave the tab or open a modal.
-
-![Counter](docs/preview-counter.png)
-
-### Prep and serve
-
-Match the order bubble. The matching customer is outlined in green and gets a **SERVE** badge as soon as the snack is ready. The recipe tray teases locked foods and their serve thresholds.
-
-### Mystery Customer
-
-Three clues, three snack options. Correct answers pay 25–100 crumbs and may unlock a rare recipe card early. Every tenth mystery at worst is a guaranteed rare.
-
-![Mystery Customer](docs/preview-mystery.png)
-
-### Upgrades
-
-| Track | Effect | Max | Costs |
-| --- | --- | --- | --- |
-| Faster Prep | −10% prep time per level | 5 | 50, 100, 200, 400, 800 |
-| Better Tips | +20% crumbs per level | 5 | 75, 150, 300, 600, 1200 |
-| More Seats | +1 customer seat per level | 2 | 100, 300 |
-
-The seat track caps at three seats, so it has two purchases.
-
-![Upgrades](docs/preview-upgrades.png)
-
-### Journal
-
-Twelve cards. Locked cards use a faint silhouette and a lock; unlocked cards show the original vector illustration, the real diet, a fun fact and the conservation status.
-
-![Journal](docs/preview-journal.png)
-
-![Recipe card](docs/preview-recipe.png)
-
-## Tech
-
-| Area | Choice |
+| Key | Contents |
 | --- | --- |
-| Runtime | React Native 0.88 + Expo SDK 58 |
-| Language | TypeScript |
-| Navigation | React Navigation bottom tabs |
-| State | Zustand (game store) |
-| Persistence | AsyncStorage (JSON) |
-| Animation | React Native `Animated` |
-| Art | Hand-built `react-native-svg` illustrations |
-| Audio | `expo-audio` + generated WAV SFX |
-| Haptics | `expo-haptics` |
-| Fonts | Fredoka + Space Grotesk via `@expo-google-fonts` |
-| Tests | Node test runner + `tsx` |
+| `mummud.species.catalog.v1` | The full species catalog: bundled species, admin edits, added species and uploaded photos (data URLs). |
+| `mummud.demo.db.v1` | Demo users, sessions and scan history; scans store only species ids. |
+| `mummud.demo.token.v1` | The current demo session token. |
+| `bug-snack-bar.save.v1` | Bar progression: crumbs, serves, upgrades, recipes, Mystery state, linked VIPs and field-collected ids. |
 
-### Why Expo instead of Unity?
+Bundled artwork lives in `assets/species/`; generated QR codes and downloaded PNGs
+are produced at runtime and are not written into the catalog.
 
-The brief recommended Unity 2D, but the project already ships through Expo and the working demo has to run in this environment on iOS, Android and the web. The MVP is UI-and-timing driven rather than physics- or sprite-engine driven, so React Native is a better fit for this iteration: one TypeScript codebase, an instantly testable browser build, and no native toolchain requirement. The data and logic are isolated enough to port if the product later moves to Unity.
+Deleting a species removes it from the catalog and therefore from Kogu, scanning,
+the map, stickers and the admin. Its scan history remains in `mummud.demo.db.v1`
+but is filtered out because the species is no longer in the catalog. If it was
+one of the eight snack-bar VIPs, the catalog-aware sync also removes it from the
+bar’s available VIP list and relocks its recipe. Re-adding the same id can make
+old scan history visible again; reset the demo data for a completely clean slate.
 
-### Spec resolutions
+Reset actions: **Admin → Lähtesta kataloog** restores the bundled thirteen
+species; **Profiil → Lähtesta demoandmed** resets the local account, scans and
+bar. Browser storage limits (typically around 5 MB) are the practical ceiling
+for uploaded photos; the admin rejects individual images larger than 2.5 MB.
 
-- **8 recipes, not 6.** The 12-species roster requires Sap Drop for the cicada and a no-food order for the adult luna moth. Those are implemented as two special recipes. All recipes use the same MVP hold-to-prep interaction; `Food.futureAction` preserves the intended future mini-action.
-- **Capacity capped at 3.** The capacity upgrade has two levels (1 → 2 → 3 seats) so the “up to 3 customers” requirement wins over the third 900-crumb cost entry.
-- **Pity is visible.** The Mystery modal shows the guaranteed-rare counter so the drop table does not feel arbitrary.
-- **Mystery can reveal locked species early.** A rare card can arrive before that species’ normal serve unlock. Rarity is about the gacha pool, not the regular customer rotation.
 
-More detail: [docs/DESIGN_NOTES.md](docs/DESIGN_NOTES.md).
+## Roster and recipes
 
-## Project structure
+| Field VIP | Preferred snack |
+| --- | --- |
+| Eremiitpõrnikas | Fruit Mash |
+| Väike-punalamesklane | Aphid Mash |
+| Nõmme-tähniksinitiib | Flower Nectar |
+| Soo-tähniksinitiib | Flower Nectar |
+| Suur-kuldtiib | Flower Nectar |
+| Mustlaik-apollo | Flower Nectar |
+| Rohe-vesihobu | Aphid Mash |
+| Männisinelane | Sap Drop |
 
-```text
-App.tsx                     App shell, fonts, hydration, web frame
-app.json                    Expo config, icons, splash
-src/
-  components/               UI, brands, bug/food art, game widgets, modals
-    BugArt.tsx              12 original vector bug illustrations
-    FoodIcon.tsx            8 original snack illustrations
-    MeadowBackdrop.tsx      Meadow scene
-    CustomerCard.tsx        Order bubble, patience, happy/sad states
-    PrepStation.tsx         Recipe tray + hold-to-fill interaction
-    ComboJar.tsx            Honey jar combo meter
-    MysteryModal.tsx        Clues, 3 choices, result card, pity
-    OnboardingModal.tsx     3-step tutorial
-    GameHeader, TabBar, ToastHost, AnnouncementBanner, UI
-  screens/                  Counter, Upgrades, Journal (recipe cards + detail modal)
-  game/
-    data.ts                 12 bugs, 8 foods, 3 upgrades, constants
-    types.ts                Pure data types
-    logic.ts                Economy, combo, unlock, gacha, formatting
-    store.ts                Zustand game state, spawning, persistence
-    sfx.ts                  Audio layer
-  navigation/               Bottom tabs
-  screens/                  Counter, Upgrades, Journal
-  theme/                    Palette, type scale, shadows
-  lib/                      Toast store
-assets/
-  icon.png, splash-icon.png, adaptive-icon.png, favicon.png
-  sfx/                      6 generated WAV cues
-docs/                       Screenshots + design notes
-tests/                      Data and logic tests
-```
+| Bar regular | Preferred snack | Unlock |
+| --- | --- | --- |
+| Caterpillar | Leaf Wrap | tutorial |
+| Ant | Sugar Drop | 10 serves |
+| Dung Beetle | Dung Ball | 10 serves |
+| Luna Moth | Resting Leaf | 25 serves |
 
-## Game systems
+All eight snacks are used. Capacity caps at three seats. The first three
+customers are always caterpillars so the tutorial is predictable.
 
-- **Customer spawner:** weighted toward recently unlocked species, avoids the same bug when possible, respects unlocked food, and fills seats up to capacity.
-- **Prep:** hold-to-fill progress is local to the station; releasing early pauses, it does not reset. Prep time is applied live from the speed upgrade.
-- **Serve validation:** compares the ready food id to the customer’s preferred food. A wrong serve consumes the snack, breaks combo and makes the bug sad.
-- **Combo:** 8-second window, frozen while the Counter tab is unfocused or a modal is open.
-- **Persistence:** every progression event writes a compact JSON snapshot. Customers, active combo and currently prepared food are session state and are not persisted.
-- **Education:** every bug card is sourced from the same data object used by the game, so the text cannot drift from the mechanic.
+## Verification
 
-## Save data
+- `npm run typecheck` passes.
+- **26 tests** pass: 15 bar/roster tests, 9 QR/parser tests and 2 REST API
+  journey tests.
+- Web production build succeeds.
+- Android JavaScript bundle export succeeds.
+- Verified in a real browser: login, demo collection, QR scan,
+  reveal-to-bar link, VIP spawn, prep/serve, Journal, Upgrades, back
+  navigation, Home VIP count and scan-to-bar reward.
+- Verified admin flow: add a species with a photo, generate/download its QR,
+  scan the new code, see it in Kogu, edit an existing species, reload and
+  confirm persistence, then reset the catalog.
+- Physical iOS/Android device testing was not available in this environment.
 
-```json
-{
-  "version": 1,
-  "crumbs": 86,
-  "serves": 12,
-  "wrongServes": 0,
-  "upgrades": { "speed": 1, "tips": 0, "capacity": 1 },
-  "recipes": { "ladybug": { "unlocked": true, "served": 5 } },
-  "servesUntilMystery": 8,
-  "mysteriesSeen": 2,
-  "pity": 1,
-  "tutorialSeen": true,
-  "soundOn": true,
-  "maxCombo": 7,
-  "mysteriesSolved": 1,
-  "scanBoosts": {}
-}
-```
+## Design decisions
 
-## Testing
+- **The bundled thirteen-species collection is canonical.** The game adds four
+  bar regulars, and the admin can extend the field catalog with custom species,
+  but the bundled Kogu starts at exactly 13 and can be reset to it.
+- **Rare game customers are gated by the collection.** This makes field work
+  matter instead of turning the collection into a detached checklist.
+- **The bar is a full-screen mode with its own three tabs.** It keeps its
+  existing Counter / Upgrades / Journal navigation and exits with the back
+  arrow, while the field journal keeps its original five tabs.
+- **Language:** the field journal remains Estonian. Bug Snack Bar keeps its
+  English game UI and uses the original Estonian species names for VIPs.
+- **Local-first.** No account or network is required for the demo; the REST and
+  Supabase paths remain optional.
 
-```bash
-npm test
-```
-
-The 15 tests cover:
-
-- seed-data integrity and food/unlock consistency
-- combo thresholds and reward formula
-- prep-time and upgrade math
-- seat capacity cap
-- unlock schedules
-- customer spawn validity
-- Mystery rarity odds and pity
-- rare candidates before normal unlock
-- three-choice option generation
-- reward bounds and number formatting
-
-The web build and the full interaction flow were also exercised in a browser:
-onboarding → prep → serve → combo → Mystery Customer → Journal detail → upgrade purchase → reset.
-
-## Deploying the web build
-
-```bash
-npm run build
-npx serve dist
-```
-
-`netlify.toml` and `vercel.json` are included. The app is a single-page static build.
-
-## Scope and next steps
-
-Intentionally out of MVP scope:
-
-- multiple biomes
-- real camera scanning (stub wired)
-- social features
-- monetisation
-- seasonal events
-- cloud save
-
-The scan stub calls the store’s `scanBoost(bugId)` which increases that species’ Mystery Customer weight by 2× when a future scanner is connected.
-
-## Credits
-
-- Game design, writing, illustration and code: original project work for EKA, 2026.
-- Bug facts informed by general entomology sources and conservation status categories (LC / VU / EN).
-- Fonts: [Fredoka](https://fonts.google.com/specimen/Fredoka) and [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk).
-- Icons: Ionicons.
+More detail in [docs/DESIGN_NOTES.md](docs/DESIGN_NOTES.md).

@@ -17,9 +17,9 @@ export function ToastHost() {
     progress.setValue(0);
     Animated.spring(progress, {
       toValue: 1,
-      damping: 15,
-      stiffness: 230,
-      mass: 0.65,
+      damping: 16,
+      stiffness: 220,
+      mass: 0.7,
       useNativeDriver: Platform.OS !== 'web',
     }).start();
     if (timer.current) clearTimeout(timer.current);
@@ -40,15 +40,9 @@ export function ToastHost() {
   if (!message) return null;
 
   const icon =
-    tone === 'success'
-      ? 'checkmark-circle'
-      : tone === 'error'
-        ? 'alert-circle'
-        : tone === 'honey'
-          ? 'sparkles'
-          : 'information-circle';
-  const iconColor =
-    tone === 'error' ? colors.coralSoft : tone === 'honey' ? colors.honeyLight : colors.leafLight;
+    tone === 'success' ? 'checkmark-circle' : tone === 'error' ? 'alert-circle' : 'leaf';
+  const tint =
+    tone === 'success' ? colors.sage : tone === 'error' ? colors.redSoft : colors.card;
 
   return (
     <Animated.View
@@ -56,13 +50,13 @@ export function ToastHost() {
       style={[
         styles.wrap,
         {
-          bottom: Math.max(insets.bottom, 8) + 88,
+          bottom: Math.max(insets.bottom, 10) + 88,
           opacity: progress,
           transform: [
             {
               translateY: progress.interpolate({
                 inputRange: [0, 1],
-                outputRange: [15, 0],
+                outputRange: [18, 0],
               }),
             },
           ],
@@ -70,8 +64,8 @@ export function ToastHost() {
       ]}
     >
       <View style={styles.toast}>
-        <Ionicons name={icon} size={17} color={iconColor} />
-        <Text style={styles.text} numberOfLines={3}>
+        <Ionicons name={icon} size={17} color={tint} />
+        <Text style={styles.text} numberOfLines={2}>
           {message}
         </Text>
       </View>
@@ -82,30 +76,27 @@ export function ToastHost() {
 const styles = StyleSheet.create({
   wrap: {
     position: 'absolute',
-    left: 18,
-    right: 18,
-    alignItems: 'center',
+    left: 20,
+    right: 20,
     zIndex: 999,
+    alignItems: 'center',
   },
   toast: {
     maxWidth: 420,
     minHeight: 46,
-    paddingHorizontal: 15,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
     borderRadius: radius.pill,
-    backgroundColor: colors.cocoa,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,.12)',
+    backgroundColor: colors.forest,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 9,
     ...shadowSoft,
   },
   text: {
-    color: colors.white,
+    color: colors.card,
     fontFamily: fonts.medium,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 13,
     flexShrink: 1,
   },
 });
