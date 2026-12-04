@@ -96,11 +96,7 @@ export function JournalScreen() {
               {game.mysteriesSolved} {game.mysteriesSolved === 1 ? 'mystery' : 'mysteries'} solved
             </Text>
             <Text style={styles.heroMetaText}>
-<<<<<<< HEAD
               {game.fieldCollected.length}/7 field VIPs · +{Math.round((fieldBonusFor(game.fieldCollected.length) - 1) * 100)}% tips
-=======
-              {game.fieldCollected.length}/{FIELD_BUG_IDS.length} field VIPs · +{Math.round((fieldBonusFor(game.fieldCollected.length) - 1) * 100)}% tips
->>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
             </Text>
           </View>
         </View>

@@ -108,7 +108,6 @@ function artFor(item, index) {
 /* ------------------------------------------------------------------ */
 
 for (const item of printSpecies) {
-<<<<<<< HEAD
   const value = bugShareUrl(item.code);
   const svg = await QRCode.toString(value, {
     type: 'svg',
@@ -121,19 +120,12 @@ for (const item of printSpecies) {
   fs.writeFileSync(path.join(root, 'public/qr', `${item.code}.svg`), svg, 'utf8');
 
   await QRCode.toFile(path.join(root, 'assets/qr', `${item.code}.png`), value, {
-=======
-  await QRCode.toFile(path.join(root, 'assets/qr', `${item.code}.png`), bugShareUrl(item.code), {
->>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
     width: 640,
     margin: 4,
     errorCorrectionLevel: 'M',
     color: { dark: '#17271D', light: '#FFFDF8' },
   });
-<<<<<<< HEAD
   await QRCode.toFile(path.join(root, 'public/qr', `${item.code}.png`), value, {
-=======
-  await QRCode.toFile(path.join(root, 'public/qr', `${item.code}.png`), bugShareUrl(item.code), {
->>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
     width: 640,
     margin: 4,
     errorCorrectionLevel: 'M',
@@ -255,11 +247,7 @@ const html = `<!doctype html>
   }
   .sticker__top { display: flex; justify-content: space-between; font-size: 5.2px; letter-spacing: 1.2px; text-transform: uppercase; opacity: .7; }
   .sticker__brand { font-weight: 600; letter-spacing: 2px; }
-<<<<<<< HEAD
   .sticker__main { flex: 1; display: grid; grid-template-columns: 18mm 1fr 24mm; align-items: center; gap: 2mm; min-height: 0; }
-=======
-  .sticker__main { flex: 1; display: grid; grid-template-columns: 18mm 1fr 18mm; align-items: center; gap: 2mm; min-height: 0; }
->>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
   .sticker__art { width: 18mm; height: 18mm; display: flex; align-items: center; justify-content: center; }
   .sticker__art svg, .sticker__art img { width: 100%; height: 100%; object-fit: contain; }
   .sticker__copy { min-width: 0; }
@@ -272,11 +260,7 @@ const html = `<!doctype html>
   .group { font-size: 4.6px; letter-spacing: .35px; opacity: .55; margin: 1mm 0 0; text-transform: uppercase; }
   .sticker__code { margin-top: 1.2mm; font-size: 5.6px; font-weight: 600; letter-spacing: .9px; color: var(--deep); }
   .sticker__qr { text-align: center; }
-<<<<<<< HEAD
   .sticker__qr img { width: 24mm; height: 24mm; display: block; border-radius: 1mm; background: #fff; }
-=======
-  .sticker__qr img { width: 18mm; height: 18mm; display: block; border-radius: 1mm; background: #fff; }
->>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
   .sticker__qr span { display: block; margin-top: .5mm; font-size: 4px; letter-spacing: .6px; text-transform: uppercase; opacity: .55; }
   .sticker__foot {
     display: flex; justify-content: space-between; border-top: 1px solid rgba(23,39,29,.12);

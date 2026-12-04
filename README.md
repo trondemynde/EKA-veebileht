@@ -25,11 +25,7 @@ insects you find in the field.
 - **QR sticker scanner** — native camera, web camera + `jsQR`, manual code
   entry, torch on native and a twelve-species printable A4 sticker sheet.
 - **Shareable QR links** — every new QR points to
-<<<<<<< HEAD
   `https://eka-veebileht.vercel.app/?bug=09`; a normal phone camera opens a
-=======
-  `https://eka-veebileht.vercel.app/?bug=MUMM-09`; a normal phone camera opens a
->>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
   public species page without requiring login.
 - **Collection** — progress by insect group, locked silhouettes, filters,
   search and three sort modes.
@@ -87,17 +83,11 @@ the collection, and the bar reads from it. The bar never invents a field record.
 New stickers encode a real HTTPS link:
 
 ```
-<<<<<<< HEAD
 https://eka-veebileht.vercel.app/?bug=09
 ```
 
 The numeric query is the short code; the app resolves `09` to `MUMM-09`.
 
-=======
-https://eka-veebileht.vercel.app/?bug=MUMM-09
-```
-
->>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
 - **Normal phone camera** → opens the public species page. No account is needed.
 - **In-app scanner** → still parses `MUMM-09` from the URL and collects the bug.
 - **Public page CTA** → **Ava Mummud** removes the query and opens the app/login.
@@ -108,19 +98,13 @@ https://eka-veebileht.vercel.app/?bug=MUMM-09
   so the remaining twelve are numbered 01–03 and 05–13.
 
 The printable sheet at `public/sticker-sheet.html` contains all twelve new URL
-<<<<<<< HEAD
 QRs and uses the **SVG masters** in `public/qr/*.svg`, so printing stays sharp at
 any size. The public page is part of the same Expo web bundle and needs no extra
 server route or rewrite — redeploy the latest commit to
-=======
-QRs. The public page is part of the same Expo web bundle and needs no extra server
-route or rewrite — redeploy the latest commit to
->>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
 `https://eka-veebileht.vercel.app/`. The public page reads the active local
 catalog, so a QR for an admin-created species only resolves on a browser that has
 that catalog; the bundled twelve work everywhere.
 
-<<<<<<< HEAD
 Every QR is available twice:
 
 - `assets/qr/MUMM-XX.svg` — high-resolution vector master (1024 × 1024 intrinsic size)
@@ -131,8 +115,6 @@ The SVGs use a four-module quiet zone, black modules on white and error
 correction M. That is intentionally scan-friendly; the vector path itself is
 resolution-independent.
 
-=======
->>>>>>> 376148a4361ec82a463c3c6539f336884ccba18a
 ![Public QR bug page](docs/shared-bug.png)
 
 [Printable 12-sticker A4 sheet](docs/sticker-sheet-12.png)
