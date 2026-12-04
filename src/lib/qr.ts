@@ -1,4 +1,7 @@
 import { species as seedSpecies, type Species } from '../data/species';
+import { bugShareUrl } from './share';
+
+export { APP_SHARE_URL, bugShareUrl } from './share';
 
 export type ParsedCode =
   | { ok: true; code: string; species: Species; raw: string }
@@ -39,7 +42,7 @@ export function parseStickerCode(
 }
 
 export function qrPayloadFor(code: string) {
-  return `MUMMUD:${code}`;
+  return bugShareUrl(code);
 }
 
 export function stickerCodes(items: Species[] = seedSpecies) {

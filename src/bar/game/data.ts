@@ -83,20 +83,6 @@ const FIELD_META: Record<FieldBugId, FieldMeta> = {
       'I am a blue butterfly of dry heaths.',
     ],
   },
-  'soo-tahniksinitiib': {
-    preferredFoodId: 'flower_nectar',
-    tipMultiplier: 2.4,
-    diet: 'Marsh gentian (caterpillar), nectar (adult)',
-    funFact:
-      'The Alcon blue can spend almost a year inside an ant nest.',
-    whyItMatters:
-      'Draining and peat extraction destroy the few remaining bog habitats.',
-    clues: [
-      'My caterpillar feeds on marsh gentian.',
-      'Ants raise my caterpillar underground.',
-      'I am a blue butterfly of bogs.',
-    ],
-  },
   'suur-kuldtiib': {
     preferredFoodId: 'flower_nectar',
     tipMultiplier: 2.0,

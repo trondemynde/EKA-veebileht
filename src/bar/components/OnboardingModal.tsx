@@ -67,7 +67,7 @@ export function OnboardingModal({
               </View>
               <View style={styles.heroTicket}>
                 <Ionicons name="sparkles" size={13} color={colors.plumDeep} />
-                <Text style={styles.heroTicketText}>12 bug customers</Text>
+                <Text style={styles.heroTicketText}>11 bug customers</Text>
               </View>
             </View>
 
@@ -77,7 +77,7 @@ export function OnboardingModal({
               <Text style={styles.titleAccent}>Very hungry bugs.</Text>
             </Text>
             <Text style={styles.lead}>
-              Take orders, prep real bug snacks and keep the honey combo alive. Eight rare
+              Take orders, prep real bug snacks and keep the honey combo alive. Seven rare
               field species visit as VIPs; four friendly regulars keep the counter busy.
             </Text>
 
