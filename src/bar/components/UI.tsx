@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { colors, fonts, layout, radius, shadow, shadowSoft, shadowTiny, type } from '../theme';
+import { useGameT } from '../useGameT';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -256,6 +257,7 @@ export function ModalShell({
   cardStyle?: StyleProp<ViewStyle>;
   align?: 'center' | 'bottom';
 }) {
+  const { t } = useGameT();
   return (
     <Modal
       visible={visible}
@@ -269,7 +271,7 @@ export function ModalShell({
           style={styles.modalOverlay}
           onPress={dismissable ? onClose : undefined}
           accessibilityRole="button"
-          accessibilityLabel="Close dialog"
+          accessibilityLabel={t('Close dialog')}
         />
         <View style={[styles.modalCard, cardStyle]}>{children}</View>
       </View>

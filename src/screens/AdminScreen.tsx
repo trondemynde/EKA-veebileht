@@ -43,6 +43,7 @@ import {
   useSpeciesCatalog,
 } from '../lib/speciesCatalog';
 import { useToastStore } from '../lib/toastStore';
+import { useT } from '../i18n';
 import { colors, fonts, radius, shadowSoft, statusColors, type } from '../theme';
 import type { RootNavigation } from '../navigation/types';
 
@@ -223,6 +224,7 @@ export function AdminScreen() {
   const deleteSpecies = useSpeciesCatalog((state) => state.deleteSpecies);
   const resetCatalog = useSpeciesCatalog((state) => state.resetCatalog);
   const showToast = useToastStore((state) => state.show);
+  const t = useT();
   const [editing, setEditing] = useState<Draft | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -269,7 +271,7 @@ export function AdminScreen() {
       if (Platform.OS !== 'web') {
         const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (!permission.granted) {
-          showToast('Fotode luba puudub', 'error');
+          showToast(t('Fotode luba puudub'), 'error');
           return;
         }
       }
@@ -292,37 +294,37 @@ export function AdminScreen() {
         base64 = manipulated.base64 ?? null;
       }
       if (!base64) {
-        showToast('Pilti ei õnnestunud lugeda', 'error');
+        showToast(t('Pilti ei õnnestunud lugeda'), 'error');
         return;
       }
       if (base64.length > 2_500_000) {
-        showToast('Pilt on liiga suur. Vali väiksem foto.', 'error');
+        showToast(t('Pilt on liiga suur. Vali väiksem foto.'), 'error');
         return;
       }
       update('imageUri', `data:image/jpeg;base64,${base64}`);
     } catch {
-      showToast('Pildi valimine ebaõnnestus', 'error');
+      showToast(t('Pildi valimine ebaõnnestus'), 'error');
     }
   };
 
   const validate = () => {
-    if (!editing) return 'Vormi ei ole.';
-    if (!editing.name.trim()) return 'Nimi on kohustuslik.';
-    if (!editing.latin.trim()) return 'Ladina nimi on kohustuslik.';
-    if (!editing.id.trim()) return 'ID on kohustuslik.';
+    if (!editing) return t('Vormi ei ole.');
+    if (!editing.name.trim()) return t('Nimi on kohustuslik.');
+    if (!editing.latin.trim()) return t('Ladina nimi on kohustuslik.');
+    if (!editing.id.trim()) return t('ID on kohustuslik.');
     if (!/^[a-z0-9-]+$/.test(editing.id.trim())) {
-      return 'ID võib sisaldada ainult väiketähti, numbreid ja sidekriipse.';
+      return t('ID võib sisaldada ainult väiketähti, numbreid ja sidekriipse.');
     }
     if (isNew && items.some((item) => item.id === editing.id.trim())) {
-      return 'See ID on juba kasutusel.';
+      return t('See ID on juba kasutusel.');
     }
     if (!/^MUMM-\d{2,4}$/i.test(editing.code.trim())) {
-      return 'Kood peab olema kujul MUMM-09 või MUMM-100.';
+      return t('Kood peab olema kujul MUMM-09 või MUMM-100.');
     }
     if (isCodeTaken(items, editing.code, isNew ? undefined : editing.id)) {
-      return 'See kood on juba kasutusel.';
+      return t('See kood on juba kasutusel.');
     }
-    if (!editing.number.trim()) return 'Number on kohustuslik.';
+    if (!editing.number.trim()) return t('Number on kohustuslik.');
     if (
       items.some(
         (item) =>
@@ -330,15 +332,15 @@ export function AdminScreen() {
           item.number.trim() === editing.number.trim(),
       )
     ) {
-      return 'See number on juba kasutusel.';
+      return t('See number on juba kasutusel.');
     }
     const lat = Number(editing.lat);
     const lng = Number(editing.lng);
     if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
-      return 'Laiuskraad peab olema vahemikus -90 kuni 90.';
+      return t('Laiuskraad peab olema vahemikus -90 kuni 90.');
     }
     if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
-      return 'Pikkuskraad peab olema vahemikus -180 kuni 180.';
+      return t('Pikkuskraad peab olema vahemikus -180 kuni 180.');
     }
     return null;
   };
@@ -393,12 +395,12 @@ export function AdminScreen() {
         },
       };
       await saveSpecies(next);
-      showToast(isNew ? 'Uus liik lisatud' : 'Liik salvestatud', 'success');
+      showToast(t(isNew ? 'Uus liik lisatud' : 'Liik salvestatud'), 'success');
       setEditing(null);
       setIsNew(false);
     } catch {
-      setError('Salvestamine ebaõnnestus.');
-      showToast('Salvestamine ebaõnnestus', 'error');
+      setError(t('Salvestamine ebaõnnestus.'));
+      showToast(t('Salvestamine ebaõnnestus'), 'error');
     } finally {
       setSaving(false);
     }
@@ -408,7 +410,7 @@ export function AdminScreen() {
     if (!editing) return;
     const ok = downloadQrSvg(qrPayloadFor(editing.code), editing.code);
     if (!ok) {
-      showToast('SVG allalaadimine töötab veebiversioonis', 'default');
+      showToast(t('SVG allalaadimine töötab veebiversioonis'), 'default');
     }
   };
 
@@ -416,16 +418,16 @@ export function AdminScreen() {
     if (!editing) return;
     setDeleteOpen(false);
     if (items.length <= 1) {
-      showToast('Viimast liiki ei saa kustutada', 'error');
+      showToast(t('Viimast liiki ei saa kustutada'), 'error');
       return;
     }
     try {
       await deleteSpecies(editing.id);
-      showToast('Liik kustutatud', 'success');
+      showToast(t('Liik kustutatud'), 'success');
       setEditing(null);
       setIsNew(false);
     } catch {
-      showToast('Kustutamine ebaõnnestus', 'error');
+      showToast(t('Kustutamine ebaõnnestus'), 'error');
     }
   };
 
@@ -438,10 +440,10 @@ export function AdminScreen() {
             setIsNew(false);
             setError(null);
           }}
-          title={isNew ? 'Uus liik' : 'Muuda liiki'}
+          title={t(isNew ? 'Uus liik' : 'Muuda liiki')}
           right={
             <Button
-              label="Salvesta"
+              label={t('Salvesta')}
               onPress={save}
               loading={saving}
               fullWidth={false}
@@ -459,7 +461,7 @@ export function AdminScreen() {
 
         <View style={[styles.previewCard, { backgroundColor: preview.paper }]}>
           <View style={styles.previewCopy}>
-            <Text style={type.label}>EELVAADE</Text>
+            <Text style={type.label}>{t('EELVAADE')}</Text>
             <Text style={styles.previewName}>{preview.name}</Text>
             <Text style={styles.previewLatin}>{preview.latin}</Text>
             <View style={styles.previewMeta}>
@@ -478,13 +480,13 @@ export function AdminScreen() {
 
         <View style={styles.qrCard}>
           <View style={styles.qrCopy}>
-            <Text style={type.label}>QR-KOOD</Text>
+            <Text style={type.label}>{t('QR-KOOD')}</Text>
             <Text style={styles.qrTitle}>{preview.code}</Text>
             <Text style={styles.qrBody}>
-              Skaneerimisel avaneb see liik kogus. Kood salvestub liigiandmetesse.
+              {t('Skaneerimisel avaneb see liik kogus. Kood salvestub liigiandmetesse.')}
             </Text>
             <Button
-              label="Laadi QR SVG"
+              label={t('Laadi QR SVG')}
               icon="download-outline"
               variant="secondary"
               onPress={downloadQr}
@@ -496,18 +498,18 @@ export function AdminScreen() {
           </View>
         </View>
 
-        <SectionTitle kicker="PÕHIANDMED" title="Kes see on?" />
+        <SectionTitle kicker={t('PÕHIANDMED')} title={t('Kes see on?')} />
         <View style={styles.formCard}>
           <Field
-            label="Nimi"
+            label={t('Nimi')}
             value={editing.name}
             onChangeText={(value) => update('name', value)}
-            placeholder="Näiteks: Suur-kuldtiib"
+            placeholder={t('Näiteks: Suur-kuldtiib')}
             icon="bug-outline"
             autoCapitalize="sentences"
           />
           <Field
-            label="Ladina nimi"
+            label={t('Ladina nimi')}
             value={editing.latin}
             onChangeText={(value) => update('latin', value)}
             placeholder="Lycaena dispar"
@@ -517,7 +519,7 @@ export function AdminScreen() {
           <View style={styles.fieldRow}>
             <View style={styles.fieldHalf}>
               <Field
-                label="ID"
+                label={t('ID')}
                 value={editing.id}
                 onChangeText={(value) => update('id', value)}
                 placeholder="suur-kuldtiib"
@@ -528,7 +530,7 @@ export function AdminScreen() {
             </View>
             <View style={styles.fieldHalf}>
               <Field
-                label="Number"
+                label={t('Number')}
                 value={editing.number}
                 onChangeText={(value) => update('number', value)}
                 placeholder="09"
@@ -540,7 +542,7 @@ export function AdminScreen() {
           <View style={styles.fieldRow}>
             <View style={styles.fieldHalf}>
               <Field
-                label="Kood"
+                label={t('Kood')}
                 value={editing.code}
                 onChangeText={(value) => update('code', value.toUpperCase())}
                 placeholder="MUMM-09"
@@ -550,10 +552,10 @@ export function AdminScreen() {
             </View>
             <View style={styles.fieldHalf}>
               <Field
-                label="Rühm"
+                label={t('Rühm')}
                 value={editing.group}
                 onChangeText={(value) => update('group', value)}
-                placeholder="Liblikad"
+                placeholder={t('Liblikad')}
                 icon="albums-outline"
                 autoCapitalize="sentences"
               />
@@ -563,30 +565,30 @@ export function AdminScreen() {
             <Pressable
               onPress={autoId}
               accessibilityRole="button"
-              accessibilityLabel="Tee nimest ID"
+              accessibilityLabel={t('Tee nimest ID')}
               style={styles.autoId}
             >
               <Ionicons name="sparkles-outline" size={14} color={colors.red} />
-              <Text style={styles.autoIdText}>Tee nimest ID</Text>
+              <Text style={styles.autoIdText}>{t('Tee nimest ID')}</Text>
             </Pressable>
           ) : null}
-          <Text style={styles.chipLabel}>PUNASE NIMESTIKU STAATUS</Text>
+          <Text style={styles.chipLabel}>{t('PUNASE NIMESTIKU STAATUS')}</Text>
           <View style={styles.chipRow}>
             {(['CR', 'EN', 'VU', 'LC'] as RedListStatus[]).map((status) => (
               <Chip
                 key={status}
-                label={STATUS_META[status].label}
+                label={t(STATUS_META[status].label)}
                 active={editing.status === status}
                 onPress={() => update('status', status)}
               />
             ))}
           </View>
-          <Text style={styles.chipLabel}>ELUPAIK</Text>
+          <Text style={styles.chipLabel}>{t('ELUPAIK')}</Text>
           <View style={styles.chipRow}>
             {HABITATS.map((habitat) => (
               <Chip
                 key={habitat.id}
-                label={habitat.label}
+                label={t(habitat.label)}
                 active={editing.habitatGroup === habitat.id}
                 onPress={() => update('habitatGroup', habitat.id)}
               />
@@ -594,7 +596,7 @@ export function AdminScreen() {
           </View>
         </View>
 
-        <SectionTitle kicker="PILT" title="Liigi foto" />
+        <SectionTitle kicker={t('PILT')} title={t('Liigi foto')} />
         <View style={styles.imageCard}>
           <View style={[styles.imagePreview, { backgroundColor: editing.paper }]}>
             {editing.imageUri ? (
@@ -609,15 +611,14 @@ export function AdminScreen() {
           </View>
           <View style={styles.imageCopy}>
             <Text style={styles.imageTitle}>
-              {editing.imageUri ? 'Foto on lisatud' : 'Praegu kasutatakse kataloogi pilti'}
+              {t(editing.imageUri ? 'Foto on lisatud' : 'Praegu kasutatakse kataloogi pilti')}
             </Text>
             <Text style={styles.imageBody}>
-              Vali ruudukujuline foto. Pilt salvestatakse seadmesse ja seda
-              kasutatakse kogus, liigilehel ja avastuskaardil.
+              {t('Vali ruudukujuline foto. Pilt salvestatakse seadmesse ja seda kasutatakse kogus, liigilehel ja avastuskaardil.')}
             </Text>
             <View style={styles.imageActions}>
               <Button
-                label={editing.imageUri ? 'Vaheta fotot' : 'Vali foto'}
+                label={t(editing.imageUri ? 'Vaheta fotot' : 'Vali foto')}
                 icon="image-outline"
                 variant="secondary"
                 onPress={pickImage}
@@ -626,7 +627,7 @@ export function AdminScreen() {
               />
               {editing.imageUri ? (
                 <Button
-                  label="Eemalda"
+                  label={t('Eemalda')}
                   icon="trash-outline"
                   variant="ghost"
                   onPress={() => update('imageUri', '')}
@@ -638,56 +639,56 @@ export function AdminScreen() {
           </View>
         </View>
 
-        <SectionTitle kicker="SISU" title="Lugu ja faktid" />
+        <SectionTitle kicker={t('SISU')} title={t('Lugu ja faktid')} />
         <View style={styles.formCard}>
           <AreaField
-            label="Lühitutvustus (tagline)"
+            label={t('Lühitutvustus (tagline)')}
             value={editing.tagline}
             onChangeText={(value) => update('tagline', value)}
-            placeholder="Üks lause, mis jääb meelde."
+            placeholder={t('Üks lause, mis jääb meelde.')}
             minHeight={64}
           />
           <AreaField
-            label="Kokkuvõte"
+            label={t('Kokkuvõte')}
             value={editing.summary}
             onChangeText={(value) => update('summary', value)}
-            placeholder="2–3 lauseline tutvustus."
+            placeholder={t('2–3 lauseline tutvustus.')}
           />
           <AreaField
-            label="Lugu (eralda lõigud tühja reaga)"
+            label={t('Lugu (eralda lõigud tühja reaga)')}
             value={editing.aboutText}
             onChangeText={(value) => update('aboutText', value)}
-            placeholder="Pikem lugu liigist..."
+            placeholder={t('Pikem lugu liigist...')}
             minHeight={150}
           />
           <AreaField
-            label="Miks teda vähe on?"
+            label={t('Miks teda vähe on?')}
             value={editing.why}
             onChangeText={(value) => update('why', value)}
-            placeholder="Ohud ja põhjused."
+            placeholder={t('Ohud ja põhjused.')}
           />
           <AreaField
-            label="Kuidas aidata? (üks tegevus rea kohta)"
+            label={t('Kuidas aidata? (üks tegevus rea kohta)')}
             value={editing.helpText}
             onChangeText={(value) => update('helpText', value)}
-            placeholder={'Hoia alles vanad puud.\nÄra korista lamapuitu.'}
+            placeholder={t('Hoia alles vanad puud.\nÄra korista lamapuitu.')}
             minHeight={100}
           />
           <AreaField
-            label="Kas teadsid?"
+            label={t('Kas teadsid?')}
             value={editing.fact}
             onChangeText={(value) => update('fact', value)}
-            placeholder="Üks üllatav fakt."
+            placeholder={t('Üks üllatav fakt.')}
             minHeight={70}
           />
         </View>
 
-        <SectionTitle kicker="LIIGIANDMED" title="Mõõdud ja toit" />
+        <SectionTitle kicker={t('LIIGIANDMED')} title={t('Mõõdud ja toit')} />
         <View style={styles.formCard}>
           <View style={styles.fieldRow}>
             <View style={styles.fieldHalf}>
               <Field
-                label="Suurus"
+                label={t('Suurus')}
                 value={editing.size}
                 onChangeText={(value) => update('size', value)}
                 placeholder="22–32 mm"
@@ -695,7 +696,7 @@ export function AdminScreen() {
             </View>
             <View style={styles.fieldHalf}>
               <Field
-                label="Tiibade siruulatus"
+                label={t('Tiibade siruulatus')}
                 value={editing.wingspan}
                 onChangeText={(value) => update('wingspan', value)}
                 placeholder="55–65 mm"
@@ -703,48 +704,48 @@ export function AdminScreen() {
             </View>
           </View>
           <Field
-            label="Aktiivne"
+            label={t('Aktiivne')}
             value={editing.active}
             onChangeText={(value) => update('active', value)}
-            placeholder="Mai–juuni"
+            placeholder={t('Mai–juuni')}
             icon="sunny-outline"
           />
           <Field
-            label="Toit"
+            label={t('Toit')}
             value={editing.food}
             onChangeText={(value) => update('food', value)}
-            placeholder="Nektar ja lilled"
+            placeholder={t('Nektar ja lilled')}
             icon="restaurant-outline"
           />
           <Field
-            label="Elupaik"
+            label={t('Elupaik')}
             value={editing.habitat}
             onChangeText={(value) => update('habitat', value)}
-            placeholder="Puisniidud, metsaservad"
+            placeholder={t('Puisniidud, metsaservad')}
             icon="home-outline"
           />
         </View>
 
-        <SectionTitle kicker="LEIUKOHT" title="Kus teda kohtab?" />
+        <SectionTitle kicker={t('LEIUKOHT')} title={t('Kus teda kohtab?')} />
         <View style={styles.formCard}>
           <Field
-            label="Leiuala nimi"
+            label={t('Leiuala nimi')}
             value={editing.locationLabel}
             onChangeText={(value) => update('locationLabel', value)}
-            placeholder="Lahemaa puisniidud"
+            placeholder={t('Lahemaa puisniidud')}
             icon="location-outline"
           />
           <Field
-            label="Maakond"
+            label={t('Maakond')}
             value={editing.county}
             onChangeText={(value) => update('county', value)}
-            placeholder="Lääne-Virumaa"
+            placeholder={t('Lääne-Virumaa')}
             icon="map-outline"
           />
           <View style={styles.fieldRow}>
             <View style={styles.fieldHalf}>
               <Field
-                label="Laiuskraad"
+                label={t('Laiuskraad')}
                 value={editing.lat}
                 onChangeText={(value) => update('lat', value)}
                 placeholder="59.46"
@@ -753,7 +754,7 @@ export function AdminScreen() {
             </View>
             <View style={styles.fieldHalf}>
               <Field
-                label="Pikkuskraad"
+                label={t('Pikkuskraad')}
                 value={editing.lng}
                 onChangeText={(value) => update('lng', value)}
                 placeholder="24.85"
@@ -762,39 +763,39 @@ export function AdminScreen() {
             </View>
           </View>
           <Field
-            label="Raadius (km)"
+            label={t('Raadius (km)')}
             value={editing.radiusKm}
             onChangeText={(value) => update('radiusKm', value)}
             placeholder="20"
             keyboardType="numeric"
           />
           <AreaField
-            label="Leiuala märkus"
+            label={t('Leiuala märkus')}
             value={editing.locationNote}
             onChangeText={(value) => update('locationNote', value)}
             minHeight={80}
           />
         </View>
 
-        <SectionTitle kicker="VÄLIMUS" title="Värvid" />
+        <SectionTitle kicker={t('VÄLIMUS')} title={t('Värvid')} />
         <View style={styles.formCard}>
           <ColorField
-            label="Põhivärv (accent)"
+            label={t('Põhivärv (accent)')}
             value={editing.accent}
             onChangeText={(value) => update('accent', value)}
           />
           <ColorField
-            label="Tume toon (accentDeep)"
+            label={t('Tume toon (accentDeep)')}
             value={editing.accentDeep}
             onChangeText={(value) => update('accentDeep', value)}
           />
           <ColorField
-            label="Paberi toon"
+            label={t('Paberi toon')}
             value={editing.paper}
             onChangeText={(value) => update('paper', value)}
           />
           <Field
-            label="Audio URL (valikuline)"
+            label={t('Audio URL (valikuline)')}
             value={editing.audioUrl}
             onChangeText={(value) => update('audioUrl', value)}
             placeholder="https://..."
@@ -805,13 +806,13 @@ export function AdminScreen() {
 
         <View style={styles.footerActions}>
           <Button
-            label={saving ? 'Salvestan…' : 'Salvesta liik'}
+            label={t(saving ? 'Salvestan…' : 'Salvesta liik')}
             icon="checkmark"
             onPress={save}
             loading={saving}
           />
           <Button
-            label="Tühista"
+            label={t('Tühista')}
             variant="ghost"
             onPress={() => {
               setEditing(null);
@@ -821,7 +822,7 @@ export function AdminScreen() {
           />
           {!isNew ? (
             <Button
-              label="Kustuta liik"
+              label={t('Kustuta liik')}
               icon="trash-outline"
               variant="danger"
               onPress={() => setDeleteOpen(true)}
@@ -831,17 +832,17 @@ export function AdminScreen() {
 
         <ConfirmDialog
           visible={deleteOpen}
-          title="Kustuta liik?"
+          title={t('Kustuta liik?')}
           body={
             editing
-              ? `${editing.name} (${editing.code}) eemaldatakse kogust ja skaneerimisest.${
+              ? `${editing.name} (${editing.code}) ${t('eemaldatakse kogust ja skaneerimisest.')}${
                   isVipBugId(editing.id)
-                    ? ' See liik on ka Bug Snack Bari VIP — ta eemaldatakse baari VIP-nimekirjast.'
+                    ? t(' See liik on ka Bug Snack Bari VIP — ta eemaldatakse baari VIP-nimekirjast.')
                     : ''
-                } Skaneerimisajalugu jääb seadmesse, kuid seda ei kuvata.`
+                } ${t('Skaneerimisajalugu jääb seadmesse, kuid seda ei kuvata.')}`
               : ''
           }
-          confirmLabel="Kustuta"
+          confirmLabel={t('Kustuta')}
           onCancel={() => setDeleteOpen(false)}
           onConfirm={removeSpecies}
           danger
@@ -852,25 +853,25 @@ export function AdminScreen() {
 
   return (
     <Screen contentStyle={styles.content} padBottom={false}>
-      <BackHeader onBack={() => navigation.goBack()} title="Sisuhaldus" />
+      <BackHeader onBack={() => navigation.goBack()} title={t('Sisuhaldus')} />
       <PageHeader
         kicker="ADMIN · SPECIES CMS"
-        title="Mummude haldus"
-        subtitle="Lisa uusi liike, muuda olemasolevaid ja genereeri kleepsude QR-koode. Muudatused salvestatakse sellesse seadmesse."
+        title={t('Mummude haldus')}
+        subtitle={t('Lisa uusi liike, muuda olemasolevaid ja genereeri kleepsude QR-koode. Muudatused salvestatakse sellesse seadmesse.')}
         right={
           <View style={styles.countBadge}>
             <Text style={styles.countValue}>{items.length}</Text>
-            <Text style={styles.countLabel}>LIIKI</Text>
+            <Text style={styles.countLabel}>{t('LIIKI')}</Text>
           </View>
         }
       />
 
-      <Button label="Lisa uus liik" icon="add" onPress={startNew} />
+      <Button label={t('Lisa uus liik')} icon="add" onPress={startNew} />
       <Field
-        label="Otsi liiki"
+        label={t('Otsi liiki')}
         value={query}
         onChangeText={setQuery}
-        placeholder="Nimi, ladina nimi või kood"
+        placeholder={t('Nimi, ladina nimi või kood')}
         icon="search-outline"
       />
 
@@ -882,7 +883,7 @@ export function AdminScreen() {
               key={item.id}
               onPress={() => startEdit(item)}
               accessibilityRole="button"
-              accessibilityLabel={`Muuda liiki ${item.name}`}
+              accessibilityLabel={t('Muuda liiki {name}', { name: item.name })}
               style={({ pressed }) => [
                 styles.row,
                 pressed && { opacity: 0.72 },
@@ -919,31 +920,30 @@ export function AdminScreen() {
       <View style={styles.tipCard}>
         <Ionicons name="information-circle-outline" size={18} color={colors.forest} />
         <Text style={styles.tipText}>
-          Uus kood lisatakse automaatselt järgmise numbriga. QR-kood genereeritakse
-          liigi koodist ja seda saab allalaadida SVG-failina.
+          {t('Uus kood lisatakse automaatselt järgmise numbriga. QR-kood genereeritakse liigi koodist ja seda saab allalaadida SVG-failina.')}
         </Text>
       </View>
 
       <Pressable
         onPress={() => setResetOpen(true)}
         accessibilityRole="button"
-        accessibilityLabel="Lähtesta liikide kataloog"
+        accessibilityLabel={t('Lähtesta liikide kataloog')}
         style={styles.resetLink}
       >
         <Ionicons name="refresh-outline" size={14} color={colors.muted} />
-        <Text style={styles.resetText}>Lähtesta kataloog algseks</Text>
+        <Text style={styles.resetText}>{t('Lähtesta kataloog algseks')}</Text>
       </Pressable>
 
       <ConfirmDialog
         visible={resetOpen}
-        title="Lähtesta kataloog?"
-        body="Kõik sinu lisatud ja muudetud liigid eemaldatakse. Skaneerimised jäävad alles."
-        confirmLabel="Lähtesta"
+        title={t('Lähtesta kataloog?')}
+        body={t('Kõik sinu lisatud ja muudetud liigid eemaldatakse. Skaneerimised jäävad alles.')}
+        confirmLabel={t('Lähtesta')}
         onCancel={() => setResetOpen(false)}
         onConfirm={async () => {
           setResetOpen(false);
           await resetCatalog();
-          showToast('Kataloog lähtestatud', 'success');
+          showToast(t('Kataloog lähtestatud'), 'success');
         }}
         danger
       />

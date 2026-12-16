@@ -24,6 +24,8 @@ import { colors, fonts, radius, shadowSoft, shadowTiny, type } from '../theme';
 import type { BugId } from '../game/types';
 import { FIELD_BUG_IDS } from '../game/types';
 import type { TabScreenNavigation } from '../navigation/types';
+import { localizeBug, localizeFood } from '../i18n';
+import { useGameT } from '../useGameT';
 
 export function JournalScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
@@ -31,15 +33,25 @@ export function JournalScreen() {
   const showToast = useToastStore((state) => state.show);
   const [selectedId, setSelectedId] = useState<BugId | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
-  const unlocked = BUGS.filter((bug) => game.recipes[bug.id]?.unlocked);
-  const selected = selectedId ? BUG_BY_ID[selectedId] : null;
+  const { language, t } = useGameT();
+  const bugs = BUGS.map((bug) => localizeBug(language, bug));
+  const unlocked = bugs.filter((bug) => game.recipes[bug.id]?.unlocked);
+  const selected = selectedId ? localizeBug(language, BUG_BY_ID[selectedId]) : null;
+  const selectedFood = selected
+    ? localizeFood(language, FOOD_BY_ID[selected.preferredFoodId])
+    : null;
 
   const openBug = (id: BugId) => {
+    const localizedBug = localizeBug(language, BUG_BY_ID[id]);
     if (!game.recipes[id]?.unlocked) {
       showToast(
-        BUG_BY_ID[id].requiresCollection
-          ? `Find ${BUG_BY_ID[id].name} in the field journal to invite this VIP to the bar.`
-          : `Serve ${BUG_BY_ID[id].name} at the counter to unlock this recipe card.`,
+        localizedBug.requiresCollection
+          ? t('Find {name} in the field journal to invite this VIP to the bar.', {
+              name: localizedBug.name,
+            })
+          : t('Serve {name} at the counter to unlock this recipe card.', {
+              name: localizedBug.name,
+            }),
         'honey'
       );
       return;
@@ -52,7 +64,7 @@ export function JournalScreen() {
     setResetOpen(false);
     setSelectedId(null);
     await game.resetGame();
-    showToast('Bar progress reset. Your field VIPs stay linked.', 'success');
+    showToast(t('Bar progress reset. Your field VIPs stay linked.'), 'success');
     navigation.navigate('Counter');
   };
 
@@ -72,42 +84,38 @@ export function JournalScreen() {
         <View style={styles.hero}>
           <View style={styles.heroTop}>
             <View>
-              <Text style={styles.kicker}>THE RECIPE JOURNAL</Text>
-              <Text style={styles.title}>Meet your customers.</Text>
+              <Text style={styles.kicker}>{t('THE RECIPE JOURNAL')}</Text>
+              <Text style={styles.title}>{t('Meet your customers.')}</Text>
             </View>
             <View style={styles.progressBadge}>
               <Text style={styles.progressValue}>
                 {unlocked.length}
                 <Text style={styles.progressTotal}>/11</Text>
               </Text>
-              <Text style={styles.progressLabel}>cards</Text>
+              <Text style={styles.progressLabel}>{t('cards')}</Text>
             </View>
           </View>
-          <Text style={styles.lead}>
-            Seven rare field species become VIP customers once you collect them in the Kogu.
-            Four bar regulars unlock by serving. Every card carries a real diet, a fun fact
-            and a reason to care.
-          </Text>
+          <Text style={styles.lead}>{t('Seven rare field species become VIP customers once you collect them in the Kogu. Four bar regulars unlock by serving. Every card carries a real diet, a fun fact and a reason to care.')}</Text>
           <ProgressBar value={unlocked.length / 11} height={9} color={colors.honey} track="rgba(255,255,255,.16)" />
           <View style={styles.heroMeta}>
-            <Text style={styles.heroMetaText}>{game.serves} serves</Text>
-            <Text style={styles.heroMetaText}>x{game.maxCombo} best combo</Text>
+            <Text style={styles.heroMetaText}>{t('{n} serves', { n: game.serves })}</Text>
+            <Text style={styles.heroMetaText}>{t('x{n} best combo', { n: game.maxCombo })}</Text>
             <Text style={styles.heroMetaText}>
-              {game.mysteriesSolved} {game.mysteriesSolved === 1 ? 'mystery' : 'mysteries'} solved
+              {t(game.mysteriesSolved === 1 ? '{n} mystery solved' : '{n} mysteries solved', { n: game.mysteriesSolved })}
             </Text>
             <Text style={styles.heroMetaText}>
-              {game.fieldCollected.length}/7 field VIPs · +{Math.round((fieldBonusFor(game.fieldCollected.length) - 1) * 100)}% tips
+              {t('{n}/7 field VIPs · +{p}% tips', { n: game.fieldCollected.length, p: Math.round((fieldBonusFor(game.fieldCollected.length) - 1) * 100) })}
             </Text>
           </View>
         </View>
 
         <View style={styles.sectionRow}>
           <View>
-            <Text style={type.label}>ALL 12 SPECIES</Text>
-            <Text style={styles.sectionTitle}>Recipe cards</Text>
+            <Text style={type.label}>{t('ALL 11 CUSTOMERS')}</Text>
+            <Text style={styles.sectionTitle}>{t('Recipe cards')}</Text>
           </View>
           <Tag
-            label={`${unlocked.length} unlocked`}
+            label={t('{n} unlocked', { n: unlocked.length })}
             color={colors.leafDeep}
             background={colors.leafSoft}
             icon="checkmark-circle"
@@ -115,7 +123,7 @@ export function JournalScreen() {
         </View>
 
         <View style={styles.grid}>
-          {BUGS.map((bug) => {
+          {bugs.map((bug) => {
             const recipe = game.recipes[bug.id];
             const isUnlocked = Boolean(recipe?.unlocked);
             const status = statusStyles[bug.status];
@@ -126,10 +134,13 @@ export function JournalScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={
                   isUnlocked
-                    ? `${bug.name} recipe card. ${bug.diet}.`
+                    ? t('{name} recipe card. {diet}.', { name: bug.name, diet: bug.diet })
                     : bug.requiresCollection
-                      ? `${bug.name} VIP recipe card locked. Find this species in the field journal.`
-                      : `${bug.name} recipe card locked. Unlocks after ${bug.unlockAtServes} serves.`
+                      ? t('{name} VIP recipe card locked. Find this species in the field journal.', { name: bug.name })
+                      : t('{name} recipe card locked. Unlocks after {n} serves.', {
+                          name: bug.name,
+                          n: bug.unlockAtServes,
+                        })
                 }
                 style={({ pressed }) => [
                   styles.card,
@@ -139,7 +150,7 @@ export function JournalScreen() {
               >
                 <View style={styles.cardTop}>
                   <Text style={styles.cardNo}>
-                    CARD {String(BUGS.indexOf(bug) + 1).padStart(2, '0')}
+                    {t('CARD {n}', { n: String(BUGS.findIndex((item) => item.id === bug.id) + 1).padStart(2, '0') })}
                   </Text>
                   <View style={styles.cardTags}>
                     {bug.isVip ? (
@@ -164,7 +175,7 @@ export function JournalScreen() {
                   <BugArt
                     id={bug.id}
                     size={104}
-                    title={isUnlocked ? bug.name : 'Locked species silhouette'}
+                    title={isUnlocked ? bug.name : t('Locked species silhouette')}
                   />
                   {!isUnlocked ? (
                     <View style={styles.lockOverlay}>
@@ -179,14 +190,14 @@ export function JournalScreen() {
                   {isUnlocked
                     ? bug.latin
                     : bug.requiresCollection
-                      ? 'Find in the field journal'
+                      ? t('Find in the field journal')
                       : bug.unlockAtServes === 0
-                        ? 'Serve to discover'
-                        : `Unlocks at ${bug.unlockAtServes} serves`}
+                        ? t('Serve to discover')
+                        : t('Unlocks at {n} serves', { n: bug.unlockAtServes })}
                 </Text>
                 <View style={styles.cardFoot}>
                   <Text style={styles.cardFootText}>
-                    {isUnlocked ? `${recipe.served} served` : 'Not discovered'}
+                    {isUnlocked ? t('{n} served', { n: recipe.served }) : t('Not discovered')}
                   </Text>
                   <Ionicons
                     name={isUnlocked ? 'arrow-forward' : 'lock-closed-outline'}
@@ -204,24 +215,23 @@ export function JournalScreen() {
             <CrumbIcon size={22} />
           </View>
           <View style={styles.footerCopy}>
-            <Text style={styles.footerTitle}>A little education in every order.</Text>
+            <Text style={styles.footerTitle}>{t('A little education in every order.')}</Text>
             <Text style={styles.footerBody}>
-            Seven rare species come straight from your Kogu. Four friendly regulars keep the
-            bar busy while you are out looking for the others.
-          </Text>
+              {t('Seven rare species come straight from your Kogu. Four friendly regulars keep the bar busy while you are out looking for the others.')}
+            </Text>
           </View>
         </View>
 
         <Pressable
           onPress={() => setResetOpen(true)}
           accessibilityRole="button"
-          accessibilityLabel="Reset snack bar progress"
+          accessibilityLabel={t('Reset snack bar progress')}
           style={styles.resetLink}
         >
           <Ionicons name="refresh-outline" size={13} color={colors.muted} />
-          <Text style={styles.resetText}>Reset bar progress</Text>
+          <Text style={styles.resetText}>{t('Reset bar progress')}</Text>
         </Pressable>
-        <Text style={styles.version}>BUG SNACK BAR · MVP · LOCAL SAVE</Text>
+        <Text style={styles.version}>{t('BUG SNACK BAR · MVP · LOCAL SAVE')}</Text>
       </ScrollPage>
 
       {selected ? (
@@ -232,11 +242,11 @@ export function JournalScreen() {
         >
           <View style={[styles.detailHero, { backgroundColor: selected.paper }]}>
             <View style={styles.detailTop}>
-              <Text style={styles.detailKicker}>RECIPE CARD</Text>
+              <Text style={styles.detailKicker}>{t('RECIPE CARD')}</Text>
               <Pressable
                 onPress={() => setSelectedId(null)}
                 accessibilityRole="button"
-                accessibilityLabel="Close recipe card"
+                accessibilityLabel={t('Close recipe card')}
                 style={styles.close}
               >
                 <Ionicons name="close" size={18} color={colors.cocoa} />
@@ -254,13 +264,13 @@ export function JournalScreen() {
                 background={statusStyles[selected.status].soft}
               />
               <Tag
-                label={rarityStyles[selected.rarity].label}
+                label={t(rarityStyles[selected.rarity].label)}
                 color={rarityStyles[selected.rarity].color}
                 background={rarityStyles[selected.rarity].soft}
                 icon="star"
               />
               <Tag
-                label={`${game.recipes[selected.id]?.served ?? 0} served`}
+                label={t('{n} served', { n: game.recipes[selected.id]?.served ?? 0 })}
                 color={colors.cocoaSoft}
                 background={colors.white}
                 icon="checkmark-circle"
@@ -273,7 +283,7 @@ export function JournalScreen() {
             contentContainerStyle={styles.detailScroll}
             showsVerticalScrollIndicator={false}
           >
-            <Text style={styles.detailLabel}>FAVOURITE SNACK</Text>
+            <Text style={styles.detailLabel}>{t('FAVOURITE SNACK')}</Text>
             <View style={styles.foodRow}>
               <View
                 style={[
@@ -285,38 +295,40 @@ export function JournalScreen() {
               </View>
               <View style={styles.foodCopy}>
                 <Text style={styles.foodName}>
-                  {FOOD_BY_ID[selected.preferredFoodId].name}
+                  {selectedFood?.name}
                 </Text>
                 <Text style={styles.foodDesc}>
-                  {FOOD_BY_ID[selected.preferredFoodId].description}
+                  {selectedFood?.description}
                 </Text>
               </View>
             </View>
 
             <View style={styles.detailBlock}>
-              <Text style={styles.detailLabel}>REAL DIET</Text>
+              <Text style={styles.detailLabel}>{t('REAL DIET')}</Text>
               <Text style={styles.detailText}>{selected.diet}</Text>
             </View>
             <View style={styles.detailBlock}>
-              <Text style={styles.detailLabel}>FUN FACT</Text>
+              <Text style={styles.detailLabel}>{t('FUN FACT')}</Text>
               <Text style={styles.detailQuote}>“{selected.funFact}”</Text>
             </View>
             <View style={styles.detailBlock}>
-              <Text style={styles.detailLabel}>WHY IT MATTERS</Text>
+              <Text style={styles.detailLabel}>{t('WHY IT MATTERS')}</Text>
               <Text style={styles.detailText}>{selected.whyItMatters}</Text>
             </View>
 
             <View style={styles.detailFooter}>
               <Text style={styles.detailFooterText}>
-                {selected.unlockAtServes === 0
-                  ? 'Meadow regular'
-                  : `Unlocked at ${selected.unlockAtServes} serves`}
+                {selected.requiresCollection
+                  ? t('Field journal VIP')
+                  : selected.unlockAtServes === 0
+                    ? t('Meadow regular')
+                    : t('Unlocked at {n} serves', { n: selected.unlockAtServes })}
               </Text>
-              <Text style={styles.detailFooterText}>CARD {BUGS.indexOf(selected) + 1}/11</Text>
+              <Text style={styles.detailFooterText}>{t('CARD {n}/11', { n: BUGS.findIndex((item) => item.id === selected.id) + 1 })}</Text>
             </View>
 
             <Button
-              label="Back to journal"
+              label={t('Back to journal')}
               onPress={() => setSelectedId(null)}
               variant="secondary"
               style={styles.detailButton}
@@ -333,20 +345,19 @@ export function JournalScreen() {
         <View style={styles.confirmIcon}>
           <Ionicons name="refresh-outline" size={24} color={colors.coralDeep} />
         </View>
-        <Text style={[type.displayM, styles.confirmTitle]}>Reset everything?</Text>
+        <Text style={[type.displayM, styles.confirmTitle]}>{t('Reset everything?')}</Text>
         <Text style={styles.confirmBody}>
-          This clears your crumbs, upgrades, recipe cards, combo record and mystery progress.
-          Your bar will open fresh.
+          {t('This clears your crumbs, upgrades, recipe cards, combo record and mystery progress. Your bar will open fresh.')}
         </Text>
         <View style={styles.confirmActions}>
           <Button
-            label="Keep playing"
+            label={t('Keep playing')}
             onPress={() => setResetOpen(false)}
             variant="secondary"
             style={styles.confirmButton}
           />
           <Button
-            label="Reset bar"
+            label={t('Reset bar')}
             onPress={reset}
             variant="danger"
             style={styles.confirmButton}
@@ -421,7 +432,10 @@ const styles = StyleSheet.create({
   },
   heroMeta: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
+    columnGap: 8,
+    rowGap: 3,
     marginTop: 9,
   },
   heroMetaText: {

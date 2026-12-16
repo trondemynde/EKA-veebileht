@@ -22,7 +22,7 @@ import {
 } from '../components/UI';
 import { SpeciesCard } from '../components/SpeciesCard';
 import type { HabitatGroup } from '../data/species';
-import { useSpeciesCatalog } from '../lib/speciesCatalog';
+import { useT } from '../i18n';
 import { useCollectionSummary } from '../lib/useCollectionSummary';
 import { colors, fonts, radius, shadowSoft, type } from '../theme';
 import type { TabScreenNavigation } from '../navigation/types';
@@ -51,7 +51,8 @@ const STATUS_ORDER: Record<string, number> = { CR: 0, EN: 1, VU: 2, LC: 3 };
 export function CollectionScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const summary = useCollectionSummary();
-  const items = useSpeciesCatalog((state) => state.items);
+  const t = useT();
+  const items = summary.items;
   const [filter, setFilter] = useState<CollectionFilter>('all');
   const [habitat, setHabitat] = useState<HabitatGroup | 'all'>('all');
   const [sort, setSort] = useState<SortMode>('number');
@@ -91,14 +92,14 @@ export function CollectionScreen() {
   return (
     <Screen>
       <PageHeader
-        kicker={`POKÉDEX · ${items.length} LIIKI`}
-        title="Sinu kogu"
-        subtitle="Iga kleeps avab ühe loo. Kogutud liigid on värvilised, leidmata veel varjus."
+        kicker={t('POKÉDEX · {n} LIIKI', { n: items.length })}
+        title={t('Sinu kogu')}
+        subtitle={t('Iga kleeps avab ühe loo. Kogutud liigid on värvilised, leidmata veel varjus.')}
         right={
           <IconButton
             name="options-outline"
             onPress={() => setSortOpen(true)}
-            label={`Järjesta: ${SORT_LABELS[sort]}`}
+            label={t('Järjesta: {s}', { s: t(SORT_LABELS[sort]) })}
           />
         }
       />
@@ -106,7 +107,7 @@ export function CollectionScreen() {
       <View style={styles.progressPanel}>
         <View style={styles.progressTop}>
           <View>
-            <Text style={type.label}>KOGUMISE EDENEMINE</Text>
+            <Text style={type.label}>{t('KOGUMISE EDENEMINE')}</Text>
             <View style={styles.progressValueRow}>
               <Text style={styles.progressValue}>{summary.count}</Text>
               <Text style={styles.progressTotal}>/ {summary.total}</Text>
@@ -115,7 +116,7 @@ export function CollectionScreen() {
           <View style={styles.categoryList}>
             {groups.map((group) => (
               <View key={group.name} style={styles.categoryRow}>
-                <Text style={styles.categoryName}>{group.name}</Text>
+                <Text style={styles.categoryName}>{t(group.name)}</Text>
                 <Text style={styles.categoryCount}>
                   {summary.collectedSpecies.filter((item) => item.group === group.name).length}/
                   {group.count}
@@ -128,19 +129,19 @@ export function CollectionScreen() {
         <View style={styles.progressFoot}>
           <Text style={styles.progressFootText}>
             {summary.count === 0
-              ? 'Alusta esimese kleepsu skaneerimisest.'
+              ? t('Alusta esimese kleepsu skaneerimisest.')
               : summary.count === summary.total
-                ? 'Kõik liigid on koos. Tubli!' 
-                : `Veel ${summary.missing.length} liiki ootab avastamist.`}
+                ? t('Kõik liigid on koos. Tubli!')
+                : t('Veel {n} liiki ootab avastamist.', { n: summary.missing.length })}
           </Text>
           <Pressable
             onPress={() => navigation.navigate('Scan')}
             accessibilityRole="button"
-            accessibilityLabel="Skaneeri uus kleeps"
+            accessibilityLabel={t('Skaneeri uus kleeps')}
             style={styles.scanLink}
           >
             <Ionicons name="scan-outline" size={13} color={colors.red} />
-            <Text style={styles.scanLinkText}>Skaneeri</Text>
+            <Text style={styles.scanLinkText}>{t('Skaneeri')}</Text>
           </Pressable>
         </View>
       </View>
@@ -150,10 +151,10 @@ export function CollectionScreen() {
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Otsi liiki nime või leiuala järgi…"
+          placeholder={t('Otsi liiki nime või leiuala järgi…')}
           placeholderTextColor={colors.mutedLight}
           style={styles.searchInput}
-          accessibilityLabel="Otsi liiki"
+          accessibilityLabel={t('Otsi liiki')}
           returnKeyType="search"
           autoCorrect={false}
         />
@@ -161,7 +162,7 @@ export function CollectionScreen() {
           <Pressable
             onPress={() => setQuery('')}
             accessibilityRole="button"
-            accessibilityLabel="Tühjenda otsing"
+            accessibilityLabel={t('Tühjenda otsing')}
             hitSlop={8}
           >
             <Ionicons name="close-circle" size={17} color={colors.muted} />
@@ -179,7 +180,7 @@ export function CollectionScreen() {
         ).map(([id, label, count]) => (
           <Chip
             key={id}
-            label={label}
+            label={t(label)}
             count={count}
             active={filter === id}
             onPress={() => setFilter(id)}
@@ -195,7 +196,7 @@ export function CollectionScreen() {
         {HABITATS.map((item) => (
           <Chip
             key={item.id}
-            label={item.label}
+            label={t(item.label)}
             active={habitat === item.id}
             onPress={() => setHabitat(item.id)}
           />
@@ -204,16 +205,16 @@ export function CollectionScreen() {
 
       <View style={styles.resultsHead}>
         <Text style={styles.resultsText}>
-          {filtered.length} {filtered.length === 1 ? 'liik' : 'liiki'}
+          {t('{n} liiki', { n: filtered.length })}
         </Text>
         <Pressable
           onPress={() => setSortOpen(true)}
           accessibilityRole="button"
-          accessibilityLabel={`Järjesta: ${SORT_LABELS[sort]}`}
+          accessibilityLabel={t('Järjesta: {s}', { s: t(SORT_LABELS[sort]) })}
           style={styles.sortButton}
         >
           <Ionicons name="swap-vertical" size={13} color={colors.inkSoft} />
-          <Text style={styles.sortText}>{SORT_LABELS[sort]}</Text>
+          <Text style={styles.sortText}>{t(SORT_LABELS[sort])}</Text>
         </Pressable>
       </View>
 
@@ -228,11 +229,11 @@ export function CollectionScreen() {
       ) : filtered.length === 0 ? (
         <EmptyState
           icon="leaf-outline"
-          title="Siin on veel tühi"
-          body="Muuda filtrit või otsi teist liiki. Iga kleeps toob sind ühe loo võrra lähemale."
+          title={t('Siin on veel tühi')}
+          body={t('Muuda filtrit või otsi teist liiki. Iga kleeps toob sind ühe loo võrra lähemale.')}
           action={
             <Button
-              label="Näita kõiki"
+              label={t('Näita kõiki')}
               onPress={() => {
                 setFilter('all');
                 setHabitat('all');
@@ -258,11 +259,11 @@ export function CollectionScreen() {
 
       <ModalShell visible={sortOpen} onClose={() => setSortOpen(false)}>
         <View style={styles.sortSheetHead}>
-          <Text style={styles.sortSheetTitle}>Järjesta kogu</Text>
+          <Text style={styles.sortSheetTitle}>{t('Järjesta kogu')}</Text>
           <IconButton
             name="close"
             onPress={() => setSortOpen(false)}
-            label="Sulge"
+            label={t('Sulge')}
             variant="plain"
           />
         </View>
@@ -280,7 +281,7 @@ export function CollectionScreen() {
             <View style={[styles.radio, sort === mode && styles.radioOn]}>
               {sort === mode ? <View style={styles.radioDot} /> : null}
             </View>
-            <Text style={styles.sortOptionText}>{SORT_LABELS[mode]}</Text>
+            <Text style={styles.sortOptionText}>{t(SORT_LABELS[mode])}</Text>
           </Pressable>
         ))}
       </ModalShell>

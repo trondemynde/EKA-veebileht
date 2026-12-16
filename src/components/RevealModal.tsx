@@ -16,6 +16,7 @@ import { SpeciesVisual } from './SpeciesVisual';
 import { Button } from './UI';
 import type { Species } from '../data/species';
 import { colors, fonts, radius, statusColors } from '../theme';
+import { useT } from '../i18n';
 
 const CONFETTI_COLORS = [colors.gold, colors.red, colors.sage, colors.card];
 
@@ -132,6 +133,7 @@ export function RevealModal({
   const copy = useRef(new Animated.Value(0)).current;
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const compact = windowWidth < 600 && windowHeight < 960;
+  const t = useT();
 
   useEffect(() => {
     if (!visible) return;
@@ -172,7 +174,7 @@ export function RevealModal({
             <Pressable
               onPress={onClose}
               accessibilityRole="button"
-              accessibilityLabel="Sulge"
+              accessibilityLabel={t('Sulge')}
               style={styles.close}
               hitSlop={8}
             >
@@ -181,7 +183,7 @@ export function RevealModal({
             <View style={styles.topKicker}>
               <View style={[styles.liveDot, duplicate && { backgroundColor: colors.amber }]} />
               <Text style={styles.topKickerText}>
-                {duplicate ? 'JUBA KOGUS' : 'UUS LEID'}
+                {t(duplicate ? 'JUBA KOGUS' : 'UUS LEID')}
               </Text>
             </View>
             <View style={styles.close} />
@@ -189,10 +191,10 @@ export function RevealModal({
 
           <View style={styles.content}>
             <Text style={styles.kicker}>
-              {duplicate ? 'See mumm on juba sinu kogus' : 'Üks mumm vähem kadunud'}
+              {t(duplicate ? 'See mumm on juba sinu kogus' : 'Üks mumm vähem kadunud')}
             </Text>
             <Text style={[styles.title, compact && styles.titleCompact]}>
-              {duplicate ? 'Juba kogus!' : 'Leidsid uue liigi!'}
+              {t(duplicate ? 'Juba kogus!' : 'Leidsid uue liigi!')}
             </Text>
 
             <Animated.View
@@ -206,7 +208,7 @@ export function RevealModal({
                 <Text style={styles.artNumber}>NO. {species.number}</Text>
                 <View style={[styles.status, { backgroundColor: status.soft }]}>
                   <Text style={[styles.statusText, { color: status.color }]}>
-                    {species.status} · {status.label}
+                    {species.status} · {t(status.label)}
                   </Text>
                 </View>
               </View>
@@ -231,15 +233,15 @@ export function RevealModal({
                 />
                 <Text style={styles.caughtText}>
                   {duplicate
-                    ? 'Lugu on sinu kogus alles'
-                    : `${species.group} · ${species.code}`}
+                    ? t('Lugu on sinu kogus alles')
+                    : `${t(species.group)} · ${species.code}`}
                 </Text>
               </View>
               {onOpenBar ? (
                 <Pressable
                   onPress={onOpenBar}
                   accessibilityRole="button"
-                  accessibilityLabel={`Ava Bug Snack Bar ja vaata liiki ${species.name}`}
+                  accessibilityLabel={t('Ava Bug Snack Bar ja vaata liiki {name}', { name: species.name })}
                   style={({ pressed }) => [
                     styles.barLink,
                     pressed && { opacity: 0.7 },
@@ -247,7 +249,7 @@ export function RevealModal({
                 >
                   <Ionicons name="restaurant-outline" size={14} color={colors.gold} />
                   <Text style={styles.barLinkText}>
-                    See liik ootab sind baaris · Ava baar
+                    {t('See liik ootab sind baaris · Ava baar')}
                   </Text>
                   <Ionicons name="arrow-forward" size={13} color={colors.gold} />
                 </Pressable>
@@ -259,13 +261,13 @@ export function RevealModal({
             style={[styles.actions, { opacity: copy }, compact && styles.actionsCompact]}
           >
             <Button
-              label="Vaata liiki"
+              label={t('Vaata liiki')}
               onPress={onView}
               variant="secondary"
               style={styles.actionButton}
             />
             <Button
-              label="Skaneeri veel"
+              label={t('Skaneeri veel')}
               onPress={onScanAgain}
               variant="primary"
               icon="scan-outline"

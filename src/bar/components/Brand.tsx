@@ -8,6 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { colors, fonts } from '../theme';
+import { useGameT } from '../useGameT';
 
 const MUMMUD_LOGO = require('../../../assets/brand/logo-ink.png');
 
@@ -47,6 +48,7 @@ export function Wordmark({
   light?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
+  const { t } = useGameT();
   return (
     <View style={[styles.wordmark, style]}>
       <Text
@@ -63,7 +65,7 @@ export function Wordmark({
         <View style={styles.subRow}>
           <View style={[styles.subDot, { backgroundColor: light ? colors.honey : colors.leaf }]} />
           <Text style={[styles.sub, { color: light ? colors.honeyLight : colors.muted }]}>
-            MUMMUD · MEADOW BRANCH
+            {t('MUMMUD · MEADOW BRANCH')}
           </Text>
         </View>
       ) : null}

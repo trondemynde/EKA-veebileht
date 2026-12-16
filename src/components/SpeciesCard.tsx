@@ -11,6 +11,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { SpeciesVisual } from './SpeciesVisual';
 import type { Species } from '../data/species';
 import { colors, fonts, radius, shadowSoft, statusColors } from '../theme';
+import { useT } from '../i18n';
 
 export function SpeciesCard({
   species,
@@ -24,14 +25,15 @@ export function SpeciesCard({
   style?: StyleProp<ViewStyle>;
 }) {
   const status = statusColors[species.status];
+  const t = useT();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={
         locked
-          ? `Liik number ${species.number}, veel leidmata. Ava kirjeldus.`
-          : `${species.name}, ${species.latin}. Kogutud. Ava liik.`
+          ? t('Liik number {n}, veel leidmata. Ava kirjeldus.', { n: species.number })
+          : t('{name}, {latin}. Kogutud. Ava liik.', { name: species.name, latin: species.latin })
       }
       style={({ pressed }) => [
         styles.card,
@@ -71,10 +73,10 @@ export function SpeciesCard({
 
       <View style={styles.cardBody}>
         <Text style={styles.name} numberOfLines={1}>
-          {locked ? 'Veel leidmata' : species.name}
+          {locked ? t('Veel leidmata') : species.name}
         </Text>
         <Text style={styles.latin} numberOfLines={1}>
-          {locked ? species.group : species.latin}
+          {locked ? t(species.group) : species.latin}
         </Text>
       </View>
       <View style={styles.bottomLine}>

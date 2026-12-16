@@ -31,6 +31,7 @@ import {
 } from '../data/estoniaMap';
 import type { Species } from '../data/species';
 import { colors, fonts, radius, shadow, shadowSoft } from '../theme';
+import { useT } from '../i18n';
 
 export type MapCanvasProps = {
   species: Species[];
@@ -49,6 +50,7 @@ export function MapCanvas({
   userLocation,
   style,
 }: MapCanvasProps) {
+  const t = useT();
   const collected = new Set(collectedIds);
   const userPoint =
     userLocation && isInsideEstonia(userLocation.latitude, userLocation.longitude)
@@ -145,7 +147,7 @@ export function MapCanvas({
           opacity={0.75}
           transform="rotate(-90 48 66)"
         >
-          LÄÄNEMERI
+          {t('LÄÄNEMERI')}
         </SvgText>
 
         {MAP_LABELS.map((label) => {
@@ -234,6 +236,7 @@ export function MapCanvas({
 
 function UserDot({ left, top }: { left: number; top: number }) {
   const pulse = useRef(new Animated.Value(0)).current;
+  const t = useT();
   useEffect(() => {
     const loop = Animated.loop(
       Animated.timing(pulse, {
@@ -276,7 +279,7 @@ function UserDot({ left, top }: { left: number; top: number }) {
       <View style={styles.userDot}>
         <View style={styles.userDotInner} />
       </View>
-      <Text style={styles.userLabel}>Sina</Text>
+      <Text style={styles.userLabel}>{t('Sina')}</Text>
     </View>
   );
 }

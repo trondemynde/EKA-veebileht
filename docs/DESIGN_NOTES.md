@@ -84,13 +84,19 @@ All **8 snacks** are used:
 | Luna Moth | Resting Leaf |
 
 The first three customers are always caterpillars with Leaf Wrap. The player
-selects the recipe explicitly and holds the single prep station; matching
-customers are highlighted when the snack is ready.
+selects the recipe explicitly and taps the single prep station: three taps fill
+the jar, or two once Faster Prep reaches level 3. Finishing from the first tap
+inside the Hot Mix window (1.6 s, +0.3 s per Faster Prep level) pays +4 crumbs.
+Missing the window only skips the bonus; the jar still finishes. Matching
+customers are highlighted when the snack is ready. Holding a pointer down does
+not advance prep, and the game root disables text selection for web
+presentations.
 
 ## Economy and gacha
 
 - Combo: 1× (0–4), 1.5× (5–9), 2× (10–19), 3× (20+), 8-second window.
-- Reward: `round((5 + combo × 2) × bug tip × (1 + 0.2 × tips) × field bonus)`.
+- Reward: `round((5 + combo × 2) × bug tip × (1 + 0.2 × tips) × field bonus)`,
+  plus 4 crumbs when the served snack is a Hot Mix.
 - Mystery: 25–100 crumbs correct, 5 wrong; visible pity; rare guaranteed by
   the 10th draw.
 - Mystery rarity: 60% common, 30% uncommon, 10% rare. The rare pool always has
@@ -113,6 +119,24 @@ customers are highlighted when the snack is ready.
 - The bar is intentionally a sub-brand inside the journal, not a replacement.
 - Field species use the supplied hand-drawn illustrations. Bar regulars use the
   playful cartoon set.
+
+## App language
+
+Estonian is the default for the whole app. The field journal reads its English
+copy through the source-string dictionary in `src/i18n/index.ts`; English
+species stories, facts and conservation notes live in `src/data/speciesEn.ts`.
+Bug Snack Bar keeps its English source dictionary in `src/bar/i18n.ts`, which
+translates to Estonian. Both use the shared persisted language store in
+`src/lib/languageStore.ts`.
+
+The single selector is **Profiil → KEELED**, with a row for **Eesti** and
+**English**. It is authoritative for the whole app; Bug Snack Bar reads the same
+store through `useGameT` and has no separate language control, so changing the
+settings switch updates the game automatically. The choice lives in
+`mummud.language.v1`, survives reloads, and is kept across resets. When that key
+is missing, an older game save's language choice is adopted once and copied to
+the new key. Admin-edited or custom species keep their stored Estonian text in
+English mode; all twelve bundled species have a complete English copy.
 
 ## Admin content editor
 
@@ -178,8 +202,8 @@ The field journal has a local CMS at **Profiil → SISU → Mummude haldus**.
 
 ## Verification notes
 
-- 27 automated tests: 15 bar/roster/economy tests, 10 QR/parser tests and 2 REST
-  API journey tests.
+- 34 automated tests: 15 bar/roster/economy tests, 3 game-localization tests,
+  4 main-app localization tests, 10 QR/parser tests and 2 REST API journey tests.
 - Web production export and Android JS export both succeed.
 - Browser flow verified end to end: demo login → QR scan → reveal → bar VIP →
   prep/serve → Journal → Upgrades → back. The removed field-catching mode leaves

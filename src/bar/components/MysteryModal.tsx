@@ -16,6 +16,8 @@ import { BUG_BY_ID, FOOD_BY_ID } from '../game/data';
 import { rarityStyles, statusStyles } from '../theme';
 import { colors, fonts, radius, shadow, shadowTiny } from '../theme';
 import type { FoodId, Mystery } from '../game/types';
+import { localizeBug, localizeFood } from '../i18n';
+import { useGameT } from '../useGameT';
 
 export function MysteryModal({
   mystery,
@@ -29,14 +31,16 @@ export function MysteryModal({
   onClose: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const bug = BUG_BY_ID[mystery.bugId];
+  const { language, t } = useGameT();
+  const bug = localizeBug(language, BUG_BY_ID[mystery.bugId]);
   const rarity = rarityStyles[mystery.rarity];
   const status = statusStyles[bug.status];
   const asking = mystery.stage === 'asking';
   const correct = mystery.stage === 'correct';
   const reward = correct ? mystery.reward : 5;
-  const options = mystery.options.map((id) => FOOD_BY_ID[id]);
-  const correctFood = FOOD_BY_ID[bug.preferredFoodId];
+  const options = mystery.options.map((id) => localizeFood(language, FOOD_BY_ID[id]));
+  const correctFood = localizeFood(language, FOOD_BY_ID[bug.preferredFoodId]);
+  const rarityLabel = t(rarity.label);
   const pityRemaining = Math.max(0, 10 - pity);
 
   return (
@@ -51,10 +55,10 @@ export function MysteryModal({
             <View style={styles.topBar}>
               <View style={styles.topBadge}>
                 <Ionicons name="sparkles" size={13} color={colors.plumDeep} />
-                <Text style={styles.topBadgeText}>MYSTERY CUSTOMER</Text>
+                <Text style={styles.topBadgeText}>{t('MYSTERY CUSTOMER')}</Text>
               </View>
               <Tag
-                label={bug.isVip ? `${rarity.label} · VIP` : rarity.label}
+                label={bug.isVip ? `${rarityLabel} · VIP` : rarityLabel}
                 color={rarity.color}
                 background={rarity.soft}
                 icon="star"
@@ -63,9 +67,9 @@ export function MysteryModal({
 
             {asking ? (
               <>
-                <Text style={styles.title}>Someone new is at the counter…</Text>
+                <Text style={styles.title}>{t('Someone new is at the counter…')}</Text>
                 <Text style={styles.subtitle}>
-                  Three clues. One favourite snack. Pick the right recipe for a reward.
+                  {t('Three clues. One favourite snack. Pick the right recipe for a reward.')}
                 </Text>
 
                 <View style={styles.silhouette}>
@@ -97,14 +101,14 @@ export function MysteryModal({
                   ))}
                 </View>
 
-                <Text style={styles.chooseLabel}>WHAT SHOULD I SERVE?</Text>
+                <Text style={styles.chooseLabel}>{t('WHAT SHOULD I SERVE?')}</Text>
                 <View style={styles.options}>
                   {options.map((food) => (
                     <Pressable
                       key={food.id}
                       onPress={() => onChoose(food.id)}
                       accessibilityRole="button"
-                      accessibilityLabel={`Serve ${food.name}`}
+                      accessibilityLabel={t('Serve {name}', { name: food.name })}
                       style={({ pressed }) => [
                         styles.option,
                         { backgroundColor: food.soft, borderColor: food.color },
@@ -122,11 +126,11 @@ export function MysteryModal({
 
                 <View style={styles.pityRow}>
                   <View style={styles.pityCopy}>
-                    <Text style={styles.pityLabel}>RARE GUARANTEE</Text>
+                    <Text style={styles.pityLabel}>{t('RARE GUARANTEE')}</Text>
                     <Text style={styles.pityText}>
                       {pity >= 9
-                        ? 'The next mystery is a guaranteed rare!'
-                        : `${pityRemaining} more mysteries until a guaranteed rare.`}
+                        ? t('The next mystery is a guaranteed rare!')
+                        : t('{n} more mysteries until a guaranteed rare.', { n: pityRemaining })}
                     </Text>
                   </View>
                   <View style={styles.pityBar}>
@@ -154,7 +158,7 @@ export function MysteryModal({
                         { color: correct ? colors.leafDeep : colors.coralDeep },
                       ]}
                     >
-                      {correct ? 'That is exactly right!' : 'Not quite…'}
+                      {correct ? t('That is exactly right!') : t('Not quite…')}
                     </Text>
                     <Text
                       style={[
@@ -163,8 +167,8 @@ export function MysteryModal({
                       ]}
                     >
                       {correct
-                        ? `It was ${bug.name}, and ${correctFood.name} hit the spot.`
-                        : `${bug.name} actually wanted ${correctFood.name}.`}
+                        ? t('It was {bug}, and {food} hit the spot.', { bug: bug.name, food: correctFood.name })
+                        : t('{bug} actually wanted {food}.', { bug: bug.name, food: correctFood.name })}
                     </Text>
                   </View>
                 </View>
@@ -172,7 +176,7 @@ export function MysteryModal({
                 <View style={[styles.resultCard, { backgroundColor: bug.paper }]}>
                   <View style={styles.resultCardTop}>
                     <View>
-                      <Text style={styles.resultNo}>MYSTERY FRIEND</Text>
+                      <Text style={styles.resultNo}>{t('MYSTERY FRIEND')}</Text>
                       <Text style={styles.resultName}>{bug.name}</Text>
                       <Text style={styles.resultLatin}>{bug.latin}</Text>
                     </View>
@@ -189,35 +193,35 @@ export function MysteryModal({
                     <CrumbIcon size={22} />
                     <Text style={styles.resultRewardValue}>+{reward}</Text>
                     <Text style={styles.resultRewardLabel}>
-                      {correct ? 'crumbs earned' : 'consolation crumbs'}
+                      {correct ? t('crumbs earned') : t('consolation crumbs')}
                     </Text>
                   </View>
                   {correct && mystery.newRecipe ? (
                     <View style={styles.newRecipe}>
                       <Ionicons name="book" size={14} color={colors.plumDeep} />
-                      <Text style={styles.newRecipeText}>New recipe card added to your Journal</Text>
+                      <Text style={styles.newRecipeText}>{t('New recipe card added to your Journal')}</Text>
                     </View>
                   ) : correct ? (
                     <Text style={styles.knownRecipe}>
-                      Recipe card already in your Journal · +{reward} crumbs
+                      {t('Recipe card already in your Journal · +{n} crumbs', { n: reward })}
                     </Text>
                   ) : null}
                 </View>
 
                 <View style={styles.education}>
-                  <Text style={styles.eduLabel}>REAL DIET</Text>
+                  <Text style={styles.eduLabel}>{t('REAL DIET')}</Text>
                   <Text style={styles.eduText}>{bug.diet}</Text>
-                  <Text style={[styles.eduLabel, { marginTop: 12 }]}>FUN FACT</Text>
+                  <Text style={[styles.eduLabel, { marginTop: 12 }]}>{t('FUN FACT')}</Text>
                   <Text style={styles.eduText}>{bug.funFact}</Text>
                 </View>
 
                 <View style={styles.pityRow}>
                   <View style={styles.pityCopy}>
-                    <Text style={styles.pityLabel}>RARE GUARANTEE</Text>
+                    <Text style={styles.pityLabel}>{t('RARE GUARANTEE')}</Text>
                     <Text style={styles.pityText}>
                       {pity >= 9
-                        ? 'The next mystery is a guaranteed rare!'
-                        : `${pityRemaining} more mysteries until a guaranteed rare.`}
+                        ? t('The next mystery is a guaranteed rare!')
+                        : t('{n} more mysteries until a guaranteed rare.', { n: pityRemaining })}
                     </Text>
                   </View>
                   <View style={styles.pityBar}>
@@ -231,7 +235,7 @@ export function MysteryModal({
                 </View>
 
                 <Button
-                  label="Back to the bar"
+                  label={t('Back to the bar')}
                   iconRight="arrow-forward"
                   onPress={onClose}
                   style={styles.continue}

@@ -14,7 +14,8 @@ import { ScanCamera } from '../components/ScanCamera';
 import { RevealModal } from '../components/RevealModal';
 import { Button, Field, PageHeader, Screen } from '../components/UI';
 import type { Species } from '../data/species';
-import { useSpeciesCatalog } from '../lib/speciesCatalog';
+import { useLocalizedCatalog } from '../lib/useLocalizedSpecies';
+import { useT } from '../i18n';
 import { parseStickerCode } from '../lib/qr';
 import { useCollectionStore } from '../lib/collectionStore';
 import { useToastStore } from '../lib/toastStore';
@@ -30,7 +31,8 @@ export function ScanScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const record = useCollectionStore((state) => state.record);
   const showToast = useToastStore((state) => state.show);
-  const items = useSpeciesCatalog((state) => state.items);
+  const items = useLocalizedCatalog();
+  const t = useT();
   const [manualCode, setManualCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,8 +44,8 @@ export function ScanScreen() {
       setError(null);
       const parsed = parseStickerCode(raw, items);
       if (!parsed.ok) {
-        setError('Tundmatu kood. Kontrolli, kas skaneerisid õige kleepsu või sisesta kood allpool.');
-        showToast('Tundmatu kood', 'error');
+        setError(t('Tundmatu kood. Kontrolli, kas skaneerisid õige kleepsu või sisesta kood allpool.'));
+        showToast(t('Tundmatu kood'), 'error');
         if (Platform.OS !== 'web') {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(
             () => undefined
@@ -63,13 +65,13 @@ export function ScanScreen() {
           ).catch(() => undefined);
         }
       } catch {
-        setError('Skaneerimine ebaõnnestus. Proovi hetke pärast uuesti.');
-        showToast('Skaneerimine ebaõnnestus', 'error');
+        setError(t('Skaneerimine ebaõnnestus. Proovi hetke pärast uuesti.'));
+        showToast(t('Skaneerimine ebaõnnestus'), 'error');
       } finally {
         setBusy(false);
       }
     },
-    [busy, items, record, showToast]
+    [busy, items, record, showToast, t]
   );
 
   const onCameraCode = useCallback(
@@ -81,7 +83,7 @@ export function ScanScreen() {
 
   const submitManual = () => {
     if (!manualCode.trim()) {
-      setError('Sisesta kleepsu kood, näiteks MUMM-01.');
+      setError(t('Sisesta kleepsu kood, näiteks MUMM-01.'));
       return;
     }
     processCode(manualCode, 'manual');
@@ -99,9 +101,9 @@ export function ScanScreen() {
   return (
     <Screen>
       <PageHeader
-        kicker="QR-SKANNER"
-        title="Skaneeri kleeps"
-        subtitle="Suuna kaamera kleepsul olevale QR-koodile. Uus liik lisatakse kohe sinu kogusse."
+        kicker={t('QR-SKANNER')}
+        title={t('Skaneeri kleeps')}
+        subtitle={t('Suuna kaamera kleepsul olevale QR-koodile. Uus liik lisatakse kohe sinu kogusse.')}
       />
 
       <View style={styles.cameraBox}>
@@ -109,7 +111,7 @@ export function ScanScreen() {
         {busy ? (
           <View style={styles.busyOverlay} pointerEvents="none">
             <ActivityIndicator color={colors.card} />
-            <Text style={styles.busyText}>Kontrollin koodi…</Text>
+            <Text style={styles.busyText}>{t('Kontrollin koodi…')}</Text>
           </View>
         ) : null}
       </View>
@@ -120,7 +122,7 @@ export function ScanScreen() {
             <Ionicons name="alert-circle-outline" size={20} color={colors.red} />
           </View>
           <View style={styles.flex}>
-            <Text style={styles.errorTitle}>Koodiga läks midagi valesti</Text>
+            <Text style={styles.errorTitle}>{t('Koodiga läks midagi valesti')}</Text>
             <Text style={styles.errorBody}>{error}</Text>
             <Pressable
               onPress={() => {
@@ -130,7 +132,7 @@ export function ScanScreen() {
               accessibilityRole="button"
               style={styles.errorRetry}
             >
-              <Text style={styles.errorRetryText}>Proovi uuesti</Text>
+              <Text style={styles.errorRetryText}>{t('Proovi uuesti')}</Text>
               <Ionicons name="refresh" size={13} color={colors.forest} />
             </Pressable>
           </View>
@@ -143,14 +145,14 @@ export function ScanScreen() {
             <Ionicons name="keypad-outline" size={18} color={colors.forest} />
           </View>
           <View style={styles.flex}>
-            <Text style={styles.manualTitle}>Sisesta kood käsitsi</Text>
+            <Text style={styles.manualTitle}>{t('Sisesta kood käsitsi')}</Text>
             <Text style={styles.manualBody}>
-              Kleepsu allservas on kood, näiteks MUMM-01.
+              {t('Kleepsu allservas on kood, näiteks MUMM-01.')}
             </Text>
           </View>
         </View>
         <Field
-          label="Kleebise kood"
+          label={t('Kleebise kood')}
           value={manualCode}
           onChangeText={(value) => {
             setManualCode(value.toUpperCase());
@@ -164,7 +166,7 @@ export function ScanScreen() {
           maxLength={20}
         />
         <Button
-          label="Kontrolli koodi"
+          label={t('Kontrolli koodi')}
           onPress={submitManual}
           icon="arrow-forward"
           loading={busy}
@@ -175,8 +177,8 @@ export function ScanScreen() {
       <View style={styles.testCard}>
         <View style={styles.testHead}>
           <View>
-            <Text style={type.label}>TESTKLEEPSUD</Text>
-            <Text style={styles.testTitle}>Proovi demokoode</Text>
+            <Text style={type.label}>{t('TESTKLEEPSUD')}</Text>
+            <Text style={styles.testTitle}>{t('Proovi demokoode')}</Text>
           </View>
           <View style={styles.demoBadge}>
             <View style={styles.demoDot} />
@@ -184,8 +186,7 @@ export function ScanScreen() {
           </View>
         </View>
         <Text style={styles.testBody}>
-          Iga kood vastab ühele kleepsule. Võid need ekraanilt skaneerida või käsitsi
-          sisestada.
+          {t('Iga kood vastab ühele kleepsule. Võid need ekraanilt skaneerida või käsitsi sisestada.')}
         </Text>
         <View style={styles.codeGrid}>
           {items.map((item) => {
@@ -199,7 +200,7 @@ export function ScanScreen() {
                   processCode(item.code, 'demo');
                 }}
                 accessibilityRole="button"
-                accessibilityLabel={`Proovi koodi ${item.code}, ${item.name}`}
+                accessibilityLabel={t('Proovi koodi {code}, {name}', { code: item.code, name: item.name })}
                 style={({ pressed }) => [
                   styles.codeChip,
                   active && styles.codeChipActive,
@@ -222,7 +223,7 @@ export function ScanScreen() {
           style={styles.printLink}
         >
           <Ionicons name="print-outline" size={14} color={colors.forest} />
-          <Text style={styles.printLinkText}>Ava prinditav kleepsuleht</Text>
+          <Text style={styles.printLinkText}>{t('Ava prinditav kleepsuleht')}</Text>
           <Ionicons name="arrow-forward" size={12} color={colors.forest} />
         </Pressable>
       </View>
@@ -230,8 +231,7 @@ export function ScanScreen() {
       <View style={styles.tipRow}>
         <Ionicons name="shield-checkmark-outline" size={14} color={colors.muted} />
         <Text style={styles.tipText}>
-          Kaamera töötab ainult HTTPS-il või localhostil. Kui kaamera pole saadaval,
-          kasuta käsitsi sisestamist.
+          {t('Kaamera töötab ainult HTTPS-il või localhostil. Kui kaamera pole saadaval, kasuta käsitsi sisestamist.')}
         </Text>
       </View>
 

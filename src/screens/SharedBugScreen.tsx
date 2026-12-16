@@ -6,6 +6,9 @@ import { SpeciesVisual } from '../components/SpeciesVisual';
 import { Badge, Button, Divider, Screen } from '../components/UI';
 import type { Species } from '../data/species';
 import { colors, fonts, radius, shadowSoft, statusColors, type } from '../theme';
+import { useT } from '../i18n';
+import { useLanguageStore } from '../lib/languageStore';
+import { localizeSpecies } from '../data/speciesEn';
 
 /**
  * Public landing page used by QR links. It deliberately does not require an
@@ -20,7 +23,11 @@ export function SharedBugScreen({
   code: string;
   onOpenApp: () => void;
 }) {
-  if (!species) {
+  const t = useT();
+  const language = useLanguageStore((state) => state.language);
+  const localized = species ? localizeSpecies(language, species) : null;
+
+  if (!localized) {
     return (
       <Screen padBottom={false} contentStyle={styles.page}>
         <View style={styles.brandRow}>
@@ -31,18 +38,18 @@ export function SharedBugScreen({
           <View style={styles.notFoundIcon}>
             <Ionicons name="leaf-outline" size={30} color={colors.muted} />
           </View>
-          <Text style={type.label}>JAGATUD LEID</Text>
-          <Text style={styles.notFoundTitle}>Seda liiki ei leitud</Text>
+          <Text style={type.label}>{t('JAGATUD LEID')}</Text>
+          <Text style={styles.notFoundTitle}>{t('Seda liiki ei leitud')}</Text>
           <Text style={styles.notFoundBody}>
-            Koodiga „{code}” liiki praeguses kogus ei ole. Võib-olla on see
-            kleeps vana või on liik kataloogist eemaldatud.
+            {t('Koodiga „{code}” liiki praeguses kogus ei ole. Võib-olla on see kleeps vana või on liik kataloogist eemaldatud.', { code })}
           </Text>
-          <Button label="Ava Mummud" onPress={onOpenApp} iconRight="arrow-forward" />
+          <Button label={t('Ava Mummud')} onPress={onOpenApp} iconRight="arrow-forward" />
         </View>
       </Screen>
     );
   }
 
+  species = localized;
   const status = statusColors[species.status];
 
   return (
@@ -52,16 +59,16 @@ export function SharedBugScreen({
         <Wordmark compact />
       </View>
 
-      <Text style={type.label}>JAGATUD LEID · {species.code}</Text>
+      <Text style={type.label}>{t('JAGATUD LEID · {code}', { code: species.code })}</Text>
 
       <View style={[styles.hero, { backgroundColor: species.paper }]}>
         <View style={styles.heroGlow} />
         <View style={styles.heroTop}>
-          <Text style={styles.heroNumber}>KLEEPS NO. {species.number}</Text>
+          <Text style={styles.heroNumber}>{t('KLEEPS NO. {n}', { n: species.number })}</Text>
           <View style={[styles.statusPill, { backgroundColor: status.soft }]}>
             <View style={[styles.statusDot, { backgroundColor: status.color }]} />
             <Text style={[styles.statusText, { color: status.color }]}>
-              {status.short} · {status.label}
+              {status.short} · {t(status.label)}
             </Text>
           </View>
         </View>
@@ -73,7 +80,7 @@ export function SharedBugScreen({
         <Text style={styles.heroTitle}>{species.name}</Text>
         <Text style={styles.heroLatin}>{species.latin}</Text>
         <View style={styles.heroMeta}>
-          <Badge label={species.group} color={colors.forest} background={colors.sageLight} dot />
+          <Badge label={t(species.group)} color={colors.forest} background={colors.sageLight} dot />
           <View style={styles.heroLocation}>
             <Ionicons name="location-outline" size={13} color={colors.inkSoft} />
             <Text style={styles.heroLocationText}>{species.location.county}</Text>
@@ -85,7 +92,7 @@ export function SharedBugScreen({
       <Text style={styles.summary}>{species.summary}</Text>
 
       <View style={styles.section}>
-        <Text style={type.label}>LUGU</Text>
+        <Text style={type.label}>{t('LUGU')}</Text>
         {species.about.map((paragraph) => (
           <Text key={paragraph} style={styles.body}>
             {paragraph}
@@ -94,7 +101,7 @@ export function SharedBugScreen({
       </View>
 
       <View style={styles.section}>
-        <Text style={type.label}>MIKS TEDA VÄHE ON?</Text>
+        <Text style={type.label}>{t('MIKS TEDA VÄHE ON?')}</Text>
         <Text style={styles.body}>{species.why}</Text>
       </View>
 
@@ -103,13 +110,13 @@ export function SharedBugScreen({
           <Ionicons name="sparkles-outline" size={17} color={status.color} />
         </View>
         <View style={styles.flex}>
-          <Text style={[styles.factKicker, { color: status.color }]}>TEAD, ET…</Text>
+          <Text style={[styles.factKicker, { color: status.color }]}>{t('TEAD, ET…')}</Text>
           <Text style={styles.factText}>{species.fact}</Text>
         </View>
       </View>
 
       <View style={styles.section}>
-        <Text style={type.label}>KUIDAS AIDATA</Text>
+        <Text style={type.label}>{t('KUIDAS AIDATA')}</Text>
         {species.help.map((item) => (
           <View key={item} style={styles.helpRow}>
             <Ionicons name="checkmark-circle-outline" size={17} color={colors.forest} />
@@ -121,10 +128,9 @@ export function SharedBugScreen({
       <Divider style={styles.divider} />
 
       <Text style={styles.openHint}>
-        See on jagatud liigikaart. Ava Mummud, et oma kogu näha ja see liik
-        skaneerida.
+        {t('See on jagatud liigikaart. Ava Mummud, et oma kogu näha ja see liik skaneerida.')}
       </Text>
-      <Button label="Ava Mummud" onPress={onOpenApp} iconRight="arrow-forward" />
+      <Button label={t('Ava Mummud')} onPress={onOpenApp} iconRight="arrow-forward" />
     </Screen>
   );
 }

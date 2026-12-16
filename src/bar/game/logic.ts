@@ -6,7 +6,6 @@ import {
   COMBO_WINDOW_SECONDS,
   FIELD_TIP_BONUS,
   FOODS,
-  FOOD_BY_ID,
   MIN_PATIENCE_SECONDS,
   MYSTERY_MAX_SERVES,
   MYSTERY_MIN_SERVES,
@@ -15,6 +14,8 @@ import {
   TIP_PER_MULTIPLIER,
   UPGRADES,
 } from './data';
+import { effectText, type GameLanguage } from '../i18n';
+import { HOT_MIX_BONUS } from './prep';
 import type {
   Bug,
   BugId,
@@ -47,7 +48,8 @@ export function rewardForServe(
   comboAfterServe: number,
   bugTipMultiplier: number,
   tipsLevel: number,
-  fieldBonusMultiplier = 1
+  fieldBonusMultiplier = 1,
+  hotMix = false,
 ) {
   const combo = comboMultiplier(comboAfterServe);
   const tipBoost = 1 + tipsLevel * 0.2;
@@ -56,17 +58,11 @@ export function rewardForServe(
       bugTipMultiplier *
       tipBoost *
       fieldBonusMultiplier
-  );
+  ) + (hotMix ? HOT_MIX_BONUS : 0);
 }
 
 export function fieldBonusFor(collectedCount: number) {
   return 1 + Math.max(0, collectedCount) * FIELD_TIP_BONUS;
-}
-
-export function prepSeconds(foodId: FoodId, speedLevel: number) {
-  const food = FOOD_BY_ID[foodId];
-  const multiplier = Math.max(0.5, 1 - speedLevel * 0.1);
-  return Math.max(0.45, food.basePrepTime * multiplier);
 }
 
 export function capacityFor(capacityLevel: number) {
@@ -83,10 +79,8 @@ export function isUpgradeMaxed(track: UpgradeId, currentLevel: number) {
   return currentLevel >= UPGRADES[track].maxLevel;
 }
 
-export function effectForLevel(track: UpgradeId, level: number) {
-  if (track === 'speed') return `${Math.min(50, level * 10)}% faster prep`;
-  if (track === 'tips') return `+${level * 20}% crumbs`;
-  return `${capacityFor(level)} customer ${capacityFor(level) === 1 ? 'seat' : 'seats'}`;
+export function effectForLevel(track: UpgradeId, level: number, language: GameLanguage = 'en') {
+  return effectText(language, track, level);
 }
 
 export function unlockedBugs(serves: number) {

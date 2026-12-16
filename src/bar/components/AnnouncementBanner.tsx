@@ -3,6 +3,7 @@ import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-nat
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { Announcement } from '../game/types';
 import { colors, fonts, radius, shadowSoft } from '../theme';
+import { useGameT } from '../useGameT';
 
 const TONES = {
   honey: { bg: '#FFF0C3', border: '#E2AF3E', icon: '#A97014' },
@@ -18,6 +19,7 @@ export function AnnouncementBanner({
   onDismiss: () => void;
 }) {
   const slide = useRef(new Animated.Value(0)).current;
+  const { t } = useGameT();
 
   useEffect(() => {
     slide.setValue(0);
@@ -70,7 +72,7 @@ export function AnnouncementBanner({
       <Pressable
         onPress={onDismiss}
         accessibilityRole="button"
-        accessibilityLabel="Dismiss announcement"
+        accessibilityLabel={t('Dismiss announcement')}
         style={styles.close}
         hitSlop={8}
       >

@@ -18,6 +18,8 @@ import { playSfx } from '../game/sfx';
 import { useToastStore } from '../lib/toastStore';
 import { colors, fonts, radius, shadowSoft, shadowTiny, type } from '../theme';
 import { Platform } from 'react-native';
+import { localizeUpgrade } from '../i18n';
+import { useGameT } from '../useGameT';
 
 const ICONS = {
   speed: 'flash' as const,
@@ -28,6 +30,7 @@ const ICONS = {
 export function UpgradesScreen() {
   const game = useGameStore();
   const showToast = useToastStore((state) => state.show);
+  const { language, t } = useGameT();
   const fieldPercent = Math.round(
     (fieldBonusFor(game.fieldCollected.length) - 1) * 100
   );
@@ -41,13 +44,14 @@ export function UpgradesScreen() {
 
 
   const buy = (track: (typeof UPGRADE_IDS)[number]) => {
+    const upgrade = localizeUpgrade(language, UPGRADES[track]);
     const result = game.buyUpgrade(track);
     if (!result.ok) {
       if (result.reason === 'max') {
-        showToast(`${UPGRADES[track].name} is already maxed out.`, 'default');
+        showToast(t('{name} is already maxed out.', { name: upgrade.name }), 'default');
       } else {
         const cost = upgradeCost(track, game.upgrades[track]) ?? 0;
-        showToast(`You need ${Math.max(0, cost - game.crumbs)} more crumbs.`, 'error');
+        showToast(t('You need {n} more crumbs.', { n: Math.max(0, cost - game.crumbs) }), 'error');
       }
       return;
     }
@@ -55,7 +59,7 @@ export function UpgradesScreen() {
     if (Platform.OS !== 'web') {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
     }
-    showToast(`${UPGRADES[track].name} upgraded to level ${result.level}.`, 'success');
+    showToast(t('{name} upgraded to level {n}.', { name: upgrade.name, n: result.level }), 'success');
   };
 
   return (
@@ -67,26 +71,25 @@ export function UpgradesScreen() {
       />
 
       <View style={styles.hero}>
-        <Text style={styles.kicker}>THE BACK OFFICE</Text>
-        <Text style={styles.title}>Make the bar better.</Text>
+        <Text style={styles.kicker}>{t('THE BACK OFFICE')}</Text>
+        <Text style={styles.title}>{t('Make the bar better.')}</Text>
         <Text style={styles.lead}>
-          Spend crumbs on the three things that matter: faster hands, happier tips and more
-          seats at the counter.
+          {t('Spend crumbs on the three things that matter: faster hands, happier tips and more seats at the counter.')}
         </Text>
         <View style={styles.heroStats}>
           <View style={styles.heroStat}>
             <Text style={styles.heroStatValue}>{game.serves}</Text>
-            <Text style={styles.heroStatLabel}>Correct serves</Text>
+            <Text style={styles.heroStatLabel}>{t('Correct serves')}</Text>
           </View>
           <View style={styles.heroDivider} />
           <View style={styles.heroStat}>
             <Text style={styles.heroStatValue}>x{game.maxCombo}</Text>
-            <Text style={styles.heroStatLabel}>Best combo</Text>
+            <Text style={styles.heroStatLabel}>{t('Best combo')}</Text>
           </View>
           <View style={styles.heroDivider} />
           <View style={styles.heroStat}>
             <Text style={styles.heroStatValue}>{game.mysteriesSolved}</Text>
-            <Text style={styles.heroStatLabel}>Mysteries solved</Text>
+            <Text style={styles.heroStatLabel}>{t('Mysteries solved')}</Text>
           </View>
         </View>
 
@@ -95,9 +98,12 @@ export function UpgradesScreen() {
             <Ionicons name="leaf" size={18} color={colors.leafDeep} />
           </View>
           <View style={styles.fieldBonusCopy}>
-            <Text style={styles.fieldBonusKicker}>FIELD JOURNAL BONUS</Text>
+            <Text style={styles.fieldBonusKicker}>{t('FIELD JOURNAL BONUS')}</Text>
             <Text style={styles.fieldBonusText}>
-              {game.fieldCollected.length}/7 VIPs linked · +{fieldPercent}% on every serve
+              {t('{n}/7 VIPs linked · +{p}% on every serve', {
+                n: game.fieldCollected.length,
+                p: fieldPercent,
+              })}
             </Text>
           </View>
           <Text style={styles.fieldBonusValue}>+{fieldPercent}%</Text>
@@ -105,44 +111,44 @@ export function UpgradesScreen() {
       </View>
 
       <SectionTitle
-        kicker="THREE TRACKS"
-        title="Invest in your snack bar"
-        right={<Tag label={`${capacityFor(game.upgrades.capacity)} ${capacityFor(game.upgrades.capacity) === 1 ? 'seat' : 'seats'}`} color={colors.leafDeep} background={colors.leafSoft} icon="people" />}
+        kicker={t('THREE TRACKS')}
+        title={t('Invest in your snack bar')}
+        right={<Tag label={t(capacityFor(game.upgrades.capacity) === 1 ? '{n} seat' : '{n} seats', { n: capacityFor(game.upgrades.capacity) })} color={colors.leafDeep} background={colors.leafSoft} icon="people" />}
       />
 
       <View style={styles.list}>
         {UPGRADE_IDS.map((track, index) => {
-          const upgrade = UPGRADES[track];
+          const localizedUpgrade = localizeUpgrade(language, UPGRADES[track]);
           const level = game.upgrades[track];
           const maxed = isUpgradeMaxed(track, level);
           const cost = upgradeCost(track, level);
           const canAfford = cost !== null && game.crumbs >= cost;
           return (
             <FadeIn key={track} delay={index * 70}>
-              <View style={[styles.card, { borderColor: upgrade.color }]}>
-                <View style={[styles.cardGlow, { backgroundColor: upgrade.soft }]} />
+              <View style={[styles.card, { borderColor: localizedUpgrade.color }]}>
+                <View style={[styles.cardGlow, { backgroundColor: localizedUpgrade.soft }]} />
                 <View style={styles.cardTop}>
-                  <View style={[styles.icon, { backgroundColor: upgrade.color }]}>
+                  <View style={[styles.icon, { backgroundColor: localizedUpgrade.color }]}>
                     <Ionicons name={ICONS[track]} size={21} color={colors.white} />
                   </View>
                   <View style={styles.cardCopy}>
-                    <Text style={styles.cardTitle}>{upgrade.name}</Text>
-                    <Text style={styles.cardDesc}>{upgrade.description}</Text>
+                    <Text style={styles.cardTitle}>{localizedUpgrade.name}</Text>
+                    <Text style={styles.cardDesc}>{localizedUpgrade.description}</Text>
                   </View>
                   <View style={styles.levelBadge}>
                     <Text style={styles.levelBadgeText}>
-                      {level}/{upgrade.maxLevel}
+                      {level}/{localizedUpgrade.maxLevel}
                     </Text>
                   </View>
                 </View>
 
                 <View style={styles.pips}>
-                  {Array.from({ length: upgrade.maxLevel }).map((_, pipIndex) => (
+                  {Array.from({ length: localizedUpgrade.maxLevel }).map((_, pipIndex) => (
                     <View
                       key={pipIndex}
                       style={[
                         styles.pip,
-                        pipIndex < level && { backgroundColor: upgrade.color },
+                        pipIndex < level && { backgroundColor: localizedUpgrade.color },
                       ]}
                     />
                   ))}
@@ -150,14 +156,14 @@ export function UpgradesScreen() {
 
                 <View style={styles.effectRow}>
                   <View style={styles.effectItem}>
-                    <Text style={styles.effectLabel}>NOW</Text>
-                    <Text style={styles.effectValue}>{effectForLevel(track, level)}</Text>
+                    <Text style={styles.effectLabel}>{t('NOW')}</Text>
+                    <Text style={styles.effectValue}>{effectForLevel(track, level, language)}</Text>
                   </View>
                   <Ionicons name="arrow-forward" size={14} color={colors.mutedLight} />
                   <View style={styles.effectItem}>
-                    <Text style={styles.effectLabel}>NEXT</Text>
+                    <Text style={styles.effectLabel}>{t('NEXT')}</Text>
                     <Text style={styles.effectValue}>
-                      {maxed ? 'All done' : effectForLevel(track, level + 1)}
+                      {maxed ? t('All done') : effectForLevel(track, level + 1, language)}
                     </Text>
                   </View>
                 </View>
@@ -165,13 +171,13 @@ export function UpgradesScreen() {
                 {maxed ? (
                   <View style={styles.maxed}>
                     <Ionicons name="checkmark-circle" size={15} color={colors.leafDeep} />
-                    <Text style={styles.maxedText}>MAXED OUT</Text>
+                    <Text style={styles.maxedText}>{t('MAXED OUT')}</Text>
                   </View>
                 ) : (
                   <Pressable
                     onPress={() => buy(track)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Upgrade ${upgrade.name} for ${cost} crumbs`}
+                    accessibilityLabel={t('Upgrade {name} for {cost} crumbs', { name: localizedUpgrade.name, cost: cost ?? 0 })}
                     style={({ pressed }) => [
                       styles.buy,
                       !canAfford && styles.buyDisabled,
@@ -182,7 +188,7 @@ export function UpgradesScreen() {
                       <CrumbIcon size={18} />
                       <Text style={styles.buyCost}>{cost}</Text>
                     </View>
-                    <Text style={styles.buyText}>Upgrade</Text>
+                    <Text style={styles.buyText}>{t('Upgrade')}</Text>
                     <Ionicons name="arrow-up-circle" size={17} color={colors.cocoa} />
                   </Pressable>
                 )}
@@ -197,19 +203,16 @@ export function UpgradesScreen() {
           <Ionicons name="bulb-outline" size={19} color={colors.honeyDeep} />
         </View>
         <View style={styles.earnCopy}>
-          <Text style={styles.earnTitle}>How to earn more crumbs</Text>
-          <Text style={styles.earnBody}>
-            Keep the honey combo alive for multipliers. A correct serve pays a base tip plus
-            the combo bonus, multiplied by the bug’s own tip rate. Mystery Customers pay 25–100.
-          </Text>
+          <Text style={styles.earnTitle}>{t('How to earn more crumbs')}</Text>
+          <Text style={styles.earnBody}>{t('Keep the honey combo alive for multipliers. A correct serve pays a base tip plus the combo bonus, multiplied by the bug’s own tip rate. Mystery Customers pay 25–100. Fast taps also earn a Hot Mix bonus.')}</Text>
         </View>
       </View>
 
-      <Text style={type.label}>YOUR BANK</Text>
+      <Text style={type.label}>{t('YOUR BANK')}</Text>
       <View style={styles.bank}>
         <CrumbIcon size={24} />
         <Text style={styles.bankValue}>{game.crumbs}</Text>
-        <Text style={styles.bankLabel}>crumbs ready to spend</Text>
+        <Text style={styles.bankLabel}>{t('crumbs ready to spend')}</Text>
       </View>
     </ScrollPage>
   );

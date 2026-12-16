@@ -12,6 +12,7 @@ import {
   isVipBugId,
 } from './data';
 import { BUG_IDS } from './types';
+import { localizeBug, localizeFood, tr } from '../i18n';
 import {
   buildMysteryOptions,
   capacityFor,
@@ -42,6 +43,7 @@ import type {
   Rarity,
   UpgradeId,
 } from './types';
+import { useLanguageStore } from '../../lib/languageStore';
 
 type ServeResult =
   | { type: 'ignored' }
@@ -57,6 +59,7 @@ type ServeResult =
       unlockedBugs: BugId[];
       unlockedFoods: FoodId[];
       mysteryTriggered: boolean;
+      hotMix: boolean;
     };
 
 type BuyResult =
@@ -83,6 +86,7 @@ type GameStore = {
   customers: Customer[];
   selectedFoodId: FoodId;
   readyFoodId: FoodId | null;
+  readyHotMix: boolean;
   nextSpawnIn: number;
   upgrades: Record<UpgradeId, number>;
   recipes: Record<BugId, Recipe>;
@@ -101,7 +105,7 @@ type GameStore = {
   hydrate: () => Promise<void>;
   tick: (deltaSeconds: number) => void;
   selectFood: (foodId: FoodId) => void;
-  completePrep: () => void;
+  completePrep: (hotMix?: boolean) => void;
   discardReady: () => void;
   serveCustomer: (customerId: string) => ServeResult;
   buyUpgrade: (track: UpgradeId) => BuyResult;
@@ -238,6 +242,7 @@ const freshBase = {
   customers: [] as Customer[],
   selectedFoodId: 'aphid_mash' as FoodId,
   readyFoodId: null as FoodId | null,
+  readyHotMix: false,
   nextSpawnIn: CUSTOMER_SPAWN_SECONDS,
   upgrades: { ...defaultUpgrades },
   recipes: defaultRecipes(),
@@ -296,6 +301,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       customers: [initial],
       selectedFoodId: startingSelectedFood(serves),
       readyFoodId: null,
+      readyHotMix: false,
       nextSpawnIn: CUSTOMER_SPAWN_SECONDS,
       upgrades,
       recipes,
@@ -386,15 +392,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ selectedFoodId: foodId });
   },
 
-  completePrep() {
+  completePrep(hotMix = false) {
     const state = get();
     if (state.readyFoodId) return;
     if (!unlockedFoods(state.serves).some((food) => food.id === state.selectedFoodId)) return;
-    set({ readyFoodId: state.selectedFoodId });
+    set({ readyFoodId: state.selectedFoodId, readyHotMix: Boolean(hotMix) });
   },
 
   discardReady() {
-    set({ readyFoodId: null });
+    set({ readyFoodId: null, readyHotMix: false });
   },
 
   serveCustomer(customerId) {
@@ -419,6 +425,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       set({
         customers,
         readyFoodId: null,
+        readyHotMix: false,
         combo: 0,
         comboRemaining: 0,
         wrongServes: state.wrongServes + 1,
@@ -430,11 +437,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     const nextServes = state.serves + 1;
     const nextCombo = state.combo + 1;
+    const hotMix = state.readyHotMix;
     const reward = rewardForServe(
       nextCombo,
       bug.tipMultiplier,
       state.upgrades.tips,
-      fieldBonusFor(state.fieldCollected.length)
+      fieldBonusFor(state.fieldCollected.length),
+      hotMix
     );
     const previousRecipe = state.recipes[bug.id];
     const newRecipe = !previousRecipe?.unlocked;
@@ -450,22 +459,32 @@ export const useGameStore = create<GameStore>((set, get) => ({
     let announcement: Announcement | null = null;
 
     if (unlocks.bugs.length || unlocks.foods.length) {
-      const foodNames = unlocks.foods.map((item) => item.name).join(' + ');
-      const bugNames = unlocks.bugs.map((item) => item.name).join(' + ');
+      const foodNames = unlocks.foods
+        .map((item) => localizeFood(useLanguageStore.getState().language, item).name)
+        .join(' + ');
+      const bugNames = unlocks.bugs
+        .map((item) => localizeBug(useLanguageStore.getState().language, item).name)
+        .join(' + ');
       announcement = {
         id: Date.now(),
-        title: 'New on the menu!',
-        body:
-          [foodNames, bugNames].filter(Boolean).join(' · ') +
-          ' unlocked. Check the recipe tray and get ready for new customers.',
+        title: tr(useLanguageStore.getState().language, 'New on the menu!'),
+        body: tr(
+          useLanguageStore.getState().language,
+          '{names} unlocked. Check the recipe tray and get ready for new customers.',
+          { names: [foodNames, bugNames].filter(Boolean).join(' · ') },
+        ),
         tone: 'leaf',
         icon: 'sparkles',
       };
     } else if (newRecipe) {
+      const localizedBug = localizeBug(useLanguageStore.getState().language, bug);
       announcement = {
         id: Date.now(),
-        title: 'Recipe card unlocked!',
-        body: `${bug.name} joined your journal. ${bug.funFact}`,
+        title: tr(useLanguageStore.getState().language, 'Recipe card unlocked!'),
+        body: tr(useLanguageStore.getState().language, '{name} joined your journal. {fact}', {
+          name: localizedBug.name,
+          fact: localizedBug.funFact,
+        }),
         tone: 'honey',
         icon: 'book',
       };
@@ -520,6 +539,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       recipes,
       customers,
       readyFoodId: null,
+      readyHotMix: false,
       servesUntilMystery,
       mystery,
       announcement,
@@ -536,6 +556,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       unlockedBugs: unlocks.bugs.map((item) => item.id),
       unlockedFoods: unlocks.foods.map((item) => item.id),
       mysteryTriggered,
+      hotMix,
     };
   },
 
@@ -612,6 +633,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     persist(get());
   },
 
+
   dismissAnnouncement() {
     set({ announcement: null });
   },
@@ -643,6 +665,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       upgrades: { ...defaultUpgrades },
       servesUntilMystery: randomMysteryCountdown(Math.random),
     });
+    persist(get());
   },
 
   scanBoost(bugId) {
@@ -685,15 +708,19 @@ export const useGameStore = create<GameStore>((set, get) => ({
     for (const id of newVipIds) linked.add(id);
 
     const newNames = newVipIds
-      .map((id) => BUG_BY_ID[id]?.name)
+      .map((id) => BUG_BY_ID[id] && localizeBug(useLanguageStore.getState().language, BUG_BY_ID[id]).name)
       .filter(Boolean) as string[];
     const reward = newVipIds.length * VIP_LINK_REWARD;
     const announcement =
       newNames.length > 0
         ? {
             id: Date.now(),
-            title: 'New VIP at the snack bar!',
-            body: `${newNames.join(', ')} joined from your field journal. +${reward} crumbs and doubled Mystery odds.`,
+            title: tr(useLanguageStore.getState().language, 'New VIP at the snack bar!'),
+            body: tr(
+              useLanguageStore.getState().language,
+              '{names} joined from your field journal. +{n} crumbs and doubled Mystery odds.',
+              { names: newNames.join(', '), n: reward },
+            ),
             tone: 'plum' as const,
             icon: 'star' as const,
           }

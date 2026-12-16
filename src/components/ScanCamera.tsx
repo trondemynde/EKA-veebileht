@@ -12,6 +12,7 @@ import jsQR from 'jsqr';
 import { ScanFrame } from './ScanFrame';
 import { Button } from './UI';
 import { colors, fonts, radius } from '../theme';
+import { useT } from '../i18n';
 
 export type ScanCameraProps = {
   onCode: (value: string) => void;
@@ -21,6 +22,7 @@ export type ScanCameraProps = {
 type CameraState = 'idle' | 'requesting' | 'ready' | 'denied' | 'unsupported';
 
 export function ScanCamera({ onCode, paused }: { onCode: (value: string) => void; paused: boolean }) {
+  const t = useT();
   const [state, setState] = useState<CameraState>('idle');
   const [error, setError] = useState<string | null>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -103,7 +105,7 @@ export function ScanCamera({ onCode, paused }: { onCode: (value: string) => void
       (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia)
     ) {
       setState('unsupported');
-      setError('Selles brauseris ei ole kaamera kasutamine võimalik.');
+      setError(t('Selles brauseris ei ole kaamera kasutamine võimalik.'));
       return;
     }
     setState('requesting');
@@ -118,7 +120,7 @@ export function ScanCamera({ onCode, paused }: { onCode: (value: string) => void
     } catch {
       setState('denied');
       setError(
-        'Kaamera luba puudub või kaamerat ei leitud. Lubage aadressiriba kaameraikooni kaudu juurdepääs või sisestage kood allpool.'
+        t('Kaamera luba puudub või kaamerat ei leitud. Lubage aadressiriba kaameraikooni kaudu juurdepääs või sisestage kood allpool.')
       );
     }
   };
@@ -150,7 +152,7 @@ export function ScanCamera({ onCode, paused }: { onCode: (value: string) => void
             setState('idle');
           }}
           accessibilityRole="button"
-          accessibilityLabel="Peata kaamera"
+          accessibilityLabel={t('Peata kaamera')}
           style={styles.stop}
         >
           <Ionicons name="close" size={17} color={colors.card} />
@@ -178,26 +180,26 @@ export function ScanCamera({ onCode, paused }: { onCode: (value: string) => void
       </View>
       <Text style={styles.stateTitle}>
         {state === 'requesting'
-          ? 'Avan kaamerat…'
+          ? t('Avan kaamerat…')
           : state === 'denied'
-            ? 'Kaamera on kinni'
+            ? t('Kaamera on kinni')
             : state === 'unsupported'
-              ? 'Kaamera pole saadaval'
-              : 'Kaamera valmis'}
+              ? t('Kaamera pole saadaval')
+              : t('Kaamera valmis')}
       </Text>
       <Text style={styles.stateBody}>
         {error ??
-          'Luba kaamera kasutamine, et skaneerida kleepsul olevat QR-koodi. Koodi saab alati ka käsitsi sisestada.'}
+          t('Luba kaamera kasutamine, et skaneerida kleepsul olevat QR-koodi. Koodi saab alati ka käsitsi sisestada.')}
       </Text>
       <Button
-        label={state === 'requesting' ? 'Palun oota…' : 'Luba kaamera'}
+        label={state === 'requesting' ? t('Palun oota…') : t('Luba kaamera')}
         icon="camera-outline"
         variant="secondary"
         onPress={startCamera}
         loading={state === 'requesting'}
         style={styles.stateButton}
       />
-      <Text style={styles.secureHint}>Kaamera töötab ainult HTTPS-il või localhostil.</Text>
+      <Text style={styles.secureHint}>{t('Kaamera töötab ainult HTTPS-il või localhostil.')}</Text>
     </View>
   );
 }

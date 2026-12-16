@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { colors, fonts, radius, shadow } from '../theme';
+import { useGameT } from '../useGameT';
 
 const TABS = {
   Counter: {
@@ -26,6 +27,7 @@ const TABS = {
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const bottom = Math.max(insets.bottom, 8);
+  const { t } = useGameT();
 
   return (
     <View style={[styles.wrap, { bottom }]} pointerEvents="box-none">
@@ -50,7 +52,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               onPress={onPress}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
-              accessibilityLabel={meta.label}
+              accessibilityLabel={t(meta.label)}
               style={({ pressed }) => [styles.tab, pressed && { opacity: 0.7 }]}
             >
               <View style={[styles.pill, active && styles.pillActive]}>
@@ -59,7 +61,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
                   size={19}
                   color={active ? colors.cocoa : colors.muted}
                 />
-                <Text style={[styles.label, active && styles.labelActive]}>{meta.label}</Text>
+                <Text style={[styles.label, active && styles.labelActive]}>{t(meta.label)}</Text>
               </View>
             </Pressable>
           );

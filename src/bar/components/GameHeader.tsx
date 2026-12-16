@@ -1,9 +1,10 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { BrandLockup } from './Brand';
+import { BrandLockup, LogoMark } from './Brand';
 import { ComboJar } from './ComboJar';
 import { CrumbPill } from './UI';
+import { useGameT } from '../useGameT';
 import { useBarExit } from '../navigation/BarExitContext';
 import { colors, fonts, radius, shadowTiny, type } from '../theme';
 
@@ -55,22 +56,30 @@ export function GameHeader({
   showStats?: boolean;
 }) {
   const exitBar = useBarExit();
+  const { language, t } = useGameT();
+  const { width } = useWindowDimensions();
+  const showBrandName = width >= 430;
   return (
     <View style={styles.header}>
       <View style={styles.topRow}>
-        <BrandLockup compact />
+        {showBrandName ? <BrandLockup compact /> : <LogoMark size={40} />}
         <View style={styles.actions}>
-          <CrumbPill value={Intl.NumberFormat('en-US').format(Math.round(crumbs))} small />
+          <CrumbPill
+            value={Intl.NumberFormat(language === 'et' ? 'et-EE' : 'en-US').format(
+              Math.round(crumbs),
+            )}
+            small
+          />
           <HeaderIcon
             icon={soundOn ? 'volume-high' : 'volume-mute'}
             onPress={onToggleSound}
-            label={soundOn ? 'Mute sound' : 'Turn on sound'}
+            label={t(soundOn ? 'Mute sound' : 'Turn on sound')}
             active={!soundOn}
           />
           <HeaderIcon
             icon="arrow-back"
             onPress={exitBar}
-            label="Back to the field journal"
+            label={t('Back to the field journal')}
           />
         </View>
       </View>
@@ -83,18 +92,20 @@ export function GameHeader({
           <Pressable
             onPress={onMysteryPress}
             accessibilityRole="button"
-            accessibilityLabel={`Mystery customer in ${servesUntilMystery ?? 0} serves`}
+            accessibilityLabel={t('Mystery customer in {n} serves', {
+              n: servesUntilMystery ?? 0,
+            })}
             style={({ pressed }) => [styles.mysteryBox, pressed && { opacity: 0.7 }]}
           >
             <View style={styles.mysteryIcon}>
               <Ionicons name="sparkles" size={14} color={colors.plumDeep} />
             </View>
             <View>
-              <Text style={styles.mysteryLabel}>MYSTERY</Text>
+              <Text style={styles.mysteryLabel}>{t('MYSTERY')}</Text>
               <Text style={styles.mysteryValue}>
                 {servesUntilMystery && servesUntilMystery <= 3
-                  ? 'almost here!'
-                  : `in ${servesUntilMystery ?? 0} serves`}
+                  ? t('almost here!')
+                  : t('in {n} serves', { n: servesUntilMystery ?? 0 })}
               </Text>
             </View>
           </Pressable>

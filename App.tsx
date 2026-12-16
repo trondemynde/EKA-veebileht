@@ -29,18 +29,21 @@ import { SharedBugScreen } from './src/screens/SharedBugScreen';
 import { useAuthStore } from './src/lib/authStore';
 import { useCollectionStore, uniqueInsectIds } from './src/lib/collectionStore';
 import { useSpeciesCatalog } from './src/lib/speciesCatalog';
+import { useLanguageStore } from './src/lib/languageStore';
+import { useT } from './src/i18n';
 import { parseStickerCode } from './src/lib/qr';
 import { useGameStore } from './src/bar/game/store';
 import { colors, fonts, radius, shadow } from './src/theme';
 
 function BootScreen() {
+  const t = useT();
   return (
     <View style={styles.boot}>
       <View style={styles.bootMark}>
         <BrandMark size={78} />
       </View>
-      <Text style={styles.bootTitle}>Kuhu kadusid mummud?</Text>
-      <Text style={styles.bootBody}>Laen metsa ja kleepse…</Text>
+      <Text style={styles.bootTitle}>{t('Kuhu kadusid mummud?')}</Text>
+      <Text style={styles.bootBody}>{t('Laen metsa ja kleepse…')}</Text>
       <ActivityIndicator color={colors.red} style={styles.bootSpinner} />
     </View>
   );
@@ -76,6 +79,7 @@ function AppContent() {
   const gameHydrated = useGameStore((state) => state.hydrated);
   const catalogItems = useSpeciesCatalog((state) => state.items);
   const catalogStatus = useSpeciesCatalog((state) => state.status);
+  const languageHydrated = useLanguageStore((state) => state.hydrated);
 
   const shared = sharedCode ? parseStickerCode(sharedCode, catalogItems) : null;
   const closeShared = () => {
@@ -87,6 +91,7 @@ function AppContent() {
     useAuthStore.getState().hydrate();
     useGameStore.getState().hydrate();
     useSpeciesCatalog.getState().hydrate();
+    useLanguageStore.getState().hydrate();
   }, []);
 
   useEffect(() => {
@@ -110,6 +115,8 @@ function AppContent() {
         .syncFieldCollection(uniqueInsectIds(scans).filter((id) => activeIds.has(id)));
     }
   }, [authStatus, catalogItems, collectionStatus, gameHydrated, scans]);
+
+  if (!languageHydrated) return <BootScreen />;
 
   if (sharedCode) {
     if (catalogStatus !== 'ready') return <BootScreen />;

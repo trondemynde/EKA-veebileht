@@ -17,6 +17,9 @@ import { SpeciesVisual } from '../components/SpeciesVisual';
 import { Button, Field, Icon } from '../components/UI';
 import { speciesById } from '../data/species';
 import { hasRemoteBackend } from '../lib/backend';
+import { useT } from '../i18n';
+import { useLanguageStore } from '../lib/languageStore';
+import { localizeSpecies } from '../data/speciesEn';
 import { useAuthStore } from '../lib/authStore';
 import { useSpeciesCatalog } from '../lib/speciesCatalog';
 import { useToastStore } from '../lib/toastStore';
@@ -39,6 +42,8 @@ export function AuthScreen() {
   const [password, setPassword] = useState('');
   const { signIn, signUp, busy, errorCode, clearError } = useAuthStore();
   const showToast = useToastStore((state) => state.show);
+  const t = useT();
+  const language = useLanguageStore((state) => state.language);
   const catalogCount = useSpeciesCatalog((state) => state.items.length);
   const hero = useRef(new Animated.Value(0)).current;
 
@@ -59,7 +64,7 @@ export function AuthScreen() {
       ok = await signUp(name, email, password);
     }
     if (ok) {
-      showToast('Tere tulemast metsa!', 'success');
+      showToast(t('Tere tulemast metsa!'), 'success');
     }
   };
 
@@ -69,7 +74,7 @@ export function AuthScreen() {
     setPassword('mummud123');
     clearError();
     const ok = await signIn('demo@mummud.ee', 'mummud123');
-    if (ok) showToast('Demokonto on avatud', 'success');
+    if (ok) showToast(t('Demokonto on avatud'), 'success');
   };
 
   const switchMode = () => {
@@ -77,10 +82,10 @@ export function AuthScreen() {
     clearError();
   };
 
-  const error = errorCode ? (ERROR_TEXT[errorCode] ?? ERROR_TEXT.UNKNOWN) : null;
-  const apollo = speciesById['mustlaik-apollo'];
-  const vesihobu = speciesById['rohe-vesihobu'];
-  const eremiit = speciesById['eremiitpornikas'];
+  const error = errorCode ? t(ERROR_TEXT[errorCode] ?? ERROR_TEXT.UNKNOWN) : null;
+  const apollo = localizeSpecies(language, speciesById['mustlaik-apollo']);
+  const vesihobu = localizeSpecies(language, speciesById['rohe-vesihobu']);
+  const eremiit = localizeSpecies(language, speciesById['eremiitpornikas']);
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -129,14 +134,13 @@ export function AuthScreen() {
               </View>
 
               <View style={styles.heroCopy}>
-                <Text style={styles.heroKicker}>EESTI PUTUKAD</Text>
+                <Text style={styles.heroKicker}>{t('EESTI PUTUKAD')}</Text>
                 <Text style={styles.heroTitle}>
-                  Kuhu kadusid{'\n'}
-                  <Text style={styles.heroItalic}>mummud?</Text>
+                  {t('Kuhu kadusid')}{'\n'}
+                  <Text style={styles.heroItalic}>{t('mummud?')}</Text>
                 </Text>
                 <Text style={styles.heroSub}>
-                  Skaneeri kleepse, avasta {catalogCount} Eesti liiki ja pane kokku oma
-                  väike looduskogu.
+                  {t('Skaneeri kleepse, avasta {n} Eesti liiki ja pane kokku oma väike looduskogu.', { n: catalogCount })}
                 </Text>
               </View>
 
@@ -178,7 +182,7 @@ export function AuthScreen() {
                 ) : null}
                 <View style={styles.fanBadge}>
                   <Ionicons name="sparkles" size={13} color={colors.card} />
-                  <Text style={styles.fanBadgeText}>{catalogCount} kleepsu</Text>
+                  <Text style={styles.fanBadgeText}>{t('{n} kleepsu', { n: catalogCount })}</Text>
                 </View>
               </View>
             </LinearGradient>
@@ -188,10 +192,10 @@ export function AuthScreen() {
             <View style={styles.formHead}>
               <View>
                 <Text style={styles.formKicker}>
-                  {mode === 'login' ? 'TERE TAGASI' : 'ALUSTA SIIT'}
+                  {t(mode === 'login' ? 'TERE TAGASI' : 'ALUSTA SIIT')}
                 </Text>
                 <Text style={styles.formTitle}>
-                  {mode === 'login' ? 'Logi sisse' : 'Loo konto'}
+                  {t(mode === 'login' ? 'Logi sisse' : 'Loo konto')}
                 </Text>
               </View>
               <BrandMark size={34} variant="red" />
@@ -210,7 +214,7 @@ export function AuthScreen() {
                 <Text
                   style={[styles.segmentText, mode === 'login' && styles.segmentTextActive]}
                 >
-                  Logi sisse
+                  {t('Logi sisse')}
                 </Text>
               </Pressable>
               <Pressable
@@ -225,20 +229,20 @@ export function AuthScreen() {
                 <Text
                   style={[styles.segmentText, mode === 'signup' && styles.segmentTextActive]}
                 >
-                  Loo konto
+                  {t('Loo konto')}
                 </Text>
               </Pressable>
             </View>
 
             {mode === 'signup' ? (
               <Field
-                label="Nimi"
+                label={t('Nimi')}
                 value={name}
                 onChangeText={(value) => {
                   setName(value);
                   if (errorCode) clearError();
                 }}
-                placeholder="Kuidas sind kutsuda?"
+                placeholder={t('Kuidas sind kutsuda?')}
                 icon="person-outline"
                 autoCapitalize="words"
                 textContentType="name"
@@ -247,13 +251,13 @@ export function AuthScreen() {
             ) : null}
 
             <Field
-              label="E-post"
+              label={t('E-post')}
               value={email}
               onChangeText={(value) => {
                 setEmail(value);
                 if (errorCode) clearError();
               }}
-              placeholder="sina@näide.ee"
+              placeholder={t('sina@näide.ee')}
               icon="mail-outline"
               keyboardType="email-address"
               textContentType="emailAddress"
@@ -261,13 +265,13 @@ export function AuthScreen() {
               returnKeyType="next"
             />
             <Field
-              label="Parool"
+              label={t('Parool')}
               value={password}
               onChangeText={(value) => {
                 setPassword(value);
                 if (errorCode) clearError();
               }}
-              placeholder="Vähemalt 6 tähemärki"
+              placeholder={t('Vähemalt 6 tähemärki')}
               icon="lock-closed-outline"
               secure
               textContentType="password"
@@ -284,7 +288,7 @@ export function AuthScreen() {
             ) : null}
 
             <Button
-              label={mode === 'login' ? 'Sisene kogusse' : 'Alusta kogumist'}
+              label={t(mode === 'login' ? 'Sisene kogusse' : 'Alusta kogumist')}
               onPress={submit}
               iconRight="arrow-forward"
               loading={busy}
@@ -293,12 +297,12 @@ export function AuthScreen() {
 
             <View style={styles.orRow}>
               <View style={styles.orLine} />
-              <Text style={styles.orText}>või</Text>
+              <Text style={styles.orText}>{t('või')}</Text>
               <View style={styles.orLine} />
             </View>
 
             <Button
-              label="Proovi demokontoga"
+              label={t('Proovi demokontoga')}
               onPress={demo}
               variant="secondary"
               icon="flask-outline"
@@ -312,9 +316,9 @@ export function AuthScreen() {
               style={styles.switchRow}
             >
               <Text style={styles.switchText}>
-                {mode === 'login' ? 'Pole kontot? ' : 'On juba konto? '}
+                {t(mode === 'login' ? 'Pole kontot? ' : 'On juba konto? ')}
                 <Text style={styles.switchLink}>
-                  {mode === 'login' ? 'Loo konto' : 'Logi sisse'}
+                  {t(mode === 'login' ? 'Loo konto' : 'Logi sisse')}
                 </Text>
               </Text>
             </Pressable>
@@ -323,7 +327,7 @@ export function AuthScreen() {
               <View style={styles.localNote}>
                 <Icon name="shield-checkmark-outline" size={14} color={colors.muted} />
                 <Text style={styles.localNoteText}>
-                  Demorežiim: konto ja kogu salvestatakse sellesse seadmesse.
+                  {t('Demorežiim: konto ja kogu salvestatakse sellesse seadmesse.')}
                 </Text>
               </View>
             ) : null}

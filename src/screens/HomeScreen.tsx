@@ -23,7 +23,8 @@ import {
 } from '../components/UI';
 import { ESTONIA_PATH, projectGeo } from '../data/estoniaMap';
 import { useAuthStore } from '../lib/authStore';
-import { useSpeciesCatalog } from '../lib/speciesCatalog';
+import { useT } from '../i18n';
+import { useLanguageStore } from '../lib/languageStore';
 import { useGameStore } from '../bar/game/store';
 import { FIELD_BUG_IDS } from '../bar/game/types';
 import {
@@ -40,9 +41,11 @@ export function HomeScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const user = useAuthStore((state) => state.user);
   const summary = useCollectionSummary();
-  const items = useSpeciesCatalog((state) => state.items);
+  const t = useT();
+  const language = useLanguageStore((state) => state.language);
+  const items = summary.items;
   const vipsInBar = useGameStore((state) => state.fieldCollected.length);
-  const todayFact = factForToday(items);
+  const todayFact = factForToday(summary.items);
   const factSpecies = todayFact.species;
   const fact = todayFact.fact;
   const firstName = user?.name?.split(' ')[0] ?? 'uurija';
@@ -58,7 +61,7 @@ export function HomeScreen() {
         <Pressable
           onPress={() => navigation.navigate('Profile')}
           accessibilityRole="button"
-          accessibilityLabel="Ava profiil"
+          accessibilityLabel={t('Ava profiil')}
           style={({ pressed }) => [styles.avatar, pressed && { opacity: 0.7 }]}
         >
           <Text style={styles.avatarText}>{initials(user?.name ?? 'M M')}</Text>
@@ -67,15 +70,14 @@ export function HomeScreen() {
 
       <FadeIn>
         <Text style={styles.greeting}>
-          {greetingForHour()}, {firstName}.
+          {greetingForHour(new Date().getHours(), language)}, {firstName}.
         </Text>
         <Text style={styles.headline}>
-          Kuhu kadusid{'\n'}
-          <Text style={styles.headlineItalic}>mummud?</Text>
+          {t('Kuhu kadusid')}{'\n'}
+          <Text style={styles.headlineItalic}>{t('mummud?')}</Text>
         </Text>
         <Text style={styles.intro}>
-          Sinu taskusuurune looduskogu. Iga kleeps avab ühe loo ja viib sind Eesti
-          putukate jälile.
+          {t('Sinu taskusuurune looduskogu. Iga kleeps avab ühe loo ja viib sind Eesti putukate jälile.')}
         </Text>
       </FadeIn>
 
@@ -91,17 +93,17 @@ export function HomeScreen() {
               color={colors.gold}
               track="rgba(255,255,255,.15)"
               label={`${summary.count}/${summary.total}`}
-              caption="kogutud"
+              caption={t('kogutud')}
             />
           </View>
           <View style={styles.progressBody}>
-            <Text style={styles.progressKicker}>SINU KOGU</Text>
+            <Text style={styles.progressKicker}>{t('SINU KOGU')}</Text>
             <Text style={styles.progressTitle}>
               {summary.count === 0
-                ? 'Esimene mumm ootab.'
+                ? t('Esimene mumm ootab.')
                 : summary.count === summary.total
-                  ? 'Kõik liigid koos!'
-                  : `${summary.count} leitud, ${summary.missing.length} ootel.`}
+                  ? t('Kõik liigid koos!')
+                  : t('{n} leitud, {m} ootel.', { n: summary.count, m: summary.missing.length })}
             </Text>
             <ProgressBar
               value={summary.count}
@@ -112,22 +114,22 @@ export function HomeScreen() {
             />
             <View style={styles.progressMeta}>
               <Text style={styles.progressMetaText}>
-                {summary.scans.length} leidu
+                {t('{n} leidu', { n: summary.scans.length })}
               </Text>
               <Pressable
                 onPress={() => navigation.navigate('Collection')}
                 accessibilityRole="link"
-                accessibilityLabel="Ava kogu"
+                accessibilityLabel={t('Ava kogu')}
                 style={styles.progressLink}
               >
-                <Text style={styles.progressLinkText}>Ava kogu</Text>
+                <Text style={styles.progressLinkText}>{t('Ava kogu')}</Text>
                 <Ionicons name="arrow-forward" size={13} color={colors.gold} />
               </Pressable>
             </View>
           </View>
         </View>
         <Button
-          label="Skaneeri kleeps"
+          label={t('Skaneeri kleeps')}
           icon="scan-outline"
           onPress={() => navigation.navigate('Scan')}
           style={styles.scanButton}
@@ -136,7 +138,7 @@ export function HomeScreen() {
         <Pressable
           onPress={() => navigation.navigate('Bar')}
           accessibilityRole="button"
-          accessibilityLabel="Ava Bug Snack Bar"
+          accessibilityLabel={t('Ava Bug Snack Bar')}
           style={({ pressed }) => [styles.barCard, pressed && styles.pressed]}
         >
           <View style={styles.barCopy}>
@@ -147,19 +149,17 @@ export function HomeScreen() {
               </View>
               <Ionicons name="arrow-forward" size={16} color={colors.forest} />
             </View>
-            <Text style={styles.barTitle}>Kogutud mummud on näljased.</Text>
+            <Text style={styles.barTitle}>{t('Kogutud mummud on näljased.')}</Text>
             <Text style={styles.barBody}>
-              Serveeri oma leitud liikidele nende lemmiktoite. Iga kogutud liik
-              tuleb baari VIP-kliendina, toob boonuspuru ja parandab
-              müsteeriumikliendi võimalusi.
+              {t('Serveeri oma leitud liikidele nende lemmiktoite. Iga kogutud liik tuleb baari VIP-kliendina, toob boonuspuru ja parandab müsteeriumikliendi võimalusi.')}
             </Text>
             <View style={styles.barLink}>
               <Text style={styles.barLinkText}>
                 {vipsInBar > 0
-                  ? `${vipsInBar}/7 ${
-                      vipsInBar === 1 ? 'VIP-klient ootab' : 'VIP-klienti ootavad'
+                  ? `${
+                      vipsInBar === 1 ? t('{n}/7 VIP-klient ootab', { n: vipsInBar }) : t('{n}/7 VIP-klienti ootavad', { n: vipsInBar })
                     }`
-                  : 'Ava baar ja kohtu püsikliendiga'}
+                  : t('Ava baar ja kohtu püsikliendiga')}
               </Text>
               <View style={styles.barLinkDot} />
             </View>
@@ -172,7 +172,7 @@ export function HomeScreen() {
               <BugArt id="caterpillar" size={68} />
             </View>
             <View style={styles.barCrumb}>
-              <Text style={styles.barCrumbText}>PURU</Text>
+              <Text style={styles.barCrumbText}>{t('PURU')}</Text>
               <Ionicons name="sparkles" size={13} color={colors.forest} />
             </View>
           </View>
@@ -181,11 +181,11 @@ export function HomeScreen() {
 
       {summary.next ? (
         <FadeIn delay={150}>
-          <SectionTitle kicker="JÄRGMINE SIHT" title="Üks mumm on veel kadunud" />
+          <SectionTitle kicker={t('JÄRGMINE SIHT')} title={t('Üks mumm on veel kadunud')} />
           <Pressable
             onPress={() => navigation.navigate('Species', { id: summary.next!.id })}
             accessibilityRole="button"
-            accessibilityLabel={`Ava ${summary.next.name}`}
+            accessibilityLabel={t('Ava {name}', { name: summary.next.name })}
             style={({ pressed }) => [styles.nextCard, pressed && styles.pressed]}
           >
             <View
@@ -206,7 +206,7 @@ export function HomeScreen() {
             </View>
             <View style={styles.nextBody}>
               <Badge
-                label={`${statusColors[summary.next.status].short} · ${statusColors[summary.next.status].label}`}
+                label={`${statusColors[summary.next.status].short} · ${t(statusColors[summary.next.status].label)}`}
                 color={statusColors[summary.next.status].color}
                 background={statusColors[summary.next.status].soft}
                 dot
@@ -214,7 +214,7 @@ export function HomeScreen() {
               <Text style={styles.nextName}>{summary.next.name}</Text>
               <Text style={styles.nextLatin}>{summary.next.latin}</Text>
               <Text style={styles.nextHint}>
-                Leia kleeps koodiga {summary.next.code}
+                {t('Leia kleeps koodiga {code}', { code: summary.next.code })}
               </Text>
             </View>
             <View style={styles.nextArrow}>
@@ -226,9 +226,9 @@ export function HomeScreen() {
         <FadeIn delay={150}>
           <View style={styles.completeCard}>
             <BrandMark size={44} variant="cream" />
-            <Text style={styles.completeTitle}>Kogu on täis!</Text>
+            <Text style={styles.completeTitle}>{t('Kogu on täis!')}</Text>
             <Text style={styles.completeBody}>
-              Kõik {items.length} liiki on sinu kogus. Ava kaart ja vaata, kust neid otsida.
+              {t('Kõik {n} liiki on sinu kogus. Ava kaart ja vaata, kust neid otsida.', { n: items.length })}
             </Text>
           </View>
         </FadeIn>
@@ -237,15 +237,15 @@ export function HomeScreen() {
       {summary.lastSpecies && summary.lastScan ? (
         <FadeIn delay={210}>
           <SectionTitle
-            kicker="VIIMANE LEID"
-            title="Värskeim leid kogus"
+            kicker={t('VIIMANE LEID')}
+            title={t('Värskeim leid kogus')}
             action={
               <Pressable
                 onPress={() => navigation.navigate('Collection')}
                 accessibilityRole="link"
                 style={styles.smallLink}
               >
-                <Text style={styles.smallLinkText}>Kogu</Text>
+                <Text style={styles.smallLinkText}>{t('Kogu')}</Text>
                 <Ionicons name="arrow-forward" size={12} color={colors.forest} />
               </Pressable>
             }
@@ -255,18 +255,18 @@ export function HomeScreen() {
               navigation.navigate('Species', { id: summary.lastSpecies!.id })
             }
             accessibilityRole="button"
-            accessibilityLabel={`Ava ${summary.lastSpecies.name}`}
+            accessibilityLabel={t('Ava {name}', { name: summary.lastSpecies.name })}
             style={({ pressed }) => [styles.lastCard, pressed && styles.pressed]}
           >
             <SpeciesMiniArt species={summary.lastSpecies} size={72} />
             <View style={styles.lastBody}>
               <Text style={styles.lastName}>{summary.lastSpecies.name}</Text>
               <Text style={styles.lastMeta}>
-                {summary.lastSpecies.location.county} · {formatDate(summary.lastScan.timestamp)}
+                {summary.lastSpecies.location.county} · {formatDate(summary.lastScan.timestamp, language)}
               </Text>
               <View style={styles.lastTag}>
                 <View style={styles.lastTagDot} />
-                <Text style={styles.lastTagText}>{summary.lastSpecies.group}</Text>
+                <Text style={styles.lastTagText}>{t(summary.lastSpecies.group)}</Text>
               </View>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.muted} />
@@ -276,7 +276,7 @@ export function HomeScreen() {
 
       {factSpecies && status ? (
         <FadeIn delay={260}>
-          <SectionTitle kicker="PÄEVA FAKT" title="Väike lugu loodusest" />
+          <SectionTitle kicker={t('PÄEVA FAKT')} title={t('Väike lugu loodusest')} />
           <View style={[styles.factCard, { backgroundColor: status.soft }]}>
             <Text style={[styles.quote, { color: status.color }]}>“</Text>
             <Text style={styles.factText}>{fact}</Text>
@@ -291,20 +291,20 @@ export function HomeScreen() {
       ) : null}
 
       <FadeIn delay={310}>
-        <SectionTitle kicker="LEIUALAD" title="Kus neid veel kohtab?" />
+        <SectionTitle kicker={t('LEIUALAD')} title={t('Kus neid veel kohtab?')} />
         <Pressable
           onPress={() => navigation.navigate('Map')}
           accessibilityRole="button"
-          accessibilityLabel="Ava leiualade kaart"
+          accessibilityLabel={t('Ava leiualade kaart')}
           style={({ pressed }) => [styles.mapCard, pressed && styles.pressed]}
         >
           <View style={styles.mapCopy}>
-            <Text style={styles.mapTitle}>{items.length} üldistatud leiuala üle Eesti.</Text>
+            <Text style={styles.mapTitle}>{t('{n} üldistatud leiuala üle Eesti.', { n: items.length })}</Text>
             <Text style={styles.mapBody}>
-              Saared, puisniidud, sood ja jõed — vaata, kuhu iga liik kuulub.
+              {t('Saared, puisniidud, sood ja jõed — vaata, kuhu iga liik kuulub.')}
             </Text>
             <View style={styles.mapLink}>
-              <Text style={styles.mapLinkText}>Ava kaart</Text>
+              <Text style={styles.mapLinkText}>{t('Ava kaart')}</Text>
               <Ionicons name="arrow-forward" size={14} color={colors.forest} />
             </View>
           </View>
@@ -314,9 +314,9 @@ export function HomeScreen() {
 
       <View style={styles.footer}>
         <Text style={styles.footerText}>
-          {items.length} liiki · {new Set(items.map((item) => item.group)).size} kategooriat · Eesti punane nimestik
+          {t('{n} liiki · {m} kategooriat · Eesti punane nimestik', { n: items.length, m: new Set(items.map((item) => item.group)).size })}
         </Text>
-        <Text style={styles.footerFine}>Asukohad on üldistatud.</Text>
+        <Text style={styles.footerFine}>{t('Asukohad on üldistatud.')}</Text>
       </View>
     </Screen>
   );

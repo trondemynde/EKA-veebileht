@@ -72,7 +72,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
                   onLongPress={onLongPress}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: active }}
-                  accessibilityLabel="Skaneeri kleeps"
+                  accessibilityLabel={translate('Skaneeri kleeps')}
                   style={({ pressed }) => [
                     styles.scanButton,
                     active && styles.scanButtonActive,

@@ -1,6 +1,8 @@
 import React from 'react';
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 import { FOOD_BY_ID } from '../game/data';
+import { localizeFood } from '../i18n';
+import { useGameT } from '../useGameT';
 import type { FoodId } from '../game/types';
 
 const INK = '#3A2B1F';
@@ -140,12 +142,14 @@ export function FoodIcon({
   title?: string;
 }) {
   const Icon = ICONS[id];
+  const { language } = useGameT();
+  const food = localizeFood(language, FOOD_BY_ID[id]);
   return (
     <Svg
       width={size}
       height={size}
       viewBox="0 0 64 64"
-      accessibilityLabel={title ?? FOOD_BY_ID[id].name}
+      accessibilityLabel={title ?? food.name}
       accessibilityRole="image"
     >
       <Icon />

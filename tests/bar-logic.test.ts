@@ -24,12 +24,12 @@ import {
   newUnlocks,
   pickCustomerBug,
   pickMysteryBug,
-  prepSeconds,
   rewardForServe,
   unlockedBugs,
   unlockedFoods,
   upgradeCost,
 } from '../src/bar/game/logic';
+import { HOT_MIX_BONUS, hotMixWindowMs, tapsForPrep } from '../src/bar/game/prep';
 
 function sequence(values: number[]) {
   let index = 0;
@@ -80,14 +80,20 @@ test('serve reward uses base tip, combo, bug tip, upgrades and field bonus', () 
   assert.equal(fieldBonusFor(0), 1);
   assert.equal(fieldBonusFor(2), 1.1);
   assert.equal(rewardForServe(10, 1, 0, 1.1), Math.round(9 * 1.1));
+  assert.equal(rewardForServe(1, 1, 0, 1, true), 7 + HOT_MIX_BONUS);
 });
 
-test('prep time improves by 10% per speed level and floors safely', () => {
-  const base = FOOD_BY_ID.aphid_mash.basePrepTime;
-  assert.equal(prepSeconds('aphid_mash', 0), base);
-  assert.equal(prepSeconds('aphid_mash', 1), base * 0.9);
-  assert.equal(prepSeconds('aphid_mash', 5), base * 0.5);
-  assert.ok(prepSeconds('rest_leaf', 5) >= 0.45);
+test('tap-to-mix needs three taps and drops to two at speed level 3', () => {
+  assert.equal(tapsForPrep(0), 3);
+  assert.equal(tapsForPrep(2), 3);
+  assert.equal(tapsForPrep(3), 2);
+  assert.equal(tapsForPrep(5), 2);
+  assert.equal(hotMixWindowMs(0), 1600);
+  assert.equal(hotMixWindowMs(2), 2200);
+  assert.equal(hotMixWindowMs(5), 3100);
+  assert.equal(effectForLevel('speed', 2), '3 taps · 2.2s Hot Mix');
+  assert.equal(effectForLevel('speed', 3), '2 taps · 2.5s Hot Mix');
+  assert.equal(effectForLevel('speed', 2, 'et'), '3 vajutust · Kuum segu 2,2 s');
 });
 
 test('customer capacity caps at 3', () => {
@@ -107,7 +113,7 @@ test('upgrade costs, effects and max levels are correct', () => {
   assert.equal(upgradeCost('capacity', 2), null);
   assert.equal(isUpgradeMaxed('tips', 5), true);
   assert.equal(isUpgradeMaxed('tips', 4), false);
-  assert.match(effectForLevel('speed', 2), /20%/);
+  assert.equal(effectForLevel('speed', 2), '3 taps · 2.2s Hot Mix');
   assert.match(effectForLevel('tips', 3), /60%/);
   assert.match(effectForLevel('capacity', 1), /2 customer/);
   assert.equal(UPGRADES.capacity.maxLevel, 2);

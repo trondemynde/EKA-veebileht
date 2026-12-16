@@ -43,12 +43,26 @@ The five new field species are **Pääsusaba**, **Põhja-kannikesetäpik**,
 
 - Take orders from **11 bug customers**, prep their favourite snacks and keep
   the honey combo alive.
+- **Tap to Mix** — tap the jar three times to prep a snack (two taps from Faster
+  Prep level 3). Finish quickly for a **Hot Mix** and +4 bonus crumbs; slow taps
+  still finish safely, so a presentation never gets stuck on a failed hold.
 - **7 of the 11 customers are the original field species.** They are the VIPs.
   A rare bug can only walk into the bar after you have collected it.
+- **Estonian by default, English on demand** — the field journal, all twelve
+  species stories, Bug Snack Bar and admin default to Estonian. Choose **English**
+  under **Profiil → KEELED**. That is the single language switch for the whole
+  app: the game has no separate language control and follows the same saved
+  preference automatically.
 - **4 bar regulars** keep the counter busy while you are out looking:
   caterpillar, dung beetle, ant and luna moth.
 - Combo multipliers, 8 snack recipes, three upgrade tracks, mystery customers
   with visible pity, and an 11-card recipe journal.
+
+![Bug Snack Bar in Estonian](docs/game-estonian.png)
+
+![Bug Snack Bar in English with Tap to Mix](docs/game-english.png)
+
+![The shared language setting under Keeled](docs/main-language-english.png)
 
 <p align="center">
   <img src="docs/integrated-collection.png" width="32%" alt="The twelve-species field collection" />
@@ -121,13 +135,18 @@ resolution-independent.
 
 ## Demo path (about 90 seconds)
 
+The app starts in Estonian. Open **Profiil → KEELED** and choose **English** if
+you prefer the English labels while following these steps; the game follows
+that choice too.
+
 1. Start the app and press **Proovi demokontoga**.
 2. The home screen shows **2/12** collected and the new **Bug Snack Bar** card.
 3. Open **Skaneeri**, type `MUMM-01` and press **Kontrolli koodi**.
 4. In the reveal, press **See liik ootab sind baaris · Ava baar**.
 5. Dismiss the onboarding. The bar already shows **225 crumbs**, **3/7 field
    VIPs** and a **New VIP** announcement.
-6. Pick **Leaf Wrap**, hold the prep station, then tap the caterpillar.
+6. Pick **Leaf Wrap**, tap the jar three times quickly for a **Hot Mix**, then
+   tap the caterpillar.
 7. Open **Journal** to see the field VIP cards and the four bar regulars.
 8. Open **Upgrades** to see the **+15%** field-journal bonus.
 9. Use the back arrow to return to the field journal.
@@ -222,14 +241,15 @@ src/screens/BarScreen.tsx   Hosts the bar inside the field journal
 
 ## Storage
 
-Everything is local by default. The app uses four AsyncStorage keys:
+Everything is local by default. The app uses five AsyncStorage keys:
 
 | Key | Contents |
 | --- | --- |
 | `mummud.species.catalog.v1` | The full species catalog: bundled species, admin edits, added species and uploaded photos (data URLs). |
 | `mummud.demo.db.v1` | Demo users, sessions and scan history; scans store only species ids. |
 | `mummud.demo.token.v1` | The current demo session token. |
-| `bug-snack-bar.save.v1` | Bar progression: crumbs, serves, upgrades, recipes, Mystery state, linked VIPs and field-collected ids. |
+| `bug-snack-bar.save.v1` | Bar progression: crumbs, serves, upgrades, recipes, Mystery state, linked VIPs and field-collected ids. A legacy `language` field is read once for migration. |
+| `mummud.language.v1` | The app-wide language choice (`et` or `en`) shared by the journal, admin and Bug Snack Bar. |
 
 Bundled artwork lives in `assets/species/`; generated QR SVG/PNG files live in
 `assets/qr/` and are not written into the catalog.
@@ -272,8 +292,8 @@ customers are always caterpillars so the tutorial is predictable.
 ## Verification
 
 - `npm run typecheck` passes.
-- **27 tests** pass: 15 bar/roster tests, 10 QR/parser tests and 2 REST API
-  journey tests.
+- **34 tests** pass: 15 bar/roster/economy tests, 3 game-localization tests,
+  4 main-app localization tests, 10 QR/parser tests and 2 REST API journey tests.
 - Web production build succeeds.
 - Android JavaScript bundle export succeeds.
 - Verified in a real browser: login, demo collection, QR scan,
@@ -282,6 +302,14 @@ customers are always caterpillars so the tutorial is predictable.
 - Verified admin flow: add a species with a photo, generate/download its QR,
   scan the new code, see it in Kogu, edit an existing species, reload and
   confirm persistence, then reset the catalog.
+- Verified tap-to-mix in a browser: three taps fill the jar, quick taps earn
+  and pay the Hot Mix bonus, slow taps finish without it, holding the mouse down
+  no longer progresses prep, text selection stays empty, and Faster Prep level 3
+  switches to two taps with a wider Hot Mix window.
+- Verified the app-wide language switch in a browser: default Estonian, switch
+  to English under **Keeled**, journal, species detail, map, scanner, stickers,
+  admin and public bug page in English, persistence after reload, and the game
+  following the settings choice without its own language control.
 - Physical iOS/Android device testing was not available in this environment.
 
 ## Design decisions
@@ -294,8 +322,11 @@ customers are always caterpillars so the tutorial is predictable.
 - **The bar is a full-screen mode with its own three tabs.** It keeps its
   existing Counter / Upgrades / Journal navigation and exits with the back
   arrow, while the field journal keeps its original five tabs.
-- **Language:** the field journal remains Estonian. Bug Snack Bar keeps its
-  English game UI and uses the original Estonian species names for VIPs.
+- **Language:** Estonian is the default everywhere. English is a first-class
+  option for the field journal, bundled species stories, admin and Bug Snack
+  Bar, controlled by one persisted preference shared by both halves. Admin-edited
+  or custom species fall back to the stored Estonian text until an English copy
+  is available.
 - **Local-first.** No account or network is required for the demo; the REST and
   Supabase paths remain optional.
 

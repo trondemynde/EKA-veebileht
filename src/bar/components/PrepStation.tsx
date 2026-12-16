@@ -15,109 +15,96 @@ import { CrumbIcon } from './UI';
 import { FOOD_BY_ID, FOODS } from '../game/data';
 import type { FoodId } from '../game/types';
 import { colors, fonts, radius, shadowSoft, shadowTiny, type } from '../theme';
+import { localizeFood } from '../i18n';
+import { useGameT } from '../useGameT';
+import { HOT_MIX_BONUS } from '../game/prep';
 
 export function PrepStation({
   unlockedFoodIds,
   selectedFoodId,
   readyFoodId,
-  prepTime,
+  readyHotMix,
+  tapsNeeded,
+  hotMixWindow,
   disabled,
   onSelect,
   onLockedSelect,
+  onTap,
   onComplete,
   onDiscard,
 }: {
   unlockedFoodIds: FoodId[];
   selectedFoodId: FoodId;
   readyFoodId: FoodId | null;
-  prepTime: number;
+  readyHotMix: boolean;
+  tapsNeeded: number;
+  hotMixWindow: number;
   disabled?: boolean;
   onSelect: (foodId: FoodId) => void;
   onLockedSelect: (foodId: FoodId) => void;
-  onComplete: () => void;
+  onTap: () => void;
+  onComplete: (hotMix: boolean) => void;
   onDiscard: () => void;
 }) {
   const [progress, setProgress] = useState(0);
   const progressRef = useRef(0);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const holdStart = useRef(0);
-  const holdBase = useRef(0);
   const completed = useRef(false);
-  const pulse = useRef(new Animated.Value(0)).current;
+  const firstTapAt = useRef<number | null>(null);
+  const bounce = useRef(new Animated.Value(0)).current;
+  const { language, t } = useGameT();
 
-  const selectedFood = FOOD_BY_ID[selectedFoodId];
-  const readyFood = readyFoodId ? FOOD_BY_ID[readyFoodId] : null;
-
-  const stop = () => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-  };
+  const selectedFood = localizeFood(language, FOOD_BY_ID[selectedFoodId]);
+  const readyFood = readyFoodId
+    ? localizeFood(language, FOOD_BY_ID[readyFoodId])
+    : null;
 
   useEffect(() => {
-    stop();
     completed.current = false;
+    firstTapAt.current = null;
     progressRef.current = 0;
+    bounce.stopAnimation();
+    bounce.setValue(0);
     setProgress(0);
-  }, [selectedFoodId, readyFoodId]);
+  }, [selectedFoodId, readyFoodId, tapsNeeded, bounce]);
 
-  useEffect(() => {
-    if (!disabled) return;
-    stop();
-  }, [disabled]);
+  const tap = () => {
+    if (disabled || readyFood || completed.current) return;
+    const now = Date.now();
+    if (firstTapAt.current === null) firstTapAt.current = now;
 
-  useEffect(() => () => stop(), []);
+    const next = Math.min(1, progressRef.current + 1 / tapsNeeded);
+    progressRef.current = next;
+    setProgress(next);
+    onTap();
 
-  useEffect(() => {
-    if (progress <= 0) {
-      pulse.stopAnimation();
-      pulse.setValue(0);
-      return;
+    bounce.stopAnimation();
+    bounce.setValue(0);
+    Animated.sequence([
+      Animated.timing(bounce, {
+        toValue: 1,
+        duration: 85,
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+      Animated.spring(bounce, {
+        toValue: 0,
+        damping: 6,
+        stiffness: 320,
+        mass: 0.55,
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+    ]).start();
+
+    if (next >= 1 && !completed.current) {
+      completed.current = true;
+      const hotMix = now - (firstTapAt.current ?? now) <= hotMixWindow;
+      onComplete(hotMix);
     }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, {
-          toValue: 1,
-          duration: 520,
-          useNativeDriver: Platform.OS !== 'web',
-        }),
-        Animated.timing(pulse, {
-          toValue: 0,
-          duration: 520,
-          useNativeDriver: Platform.OS !== 'web',
-        }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [progress > 0, pulse]);
-
-  const startHold = () => {
-    if (disabled || readyFood) return;
-    stop();
-    holdStart.current = Date.now();
-    holdBase.current = progressRef.current;
-    intervalRef.current = setInterval(() => {
-      if (disabled) {
-        stop();
-        return;
-      }
-      const elapsed = (Date.now() - holdStart.current) / 1000;
-      const next = Math.min(1, holdBase.current + elapsed / Math.max(0.45, prepTime));
-      progressRef.current = next;
-      setProgress(next);
-      if (next >= 1 && !completed.current) {
-        completed.current = true;
-        stop();
-        onComplete();
-      }
-    }, 45);
   };
 
-  const endHold = () => {
-    stop();
-  };
+  const remainingTaps = Math.max(1, tapsNeeded - Math.round(progress * tapsNeeded));
+  const hotMixSeconds = (hotMixWindow / 1000)
+    .toFixed(1)
+    .replace('.', language === 'et' ? ',' : '.');
 
   const ring = 74;
   const stroke = 6;
@@ -132,13 +119,13 @@ export function PrepStation({
             <Ionicons name="restaurant-outline" size={15} color={colors.cocoa} />
           </View>
           <View>
-            <Text style={styles.kicker}>PREP STATION</Text>
-            <Text style={styles.title}>What are we cooking?</Text>
+            <Text style={styles.kicker}>{t('PREP STATION')}</Text>
+            <Text style={styles.title}>{t('What are we cooking?')}</Text>
           </View>
         </View>
         <View style={styles.timePill}>
-          <Ionicons name="time-outline" size={11} color={colors.cocoaSoft} />
-          <Text style={styles.timeText}>{prepTime.toFixed(1)}s</Text>
+          <Ionicons name="hand-left-outline" size={11} color={colors.cocoaSoft} />
+          <Text style={styles.timeText}>{t('{n} taps', { n: tapsNeeded })}</Text>
         </View>
       </View>
 
@@ -150,6 +137,7 @@ export function PrepStation({
         {FOODS.map((food) => {
           const unlocked = unlockedFoodIds.includes(food.id);
           const active = food.id === selectedFoodId;
+          const localizedFood = localizeFood(language, food);
           return (
             <Pressable
               key={food.id}
@@ -157,7 +145,12 @@ export function PrepStation({
               disabled={Boolean(readyFood) || disabled}
               accessibilityRole="button"
               accessibilityLabel={
-                unlocked ? `Select ${food.name}` : `${food.name} locked until ${food.unlockAtServes} serves`
+                unlocked
+                  ? t('Select {name}', { name: localizedFood.name })
+                  : t('{name} locked until {n} serves', {
+                      name: localizedFood.name,
+                      n: food.unlockAtServes,
+                    })
               }
               accessibilityState={{ selected: active, disabled: Boolean(readyFood) || disabled }}
               style={({ pressed }) => [
@@ -178,10 +171,12 @@ export function PrepStation({
                   ]}
                   numberOfLines={1}
                 >
-                  {food.shortName}
+                  {localizedFood.shortName}
                 </Text>
                 <Text style={styles.recipeMeta} numberOfLines={1}>
-                  {unlocked ? `${food.basePrepTime.toFixed(1)}s` : `At ${food.unlockAtServes}`}
+                  {unlocked
+                    ? t('{n} taps', { n: tapsNeeded })
+                    : t('At {n}', { n: food.unlockAtServes })}
                 </Text>
               </View>
               {!unlocked ? (
@@ -193,22 +188,34 @@ export function PrepStation({
       </ScrollView>
 
       {readyFood ? (
-        <View style={styles.readyCard}>
+        <View style={[styles.readyCard, readyHotMix && styles.readyCardHot]}>
           <View style={styles.readyArt}>
             <FoodIcon id={readyFood.id} size={62} />
           </View>
           <View style={styles.readyCopy}>
             <View style={styles.readyTag}>
-              <Ionicons name="checkmark-circle" size={13} color={colors.leafDeep} />
-              <Text style={styles.readyTagText}>READY TO SERVE</Text>
+              <Ionicons
+                name={readyHotMix ? 'flame' : 'checkmark-circle'}
+                size={13}
+                color={readyHotMix ? colors.honeyDeep : colors.leafDeep}
+              />
+              <Text style={styles.readyTagText}>
+                {t(readyHotMix ? 'HOT MIX · READY TO SERVE' : 'READY TO SERVE')}
+              </Text>
             </View>
             <Text style={styles.readyTitle}>{readyFood.name}</Text>
-            <Text style={styles.readyBody}>Tap a customer with a matching order bubble.</Text>
+            <Text style={styles.readyBody}>
+              {readyHotMix
+                ? t('Hot Mix! Serve it to a matching customer for +{n} bonus crumbs.', {
+                    n: HOT_MIX_BONUS,
+                  })
+                : t('Tap a customer with a matching order bubble.')}
+            </Text>
           </View>
           <Pressable
             onPress={onDiscard}
             accessibilityRole="button"
-            accessibilityLabel="Toss this snack"
+            accessibilityLabel={t('Toss this snack')}
             style={styles.discard}
           >
             <Ionicons name="trash-outline" size={16} color={colors.cocoaSoft} />
@@ -216,11 +223,11 @@ export function PrepStation({
         </View>
       ) : (
         <Pressable
-          onPressIn={startHold}
-          onPressOut={endHold}
+          onPress={tap}
           disabled={disabled}
           accessibilityRole="button"
-          accessibilityLabel={`Hold to prep ${selectedFood.name}`}
+          accessibilityLabel={t('Tap to mix {name}', { name: selectedFood.name })}
+          accessibilityHint={t('Tap {n} times to mix', { n: tapsNeeded })}
           style={({ pressed }) => [
             styles.holdArea,
             pressed && styles.holdAreaPressed,
@@ -230,7 +237,7 @@ export function PrepStation({
           <View style={styles.holdCopy}>
             <View style={styles.holdKickerRow}>
               <View style={styles.liveDot} />
-              <Text style={styles.holdKicker}>HOLD TO PREP</Text>
+              <Text style={styles.holdKicker}>{t('TAP TO MIX')}</Text>
             </View>
             <Text style={styles.holdTitle}>{selectedFood.name}</Text>
             <Text style={styles.holdBody}>{selectedFood.description}</Text>
@@ -243,7 +250,18 @@ export function PrepStation({
             <View style={styles.holdHint}>
               <Ionicons name="hand-left-outline" size={12} color={colors.muted} />
               <Text style={styles.holdHintText}>
-                {progress > 0 ? 'Keep holding…' : 'Press and hold to fill the jar'}
+                {progress > 0
+                  ? t('Keep tapping — {n} left', { n: remainingTaps })
+                  : t('Tap {n} times to mix', { n: tapsNeeded })}
+              </Text>
+            </View>
+            <View style={styles.hotHint}>
+              <Ionicons name="flame-outline" size={11} color={colors.honeyDeep} />
+              <Text style={styles.hotHintText}>
+                {t('Hot Mix: +{n} crumbs in {s}s', {
+                  n: HOT_MIX_BONUS,
+                  s: hotMixSeconds,
+                })}
               </Text>
             </View>
           </View>
@@ -270,7 +288,24 @@ export function PrepStation({
                 transform={`rotate(-90 ${ring / 2} ${ring / 2})`}
               />
             </Svg>
-            <Animated.View style={{ transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] }) }] }}>
+            <Animated.View
+              style={{
+                transform: [
+                  {
+                    scale: bounce.interpolate({
+                      inputRange: [0, 0.5, 1],
+                      outputRange: [1, 1.08, 1],
+                    }),
+                  },
+                  {
+                    rotate: bounce.interpolate({
+                      inputRange: [0, 0.5, 1],
+                      outputRange: ['0deg', '-7deg', '0deg'],
+                    }),
+                  },
+                ],
+              }}
+            >
               <FoodIcon id={selectedFood.id} size={48} />
             </Animated.View>
           </View>
@@ -280,9 +315,9 @@ export function PrepStation({
       <View style={styles.footerRow}>
         <View style={styles.footerItem}>
           <CrumbIcon size={12} />
-          <Text style={styles.footerText}>Correct serve = crumbs + combo</Text>
+          <Text style={styles.footerText}>{t('Correct serve = crumbs + combo')}</Text>
         </View>
-        <Text style={styles.footerFine}>MVP · tap-hold prep</Text>
+        <Text style={styles.footerFine}>{t('MVP · tap-to-mix')}</Text>
       </View>
     </View>
   );
@@ -408,6 +443,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     overflow: 'hidden',
+    userSelect: 'none',
+    cursor: 'pointer',
   },
   holdAreaPressed: {
     backgroundColor: '#FFCB5F',
@@ -488,6 +525,17 @@ const styles = StyleSheet.create({
     fontSize: 7.5,
     color: colors.cocoaSoft,
   },
+  hotHint: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 3,
+  },
+  hotHintText: {
+    fontFamily: fonts.semibold,
+    fontSize: 7.5,
+    color: colors.honeyDeep,
+  },
   ringWrap: {
     width: 74,
     height: 74,
@@ -505,6 +553,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+  },
+  readyCardHot: {
+    backgroundColor: '#FFE9B8',
+    borderColor: colors.honeyDeep,
   },
   readyArt: {
     width: 80,

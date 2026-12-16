@@ -29,6 +29,7 @@ import {
   shadowSoft,
   type,
 } from '../theme';
+import { useT } from '../i18n';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -113,9 +114,10 @@ export function BackHeader({
   title?: string;
   right?: ReactNode;
 }) {
+  const t = useT();
   return (
     <View style={styles.backHeader}>
-      <IconButton name="arrow-back" onPress={onBack} label="Tagasi" />
+      <IconButton name="arrow-back" onPress={onBack} label={t('Tagasi')} />
       <Text style={styles.backTitle} numberOfLines={1}>
         {title ?? ''}
       </Text>
@@ -395,6 +397,7 @@ export function Field({
   autoCapitalize?: TextInputProps['autoCapitalize'];
 } & Omit<TextInputProps, 'value' | 'onChangeText' | 'placeholder'>) {
   const [visible, setVisible] = useState(false);
+  const t = useT();
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
@@ -418,7 +421,7 @@ export function Field({
           <Pressable
             onPress={() => setVisible((current) => !current)}
             accessibilityRole="button"
-            accessibilityLabel={visible ? 'Peida parool' : 'Näita parooli'}
+            accessibilityLabel={t(visible ? 'Peida parool' : 'Näita parooli')}
             hitSlop={10}
           >
             <Ionicons
@@ -562,6 +565,7 @@ export function ModalShell({
   dismissable?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
+  const t = useT();
   return (
     <Modal
       visible={visible}
@@ -577,7 +581,7 @@ export function ModalShell({
         <Pressable
           style={styles.modalOverlay}
           onPress={dismissable ? onClose : undefined}
-          accessibilityLabel="Sulge"
+          accessibilityLabel={t('Sulge')}
           accessibilityRole="button"
         />
         <View style={[styles.modalCard, style]}>{children}</View>
@@ -591,7 +595,7 @@ export function ConfirmDialog({
   title,
   body,
   confirmLabel,
-  cancelLabel = 'Tühista',
+  cancelLabel,
   danger = false,
   onCancel,
   onConfirm,
@@ -605,6 +609,7 @@ export function ConfirmDialog({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const t = useT();
   return (
     <ModalShell visible={visible} onClose={onCancel} style={styles.confirmCard}>
       <View style={styles.confirmMark}>
@@ -618,7 +623,7 @@ export function ConfirmDialog({
       <Text style={[type.body, styles.confirmBody]}>{body}</Text>
       <View style={styles.confirmActions}>
         <Button
-          label={cancelLabel}
+          label={cancelLabel ?? t('Tühista')}
           onPress={onCancel}
           variant="secondary"
           style={styles.confirmButton}

@@ -134,4 +134,6 @@ export type PersistedGame = {
   scanBoosts: Partial<Record<BugId, number>>;
   fieldCollected: BugId[];
   linkedVipIds: BugId[];
+  /** Legacy mirror from older saves; language is now owned by the language store. */
+  language?: 'et' | 'en';
 };

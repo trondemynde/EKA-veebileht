@@ -10,6 +10,8 @@ import { BarExitContext } from '../bar/navigation/BarExitContext';
 import { BarTabs } from '../bar/navigation/BarTabs';
 import { useCollectionStore, uniqueInsectIds } from '../lib/collectionStore';
 import { useUIStore } from '../lib/uiStore';
+import { useLanguageStore } from '../lib/languageStore';
+import { tr } from '../bar/i18n';
 import type { RootNavigation } from '../navigation/types';
 
 export function BarScreen() {
@@ -19,6 +21,7 @@ export function BarScreen() {
   const soundOn = useGameStore((state) => state.soundOn);
   const scans = useCollectionStore((state) => state.scans);
   const collectionStatus = useCollectionStore((state) => state.status);
+  const language = useLanguageStore((state) => state.language);
 
   useEffect(() => {
     useGameStore.getState().hydrate();
@@ -47,7 +50,7 @@ export function BarScreen() {
         <View style={styles.bootMark}>
           <LogoMark size={62} />
         </View>
-        <Text style={styles.bootTitle}>Opening the snack bar…</Text>
+        <Text style={styles.bootTitle}>{tr(language, 'Opening the snack bar…')}</Text>
         <ActivityIndicator color={colors.honeyDeep} style={styles.spinner} />
       </View>
     );
@@ -67,6 +70,7 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.cream,
+    userSelect: 'none',
   },
   boot: {
     flex: 1,

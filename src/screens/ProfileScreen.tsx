@@ -17,6 +17,8 @@ import {
 import { useAuthStore } from '../lib/authStore';
 import { useCollectionStore } from '../lib/collectionStore';
 import { useGameStore } from '../bar/game/store';
+import { useT } from '../i18n';
+import { useLanguageStore } from '../lib/languageStore';
 import { hasRemoteBackend } from '../lib/backend';
 import { useToastStore } from '../lib/toastStore';
 import {
@@ -43,6 +45,9 @@ export function ProfileScreen() {
   const clearCollection = useCollectionStore((state) => state.clear);
   const summary = useCollectionSummary();
   const showToast = useToastStore((state) => state.show);
+  const t = useT();
+  const language = useLanguageStore((state) => state.language);
+  const setLanguage = useLanguageStore((state) => state.setLanguage);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
 
@@ -52,7 +57,13 @@ export function ProfileScreen() {
     setLogoutOpen(false);
     await signOut();
     clearCollection();
-    showToast('Oled välja loginud', 'default');
+    showToast(t('Oled välja loginud'), 'default');
+  };
+
+  const changeLanguage = async (next: 'et' | 'en') => {
+    if (next === language) return;
+    await setLanguage(next);
+    showToast(next === 'et' ? 'Keel: eesti' : 'Language: English', 'success');
   };
 
   const performReset = async () => {
@@ -60,7 +71,7 @@ export function ProfileScreen() {
     await resetDemo();
     clearCollection();
     await useGameStore.getState().resetGame(true);
-    showToast('Demoandmed lähtestatud', 'success');
+    showToast(t('Demoandmed lähtestatud'), 'success');
   };
 
   const Row = ({ icon, label, value, onPress, danger }: RowProps) => {
@@ -113,9 +124,9 @@ export function ProfileScreen() {
       </View>
 
       <PageHeader
-        kicker="SINU KONTO"
-        title="Profiil"
-        subtitle="Kogu, leiud ja sinu metsikud numbrid ühes kohas."
+        kicker={t('SINU KONTO')}
+        title={t('Profiil')}
+        subtitle={t('Kogu, leiud ja sinu metsikud numbrid ühes kohas.')}
       />
 
       <View style={styles.profileCard}>
@@ -125,12 +136,12 @@ export function ProfileScreen() {
             <Text style={styles.avatarText}>{initials(user?.name ?? 'M M')}</Text>
           </View>
           <View style={styles.profileCopy}>
-            <Text style={styles.profileName}>{user?.name ?? 'Mummude sõber'}</Text>
+            <Text style={styles.profileName}>{user?.name ?? t('Mummude sõber')}</Text>
             <Text style={styles.profileEmail}>{user?.email ?? '—'}</Text>
             <View style={styles.memberRow}>
               <Ionicons name="leaf-outline" size={10} color={colors.sage} />
               <Text style={styles.memberText}>
-                Liitus {user ? formatDateOn(user.createdAt) : '—'}
+                {t('Liitus {date}', { date: user ? formatDateOn(user.createdAt, language) : '—' })}
               </Text>
             </View>
           </View>
@@ -143,125 +154,139 @@ export function ProfileScreen() {
               {summary.count}
               <Text style={styles.profileStatMuted}>/{summary.total}</Text>
             </Text>
-            <Text style={styles.profileStatLabel}>Liiki kogus</Text>
+            <Text style={styles.profileStatLabel}>{t('Liiki kogus')}</Text>
           </View>
           <View style={styles.profileStatDivider} />
           <View style={styles.profileStat}>
             <Text style={styles.profileStatValue}>{summary.scans.length}</Text>
-            <Text style={styles.profileStatLabel}>Leide</Text>
+            <Text style={styles.profileStatLabel}>{t('Leide')}</Text>
           </View>
           <View style={styles.profileStatDivider} />
           <View style={styles.profileStat}>
             <Text style={styles.profileStatValue}>{percent}%</Text>
-            <Text style={styles.profileStatLabel}>Kogu täidetud</Text>
+            <Text style={styles.profileStatLabel}>{t('Kogu täidetud')}</Text>
           </View>
         </View>
       </View>
 
       <View style={styles.sectionHead}>
-        <Text style={styles.sectionLabel}>KOGU JA KLEEBISED</Text>
+        <Text style={styles.sectionLabel}>{t('KOGU JA KLEEBISED')}</Text>
       </View>
       <View style={styles.listCard}>
         <Row
           icon="grid-outline"
-          label="Sinu kogu"
+          label={t('Sinu kogu')}
           value={`${summary.count}/${summary.total}`}
           onPress={() => navigation.navigate('Collection')}
         />
         <Divider />
         <Row
           icon="print-outline"
-          label="Kleebised ja testkoodid"
+          label={t('Kleebised ja testkoodid')}
           onPress={() => navigation.navigate('Stickers')}
         />
         <Divider />
         <Row
           icon="map-outline"
-          label="Leiualade kaart"
+          label={t('Leiualade kaart')}
           onPress={() => navigation.navigate('Map')}
         />
         <Divider />
         <Row
           icon="scan-outline"
-          label="Skaneeri kleeps"
+          label={t('Skaneeri kleeps')}
           onPress={() => navigation.navigate('Scan')}
         />
       </View>
 
       <View style={styles.sectionHead}>
-        <Text style={styles.sectionLabel}>SISU</Text>
+        <Text style={styles.sectionLabel}>{t('SISU')}</Text>
       </View>
       <View style={styles.listCard}>
         <Row
           icon="construct-outline"
-          label="Mummude haldus"
-          value="Lisa · muuda · QR"
+          label={t('Mummude haldus')}
+          value={t('Lisa · muuda · QR')}
           onPress={() => navigation.navigate('Admin')}
         />
       </View>
 
       <View style={styles.sectionHead}>
-        <Text style={styles.sectionLabel}>RAKENDUS</Text>
+        <Text style={styles.sectionLabel}>{t('KEELED')}</Text>
       </View>
       <View style={styles.listCard}>
-        <Row icon="language-outline" label="Keel" value="Eesti" />
+        <Row
+          icon="language-outline"
+          label="Eesti"
+          value={language === 'et' ? '✓' : undefined}
+          onPress={() => changeLanguage('et')}
+        />
         <Divider />
-        <Row icon="shield-checkmark-outline" label="Privaatsus" value="Lokaalne demo" />
+        <Row
+          icon="language-outline"
+          label="English"
+          value={language === 'en' ? '✓' : undefined}
+          onPress={() => changeLanguage('en')}
+        />
+      </View>
+      <Text style={styles.langHint}>{t('Vali keel kogu rakendusele ja Bug Snack Barile.')}</Text>
+
+      <View style={styles.sectionHead}>
+        <Text style={styles.sectionLabel}>{t('RAKENDUS')}</Text>
+      </View>
+      <View style={styles.listCard}>
+        <Row icon="shield-checkmark-outline" label={t('Privaatsus')} value={t('Lokaalne demo')} />
         <Divider />
-        <Row icon="information-circle-outline" label="Versioon" value="1.0.0" />
+        <Row icon="information-circle-outline" label={t('Versioon')} value="1.0.0" />
       </View>
 
       <View style={styles.aboutCard}>
         <View style={styles.aboutTop}>
           <Ionicons name="sparkles-outline" size={16} color={colors.gold} />
-          <Text style={styles.aboutKicker}>PROJEKTIST</Text>
+          <Text style={styles.aboutKicker}>{t('PROJEKTIST')}</Text>
         </View>
-        <Text style={styles.aboutTitle}>Väike kogu suurest loodusest.</Text>
-        <Text style={styles.aboutBody}>
-          {`„Kuhu kadusid mummud?“ on Eesti putukate kleepsukogu. ${summary.total} liiki, ${summary.total} kleepsu ja ${summary.total} lugu sellest, mida saame nende hoidmiseks teha.`}
-        </Text>
-        <Text style={styles.aboutFine}>
-          Asukohad on üldistatud. Täpseid leiukohti ei avalikustata ega salvestata.
-        </Text>
+        <Text style={styles.aboutTitle}>{t('Väike kogu suurest loodusest.')}</Text>
+        <Text style={styles.aboutBody}>{t('„Kuhu kadusid mummud?“ on Eesti putukate kleepsukogu. {n} liiki, {n} kleepsu ja {n} lugu sellest, mida saame nende hoidmiseks teha.', { n: summary.total })}</Text>
+        <Text style={styles.aboutFine}>{t('Asukohad on üldistatud. Täpseid leiukohti ei avalikustata ega salvestata.')}</Text>
       </View>
 
       <Pressable
         onPress={() => setLogoutOpen(true)}
         accessibilityRole="button"
-        accessibilityLabel="Logi välja"
+        accessibilityLabel={t('Logi välja')}
         style={({ pressed }) => [styles.logout, pressed && { opacity: 0.75 }]}
       >
         <Ionicons name="log-out-outline" size={17} color={colors.red} />
-        <Text style={styles.logoutText}>Logi välja</Text>
+        <Text style={styles.logoutText}>{t('Logi välja')}</Text>
       </Pressable>
 
       {!hasRemoteBackend ? (
         <Pressable
           onPress={() => setResetOpen(true)}
           accessibilityRole="button"
-          accessibilityLabel="Lähtesta demoandmed"
+          accessibilityLabel={t('Lähtesta demoandmed')}
           style={styles.resetLink}
         >
-          <Text style={styles.resetText}>Lähtesta demoandmed</Text>
+          <Text style={styles.resetText}>{t('Lähtesta demoandmed')}</Text>
         </Pressable>
       ) : null}
 
-      <Text style={styles.version}>Kuhu kadusid mummud? · versioon 1.0.0</Text>
+      <Text style={styles.version}>{t('Kuhu kadusid mummud? · versioon 1.0.0')}</Text>
 
       <ConfirmDialog
         visible={logoutOpen}
-        title="Logi välja?"
-        body="Kogu jääb sellesse seadmesse alles ja on hiljem uuesti avatav."
-        confirmLabel="Logi välja"
+        title={t('Logi välja?')}
+        body={t('Kogu jääb sellesse seadmesse alles ja on hiljem uuesti avatav.')}
+        confirmLabel={t('Logi välja')}
         onCancel={() => setLogoutOpen(false)}
         onConfirm={performLogout}
         danger
       />
       <ConfirmDialog
         visible={resetOpen}
-        title="Lähtesta demoandmed?"
-        body="Kustutatakse kõik kohalikud kontod, kogud ja skaneerimised. Seda ei saa tagasi võtta."
-        confirmLabel="Lähtesta"
+        title={t('Lähtesta demoandmed?')}
+        body={t('Kustutatakse kõik kohalikud kontod, kogud ja skaneerimised. Seda ei saa tagasi võtta.')}
+        confirmLabel={t('Lähtesta')}
         onCancel={() => setResetOpen(false)}
         onConfirm={performReset}
         danger
@@ -451,6 +476,14 @@ const styles = StyleSheet.create({
     fontFamily: fonts.medium,
     fontSize: 10.5,
     color: colors.muted,
+  },
+  langHint: {
+    fontFamily: fonts.body,
+    fontSize: 10,
+    lineHeight: 15,
+    color: colors.muted,
+    marginTop: 8,
+    marginHorizontal: 4,
   },
   aboutCard: {
     marginTop: 22,

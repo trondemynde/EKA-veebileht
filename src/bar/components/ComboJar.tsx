@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts, radius } from '../theme';
 import { comboMultiplier, comboWindow } from '../game/logic';
+import { useGameT } from '../useGameT';
 
 export function ComboJar({
   combo,
@@ -14,6 +15,7 @@ export function ComboJar({
 }) {
   const bounce = useRef(new Animated.Value(1)).current;
   const previous = useRef(combo);
+  const { t } = useGameT();
   const mult = comboMultiplier(combo);
   const fill = Math.max(0, Math.min(1, remaining / comboWindow()));
 
@@ -59,9 +61,9 @@ export function ComboJar({
         </View>
       </Animated.View>
       <View style={styles.copy}>
-        <Text style={styles.comboLabel}>COMBO</Text>
+        <Text style={styles.comboLabel}>{t('COMBO')}</Text>
         <Text style={styles.comboValue}>
-          {combo} <Text style={styles.comboSmall}>{combo > 0 ? 'in a row' : 'start one'}</Text>
+          {combo} <Text style={styles.comboSmall}>{combo > 0 ? t('in a row') : t('start one')}</Text>
         </Text>
       </View>
     </View>

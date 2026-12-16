@@ -14,6 +14,8 @@ import { CrumbIcon, ProgressBar, Tag } from './UI';
 import { BUG_BY_ID, FOOD_BY_ID } from '../game/data';
 import type { Customer } from '../game/types';
 import { colors, fonts, radius, shadowSoft, shadowTiny } from '../theme';
+import { localizeBug, localizeFood } from '../i18n';
+import { useGameT } from '../useGameT';
 
 export function CustomerCard({
   customer,
@@ -26,8 +28,9 @@ export function CustomerCard({
   compact?: boolean;
   onPress: () => void;
 }) {
-  const bug = BUG_BY_ID[customer.bugId];
-  const food = FOOD_BY_ID[customer.orderFoodId];
+  const { language, t } = useGameT();
+  const bug = localizeBug(language, BUG_BY_ID[customer.bugId]);
+  const food = localizeFood(language, FOOD_BY_ID[customer.orderFoodId]);
   const bob = useRef(new Animated.Value(0)).current;
   const scale = useRef(new Animated.Value(1)).current;
   const shake = useRef(new Animated.Value(0)).current;
@@ -97,7 +100,11 @@ export function CustomerCard({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${bug.isVip ? 'VIP ' : ''}${bug.name} wants ${food.name}. Tap to serve.`}
+      accessibilityLabel={t('{vip}{name} wants {food}. Tap to serve.', {
+        vip: bug.isVip ? 'VIP ' : '',
+        name: bug.name,
+        food: food.name,
+      })}
       style={({ pressed }) => [
         styles.card,
         compact && styles.cardCompact,
@@ -120,19 +127,19 @@ export function CustomerCard({
       <View style={styles.topMeta}>
         {customer.state === 'waiting' ? (
           <Tag
-            label={patienceRatio <= 0.3 ? 'Hurry!' : 'Waiting'}
+            label={t(patienceRatio <= 0.3 ? 'Hurry!' : 'Waiting')}
             color={patienceRatio <= 0.3 ? colors.coralDeep : colors.leafDeep}
             background={patienceRatio <= 0.3 ? colors.coralSoft : colors.leafSoft}
           />
         ) : (
           <Tag
-            label={
+            label={t(
               customer.state === 'happy'
                 ? 'Yum!'
                 : customer.state === 'sad'
                   ? 'Yuck!'
-                  : 'Gone'
-            }
+                  : 'Gone',
+            )}
             color={
               customer.state === 'happy'
                 ? colors.leafDeep
@@ -191,19 +198,19 @@ export function CustomerCard({
         ) : null}
         {customer.state === 'sad' ? (
           <View style={styles.sadBubble}>
-            <Text style={styles.sadText}>bleh</Text>
+            <Text style={styles.sadText}>{t('bleh')}</Text>
           </View>
         ) : null}
         {customer.state === 'left' ? (
           <View style={styles.leftBubble}>
             <Ionicons name="footsteps-outline" size={13} color={colors.muted} />
-            <Text style={styles.leftText}>too slow</Text>
+            <Text style={styles.leftText}>{t('too slow')}</Text>
           </View>
         ) : null}
         {matched && customer.state === 'waiting' ? (
           <View style={styles.serveBadge}>
             <Ionicons name="arrow-up" size={11} color={colors.white} />
-            <Text style={styles.serveText}>SERVE</Text>
+            <Text style={styles.serveText}>{t('SERVE')}</Text>
           </View>
         ) : null}
       </Animated.View>

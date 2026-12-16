@@ -16,6 +16,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { ScanFrame } from './ScanFrame';
 import { Button } from './UI';
 import { colors, fonts, radius } from '../theme';
+import { useT } from '../i18n';
 
 export type ScanCameraProps = {
   onCode: (value: string) => void;
@@ -23,6 +24,7 @@ export type ScanCameraProps = {
 };
 
 export function ScanCamera({ onCode, paused }: ScanCameraProps) {
+  const t = useT();
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
   const lock = useRef(false);
@@ -35,7 +37,7 @@ export function ScanCamera({ onCode, paused }: ScanCameraProps) {
     return (
       <View style={styles.stateCard}>
         <ActivityIndicator color={colors.forest} />
-        <Text style={styles.stateBody}>Kontrollin kaamera luba…</Text>
+        <Text style={styles.stateBody}>{t('Kontrollin kaamera luba…')}</Text>
       </View>
     );
   }
@@ -47,15 +49,15 @@ export function ScanCamera({ onCode, paused }: ScanCameraProps) {
           <Ionicons name="camera-outline" size={26} color={colors.forest} />
         </View>
         <Text style={styles.stateTitle}>
-          {permission.canAskAgain ? 'Kaamera vajab luba' : 'Kaamera on välja lülitatud'}
+          {permission.canAskAgain ? t('Kaamera vajab luba') : t('Kaamera on välja lülitatud')}
         </Text>
         <Text style={styles.stateBody}>
           {permission.canAskAgain
-            ? 'Luba kaamera kasutamine, et skaneerida kleepsul olevat QR-koodi.'
-            : 'Saad kaamera seadetes uuesti lubada või kasutada käsitsi sisestamist.'}
+            ? t('Luba kaamera kasutamine, et skaneerida kleepsul olevat QR-koodi.')
+            : t('Saad kaamera seadetes uuesti lubada või kasutada käsitsi sisestamist.')}
         </Text>
         <Button
-          label={permission.canAskAgain ? 'Luba kaamera' : 'Ava seaded'}
+          label={t(permission.canAskAgain ? 'Luba kaamera' : 'Ava seaded')}
           icon="camera-outline"
           variant="primary"
           onPress={() => {
@@ -92,7 +94,7 @@ export function ScanCamera({ onCode, paused }: ScanCameraProps) {
           <Pressable
             onPress={() => setTorch((value) => !value)}
             accessibilityRole="button"
-            accessibilityLabel={torch ? 'Lülita taskulamp välja' : 'Lülita taskulamp sisse'}
+            accessibilityLabel={t(torch ? 'Lülita taskulamp välja' : 'Lülita taskulamp sisse')}
             style={[styles.torch, torch && styles.torchOn]}
           >
             <Ionicons

@@ -16,7 +16,7 @@ import {
   Button,
   Screen,
 } from '../components/UI';
-import { useSpeciesCatalog } from '../lib/speciesCatalog';
+import { useT } from '../i18n';
 import { qrPayloadFor } from '../lib/qr';
 import { useCollectionSummary } from '../lib/useCollectionSummary';
 import { useToastStore } from '../lib/toastStore';
@@ -26,7 +26,8 @@ import type { RootNavigation } from '../navigation/types';
 export function StickersScreen() {
   const navigation = useNavigation<RootNavigation>();
   const summary = useCollectionSummary();
-  const items = useSpeciesCatalog((state) => state.items);
+  const t = useT();
+  const items = summary.items;
   const showToast = useToastStore((state) => state.show);
 
   const openSheet = () => {
@@ -34,35 +35,33 @@ export function StickersScreen() {
       window.open('/sticker-sheet.html', '_blank', 'noopener');
       return;
     }
-    showToast('Ava arvutis public/sticker-sheet.html ja prindi A4-le', 'default');
+    showToast(t('Ava arvutis public/sticker-sheet.html ja prindi A4-le'), 'default');
   };
 
   return (
     <Screen>
-      <BackHeader onBack={() => navigation.goBack()} title="Kleebised" />
+      <BackHeader onBack={() => navigation.goBack()} title={t('Kleebised')} />
       <View style={styles.hero}>
-        <Text style={type.label}>DEMO · {items.length} KLEEPSU</Text>
-        <Text style={styles.title}>Prindi, lõika, skaneeri.</Text>
+        <Text style={type.label}>{t('DEMO · {n} KLEEPSU', { n: items.length })}</Text>
+        <Text style={styles.title}>{t('Prindi, lõika, skaneeri.')}</Text>
         <Text style={styles.lead}>
-          See on sama kleepsuleht, mis päris tootes. Prindi A4-le, lõika kleepsud välja
-          ja skaneeri QR-koode rakendusega. Iga kood lisab ühe liigi sinu kogusse.
+          {t('See on sama kleepsuleht, mis päris tootes. Prindi A4-le, lõika kleepsud välja ja skaneeri QR-koode rakendusega. Iga kood lisab ühe liigi sinu kogusse.')}
         </Text>
         <View style={styles.heroActions}>
           <Button
-            label="Ava prinditav leht"
+            label={t('Ava prinditav leht')}
             icon="print-outline"
             onPress={openSheet}
             style={styles.printButton}
           />
           <View style={styles.countPill}>
-            <Text style={styles.countText}>{summary.count}/{items.length} kogutud</Text>
+            <Text style={styles.countText}>{t('{n}/{m} kogutud', { n: summary.count, m: items.length })}</Text>
           </View>
         </View>
         <View style={styles.heroFine}>
           <Ionicons name="information-circle-outline" size={13} color={colors.sage} />
           <Text style={styles.heroFineText}>
-            Fail asub kaustas public/sticker-sheet.html. QR-koodid on kleepsu
-            alumises osas.
+            {t('Fail asub kaustas public/sticker-sheet.html. QR-koodid on kleepsu alumises osas.')}
           </Text>
         </View>
       </View>
@@ -77,18 +76,17 @@ export function StickersScreen() {
             <View style={styles.stepNumber}>
               <Text style={styles.stepNumberText}>{number}</Text>
             </View>
-            <Text style={styles.stepTitle}>{title}</Text>
-            <Text style={styles.stepBody}>{body}</Text>
+            <Text style={styles.stepTitle}>{t(title)}</Text>
+            <Text style={styles.stepBody}>{t(body)}</Text>
           </View>
         ))}
       </View>
 
       <View style={styles.sectionHead}>
-        <Text style={type.label}>KLEEPSULEHT</Text>
-        <Text style={styles.sectionTitle}>Kõik kleepsud</Text>
+        <Text style={type.label}>{t('KLEEPSULEHT')}</Text>
+        <Text style={styles.sectionTitle}>{t('Kõik kleepsud')}</Text>
         <Text style={styles.sectionBody}>
-          Iga kleeps vastab ühele liigile. Koodi võid alati ka skanneris käsitsi
-          sisestada.
+          {t('Iga kleeps vastab ühele liigile. Koodi võid alati ka skanneris käsitsi sisestada.')}
         </Text>
       </View>
 
@@ -101,7 +99,7 @@ export function StickersScreen() {
               key={item.id}
               onPress={() => navigation.navigate('Species', { id: item.id })}
               accessibilityRole="button"
-              accessibilityLabel={`${item.name}, kood ${item.code}`}
+              accessibilityLabel={t('{name}, kood {code}', { name: item.name, code: item.code })}
               style={({ pressed }) => [
                 styles.sticker,
                 { backgroundColor: item.paper },
@@ -113,7 +111,7 @@ export function StickersScreen() {
                 {collected ? (
                   <View style={styles.collectedPill}>
                     <Ionicons name="checkmark" size={9} color={colors.card} />
-                    <Text style={styles.collectedText}>Kogus</Text>
+                    <Text style={styles.collectedText}>{t('Kogus')}</Text>
                   </View>
                 ) : (
                   <Badge
@@ -142,12 +140,12 @@ export function StickersScreen() {
                   <QrCodeView
                     value={qrPayloadFor(item.code)}
                     size={84}
-                    title={`QR-kood ${item.code}`}
+                    title={t('QR-kood {code}', { code: item.code })}
                   />
                 </View>
                 <View style={styles.qrCaption}>
                   <Ionicons name="scan-outline" size={10} color={colors.inkSoft} />
-                  <Text style={styles.qrCaptionText}>Skaneeri mind</Text>
+                  <Text style={styles.qrCaptionText}>{t('Skaneeri mind')}</Text>
                 </View>
               </View>
             </Pressable>
@@ -160,18 +158,15 @@ export function StickersScreen() {
           <Ionicons name="phone-portrait-outline" size={20} color={colors.forest} />
         </View>
         <View style={styles.flex}>
-          <Text style={styles.demoNoteTitle}>Kuidas demot proovida?</Text>
+          <Text style={styles.demoNoteTitle}>{t('Kuidas demot proovida?')}</Text>
           <Text style={styles.demoNoteBody}>
-            Prindi leht paberile või ava see teises seadmes. Skaneeri kleeps rakenduse
-            kaameraga. Kui kaamerat ei ole, sisesta kood skanneris käsitsi — tulemus on
-            sama.
+            {t('Prindi leht paberile või ava see teises seadmes. Skaneeri kleeps rakenduse kaameraga. Kui kaamerat ei ole, sisesta kood skanneris käsitsi — tulemus on sama.')}
           </Text>
         </View>
       </View>
 
       <Text style={styles.printHint}>
-        Prindifail katab põhikaheksa liiki. Adminis loodud liikide QR-koodid on
-        all ja allalaaditavad haldusvaates.
+        {t('Prindifail katab põhikaheksa liiki. Adminis loodud liikide QR-koodid on all ja allalaaditavad haldusvaates.')}
       </Text>
     </Screen>
   );

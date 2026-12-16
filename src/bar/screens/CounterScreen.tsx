@@ -12,13 +12,16 @@ import { MysteryModal } from '../components/MysteryModal';
 import { AnnouncementBanner } from '../components/AnnouncementBanner';
 import { ScrollPage, Tag } from '../components/UI';
 import { BUG_BY_ID, FOOD_BY_ID } from '../game/data';
-import { comboMultiplier, prepSeconds, unlockedFoods } from '../game/logic';
+import { comboMultiplier, unlockedFoods } from '../game/logic';
+import { HOT_MIX_BONUS, tapsForPrep, hotMixWindowMs } from '../game/prep';
 import { useGameStore } from '../game/store';
 import { playSfx, primeAudio, setSfxEnabled } from '../game/sfx';
 import { useToastStore } from '../lib/toastStore';
 import { colors, fonts, radius, shadow, shadowSoft } from '../theme';
 import type { FoodId } from '../game/types';
 import type { TabScreenNavigation } from '../navigation/types';
+import { localizeBug, localizeFood } from '../i18n';
+import { useGameT } from '../useGameT';
 
 function haptic(kind: 'light' | 'success' | 'error') {
   if (Platform.OS === 'web') return;
@@ -38,6 +41,7 @@ export function CounterScreen() {
   const isFocused = useIsFocused();
   const game = useGameStore();
   const showToast = useToastStore((state) => state.show);
+  const { language, t } = useGameT();
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -62,7 +66,8 @@ export function CounterScreen() {
   const foods = unlockedFoods(game.serves);
   const foodIds = foods.map((food) => food.id);
   const selectedFood = FOOD_BY_ID[game.selectedFoodId];
-  const prep = prepSeconds(game.selectedFoodId, game.upgrades.speed);
+  const tapsNeeded = tapsForPrep(game.upgrades.speed);
+  const hotMixWindow = hotMixWindowMs(game.upgrades.speed);
   const readyFood = game.readyFoodId ? FOOD_BY_ID[game.readyFoodId] : null;
   const matchingCustomer = readyFood
     ? game.customers.find(
@@ -91,7 +96,7 @@ export function CounterScreen() {
 
   const mysteryInfo = () => {
     showToast(
-      'Mystery Customers arrive every 10–15 serves. Every 10th at worst is a guaranteed rare.',
+      t('Mystery Customers arrive every 10–15 serves. Every 10th at worst is a guaranteed rare.'),
       'default'
     );
   };
@@ -103,32 +108,42 @@ export function CounterScreen() {
   };
 
   const lockedFood = (foodId: FoodId) => {
-    const food = FOOD_BY_ID[foodId];
-    showToast(`${food.name} unlocks at ${food.unlockAtServes} correct serves.`, 'honey');
+    const food = localizeFood(language, FOOD_BY_ID[foodId]);
+    showToast(t('{name} unlocks at {n} correct serves.', { name: food.name, n: food.unlockAtServes }), 'honey');
   };
 
-  const completePrep = () => {
-    game.completePrep();
+  const completePrep = (hotMix: boolean) => {
+    game.completePrep(hotMix);
+    if (hotMix) {
+      playSfx('combo');
+      haptic('success');
+    }
+  };
+
+  const tapJar = () => {
     playSfx('tap');
     haptic('light');
   };
 
   const serve = (customerId: string) => {
     if (!game.readyFoodId) {
-      showToast('Prep a snack first — hold the prep station.', 'default');
+      showToast(t('Prep a snack first — tap the jar to mix it.'), 'default');
       return;
     }
     const beforeMultiplier = comboMultiplier(game.combo);
     const result = game.serveCustomer(customerId);
     if (result.type === 'no_food') {
-      showToast('Prep a snack first — hold the prep station.', 'default');
+      showToast(t('Prep a snack first — tap the jar to mix it.'), 'default');
       return;
     }
     if (result.type === 'wrong') {
       playSfx('wrong');
       haptic('error');
       showToast(
-        `Yuck! ${result.bug.name} wanted ${FOOD_BY_ID[result.bug.preferredFoodId].name}. Combo lost.`,
+        t('Yuck! {name} wanted {food}. Combo lost.', {
+          name: localizeBug(language, result.bug).name,
+          food: localizeFood(language, FOOD_BY_ID[result.bug.preferredFoodId]).name,
+        }),
         'error'
       );
       return;
@@ -136,6 +151,9 @@ export function CounterScreen() {
     if (result.type === 'correct') {
       playSfx('correct');
       haptic('success');
+      if (result.hotMix) {
+        showToast(t('Hot Mix! +{n} bonus crumbs.', { n: HOT_MIX_BONUS }), 'success');
+      }
       if (comboMultiplier(result.combo) > beforeMultiplier) {
         setTimeout(() => {
           if (mounted.current) playSfx('combo');
@@ -170,10 +188,15 @@ export function CounterScreen() {
   const tutorialHint =
     game.serves === 0
       ? game.readyFoodId
-        ? 'Tap a customer whose order bubble matches your snack.'
-        : 'Pick a recipe, then press and hold the prep station.'
+        ? t('Tap a customer whose order bubble matches your snack.')
+        : t('Pick a recipe, then tap the jar to mix.')
       : game.serves < 3
-        ? `${3 - game.serves} more correct ${3 - game.serves === 1 ? 'serve' : 'serves'} and you’re a regular.`
+        ? t(
+            game.serves === 2
+              ? '{n} more correct serve and you’re a regular.'
+              : '{n} more correct serves and you’re a regular.',
+            { n: 3 - game.serves },
+          )
         : null;
 
   return (
@@ -195,10 +218,12 @@ export function CounterScreen() {
           <View style={styles.stageTop}>
             <View style={styles.stageLabel}>
               <View style={styles.liveDot} />
-              <Text style={styles.stageLabelText}>TODAY AT THE BAR</Text>
+              <Text style={styles.stageLabelText}>{t('TODAY AT THE BAR')}</Text>
             </View>
             <Tag
-              label={`${game.customers.filter((customer) => customer.state === 'waiting').length} waiting`}
+              label={t('{n} waiting', {
+                n: game.customers.filter((customer) => customer.state === 'waiting').length,
+              })}
               color={colors.cocoa}
               background="rgba(255,252,244,.8)"
               icon="leaf"
@@ -228,8 +253,8 @@ export function CounterScreen() {
                 <View style={styles.emptySeatIcon}>
                   <Ionicons name="bug-outline" size={28} color={colors.leafDeep} />
                 </View>
-                <Text style={styles.emptySeatTitle}>Next bug is hopping over…</Text>
-                <Text style={styles.emptySeatBody}>The meadow is never quiet for long.</Text>
+                <Text style={styles.emptySeatTitle}>{t('Next bug is hopping over…')}</Text>
+                <Text style={styles.emptySeatBody}>{t('The meadow is never quiet for long.')}</Text>
               </View>
             ) : null}
           </View>
@@ -245,7 +270,7 @@ export function CounterScreen() {
 
           <View style={styles.stageFooter}>
             <View style={styles.stageFooterLine} />
-            <Text style={styles.stageFooterText}>MEADOW BRANCH · OPEN ALL DAY</Text>
+            <Text style={styles.stageFooterText}>{t('MEADOW BRANCH · OPEN ALL DAY')}</Text>
             <View style={styles.stageFooterLine} />
           </View>
         </View>
@@ -264,10 +289,13 @@ export function CounterScreen() {
             unlockedFoodIds={foodIds}
             selectedFoodId={game.selectedFoodId}
             readyFoodId={game.readyFoodId}
-            prepTime={prep}
+            readyHotMix={game.readyHotMix}
+            tapsNeeded={tapsNeeded}
+            hotMixWindow={hotMixWindow}
             disabled={!game.tutorialSeen || Boolean(game.mystery)}
             onSelect={chooseFood}
             onLockedSelect={lockedFood}
+            onTap={tapJar}
             onComplete={completePrep}
             onDiscard={() => {
               game.discardReady();
@@ -279,7 +307,7 @@ export function CounterScreen() {
         <View style={styles.bottomNote}>
           <Ionicons name="book-outline" size={13} color={colors.muted} />
           <Text style={styles.bottomNoteText}>
-            Every correct serve adds a real bug recipe card to your Journal.
+            {t('Every correct serve adds a real bug recipe card to your Journal.')}
           </Text>
         </View>
       </ScrollPage>

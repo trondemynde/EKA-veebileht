@@ -24,7 +24,7 @@ import {
 } from '../components/UI';
 import { isInsideEstonia } from '../data/estoniaMap';
 import type { Species } from '../data/species';
-import { useSpeciesCatalog } from '../lib/speciesCatalog';
+import { useT } from '../i18n';
 import { useCollectionSummary } from '../lib/useCollectionSummary';
 import { useToastStore } from '../lib/toastStore';
 import { colors, fonts, radius, shadowSoft, statusColors, type } from '../theme';
@@ -36,7 +36,8 @@ export function MapScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const route = useRoute<RouteProp<TabParamList, 'Map'>>();
   const summary = useCollectionSummary();
-  const items = useSpeciesCatalog((state) => state.items);
+  const t = useT();
+  const items = summary.items;
   const showToast = useToastStore((state) => state.show);
   const [filter, setFilter] = useState<MapFilter>('all');
   const [selectedId, setSelectedId] = useState<string | null>(
@@ -83,10 +84,10 @@ export function MapScreen() {
       if (permission.status !== 'granted') {
         setLocationError(
           Platform.OS === 'web'
-            ? 'Asukoha luba puudub. Luba see brauseri aadressiribal ja proovi uuesti.'
-            : 'Asukoha luba puudub. Saad selle lubada seadme seadetes.'
+            ? t('Asukoha luba puudub. Luba see brauseri aadressiribal ja proovi uuesti.')
+            : t('Asukoha luba puudub. Saad selle lubada seadme seadetes.')
         );
-        showToast('Asukoha luba puudub', 'error');
+        showToast(t('Asukoha luba puudub'), 'error');
         return;
       }
       const position = await Location.getCurrentPositionAsync({
@@ -98,13 +99,13 @@ export function MapScreen() {
       };
       setUserLocation(next);
       if (!isInsideEstonia(next.latitude, next.longitude)) {
-        showToast('Asud Eestist väljas', 'default');
+        showToast(t('Asud Eestist väljas'), 'default');
       } else {
-        showToast('Sinu asukoht on kaardil', 'success');
+        showToast(t('Sinu asukoht on kaardil'), 'success');
       }
     } catch {
-      setLocationError('Asukohta ei õnnestunud leida. Proovi uuesti.');
-      showToast('Asukoht ei ole saadaval', 'error');
+      setLocationError(t('Asukohta ei õnnestunud leida. Proovi uuesti.'));
+      showToast(t('Asukoht ei ole saadaval'), 'error');
     } finally {
       setLocating(false);
     }
@@ -113,7 +114,7 @@ export function MapScreen() {
   const openSettings = () => {
     if (Platform.OS === 'web') {
       setLocationError(
-        'Brauseri aadressiriba kaudu saab asukoha loa uuesti lubada. Seejärel proovi uuesti.'
+        t('Brauseri aadressiriba kaudu saab asukoha loa uuesti lubada. Seejärel proovi uuesti.')
       );
     } else {
       Linking.openSettings();
@@ -123,14 +124,14 @@ export function MapScreen() {
   return (
     <Screen>
       <PageHeader
-        kicker="LEIUALADE KAART"
-        title="Kus mummud elavad?"
-        subtitle="Punktid tähistavad üldistatud leiualasid, mitte täpseid leiukohti. Vali punkt ja ava liigi lugu."
+        kicker={t('LEIUALADE KAART')}
+        title={t('Kus mummud elavad?')}
+        subtitle={t('Punktid tähistavad üldistatud leiualasid, mitte täpseid leiukohti. Vali punkt ja ava liigi lugu.')}
         right={
           <Pressable
             onPress={findMe}
             accessibilityRole="button"
-            accessibilityLabel="Leia minu asukoht"
+            accessibilityLabel={t('Leia minu asukoht')}
             style={({ pressed }) => [
               styles.findMeTop,
               pressed && { opacity: 0.75 },
@@ -147,19 +148,19 @@ export function MapScreen() {
 
       <View style={styles.filterRow}>
         <Chip
-          label="Kõik liigid"
+          label={t('Kõik liigid')}
           count={items.length}
           active={filter === 'all'}
           onPress={() => setFilter('all')}
         />
         <Chip
-          label="Kogutud"
+          label={t('Kogutud')}
           count={summary.count}
           active={filter === 'collected'}
           onPress={() => setFilter('collected')}
         />
         <Chip
-          label="Kogumata"
+          label={t('Kogumata')}
           count={summary.missing.length}
           active={filter === 'missing'}
           onPress={() => setFilter('missing')}
@@ -177,7 +178,7 @@ export function MapScreen() {
         <Pressable
           onPress={findMe}
           accessibilityRole="button"
-          accessibilityLabel="Leia mind kaardil"
+          accessibilityLabel={t('Leia mind kaardil')}
           style={({ pressed }) => [styles.locateButton, pressed && { opacity: 0.75 }]}
         >
           {locating ? (
@@ -185,7 +186,7 @@ export function MapScreen() {
           ) : (
             <Ionicons name="locate" size={17} color={colors.forest} />
           )}
-          <Text style={styles.locateText}>Leia mind</Text>
+          <Text style={styles.locateText}>{t('Leia mind')}</Text>
         </Pressable>
       </View>
 
@@ -199,7 +200,7 @@ export function MapScreen() {
               accessibilityRole="button"
               style={styles.settingsLink}
             >
-              <Text style={styles.settingsLinkText}>Ava seaded</Text>
+              <Text style={styles.settingsLinkText}>{t('Ava seaded')}</Text>
             </Pressable>
           </View>
         </View>
@@ -209,7 +210,7 @@ export function MapScreen() {
         <View style={styles.outsideBanner}>
           <Ionicons name="navigate-outline" size={16} color={colors.water} />
           <Text style={styles.outsideText}>
-            Asud Eestist väljas, seega sinu asukoht jääb kaardil näidatud alast välja.
+            {t('Asud Eestist väljas, seega sinu asukoht jääb kaardil näidatud alast välja.')}
           </Text>
         </View>
       ) : null}
@@ -222,8 +223,8 @@ export function MapScreen() {
               <Badge
                 label={
                   selectedCollected
-                    ? 'Kogus'
-                    : `${selectedStatus.short} · ${selectedStatus.label}`
+                    ? t('Kogus')
+                    : `${selectedStatus.short} · ${t(selectedStatus.label)}`
                 }
                 color={selectedCollected ? colors.forest : selectedStatus.color}
                 background={selectedCollected ? colors.sageLight : selectedStatus.soft}
@@ -235,7 +236,7 @@ export function MapScreen() {
             <Pressable
               onPress={() => setSelectedId(null)}
               accessibilityRole="button"
-              accessibilityLabel="Sulge leiuala kaart"
+              accessibilityLabel={t('Sulge leiuala kaart')}
               style={styles.previewClose}
               hitSlop={8}
             >
@@ -247,14 +248,14 @@ export function MapScreen() {
             <View style={styles.flex}>
               <Text style={styles.previewLocationName}>{selected.location.label}</Text>
               <Text style={styles.previewLocationMeta}>
-                {selected.location.county} · {selected.location.radiusKm} km ümbrus
+                {t('{county} · {r} km ümbrus', { county: selected.location.county, r: selected.location.radiusKm })}
               </Text>
             </View>
           </View>
           <Text style={styles.previewNote}>{selected.location.note}</Text>
           <View style={styles.previewActions}>
             <Button
-              label="Ava liik"
+              label={t('Ava liik')}
               onPress={() => navigation.navigate('Species', { id: selected.id })}
               iconRight="arrow-forward"
               style={styles.previewButton}
@@ -262,7 +263,7 @@ export function MapScreen() {
             <Pressable
               onPress={() => navigation.navigate('Scan')}
               accessibilityRole="button"
-              accessibilityLabel="Skaneeri kleeps"
+              accessibilityLabel={t('Skaneeri kleeps')}
               style={styles.previewScan}
             >
               <Ionicons name="scan-outline" size={19} color={colors.forest} />
@@ -275,30 +276,29 @@ export function MapScreen() {
             <Ionicons name="finger-print-outline" size={22} color={colors.forest} />
           </View>
           <View style={styles.flex}>
-            <Text style={styles.hintTitle}>Puuduta punkti</Text>
+            <Text style={styles.hintTitle}>{t('Puuduta punkti')}</Text>
             <Text style={styles.hintBody}>
-              Iga punkt tähistab üht liiki ja selle üldistatud leiuala. Valikust avaneb
-              eelvaade.
+              {t('Iga punkt tähistab üht liiki ja selle üldistatud leiuala. Valikust avaneb eelvaade.')}
             </Text>
           </View>
         </View>
       )}
 
-      <SectionTitle kicker="KAARDI SELETUS" title="Üks punkt, üks lugu" />
+      <SectionTitle kicker={t('KAARDI SELETUS')} title={t('Üks punkt, üks lugu')} />
       <View style={styles.legendCard}>
         <View style={styles.legendRow}>
           <View style={[styles.legendDot, { backgroundColor: colors.forest }]} />
-          <Text style={styles.legendText}>Kogutud liik</Text>
+          <Text style={styles.legendText}>{t('Kogutud liik')}</Text>
           <View style={styles.legendSpacer} />
           <View style={[styles.legendDot, { backgroundColor: colors.mutedLight }]} />
-          <Text style={styles.legendText}>Leidmata liik</Text>
+          <Text style={styles.legendText}>{t('Leidmata liik')}</Text>
         </View>
         <View style={styles.legendRow}>
           <View style={[styles.legendDot, { backgroundColor: colors.water }]} />
-          <Text style={styles.legendText}>Sinu asukoht</Text>
+          <Text style={styles.legendText}>{t('Sinu asukoht')}</Text>
           <View style={styles.legendSpacer} />
           <Ionicons name="lock-closed" size={10} color={colors.muted} />
-          <Text style={styles.legendText}>Täpseid leiukohti ei näidata</Text>
+          <Text style={styles.legendText}>{t('Täpseid leiukohti ei näidata')}</Text>
         </View>
         <View style={styles.legendDivider} />
         <View style={styles.statusLegend}>
@@ -314,15 +314,14 @@ export function MapScreen() {
           ))}
         </View>
         <Text style={styles.legendFine}>
-          CR kriitilises seisundis · EN väljasuremisohus · VU ohualtid
+          {t('CR kriitilises seisundis · EN väljasuremisohus · VU ohualtid')}
         </Text>
       </View>
 
       <View style={styles.infoRow}>
         <Ionicons name="information-circle-outline" size={16} color={colors.muted} />
         <Text style={styles.infoText}>
-          Leiualad põhinevad avalikel andmetel ja on meelega üldistatud. Rakendus ei
-          salvesta sinu asukoha ajalugu.
+          {t('Leiualad põhinevad avalikel andmetel ja on meelega üldistatud. Rakendus ei salvesta sinu asukoha ajalugu.')}
         </Text>
       </View>
     </Screen>

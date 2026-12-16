@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { colors, fonts } from '../theme';
+import { useT } from '../i18n';
 
 type MarkProps = {
   size?: number;
@@ -39,6 +40,7 @@ export function Wordmark({
   inverse?: boolean;
   style?: ViewStyle;
 }) {
+  const t = useT();
   return (
     <View style={[styles.wordmark, style]}>
       <Text
@@ -52,7 +54,7 @@ export function Wordmark({
       </Text>
       {!compact && (
         <Text style={[styles.wordmarkSub, { color: inverse ? colors.sage : colors.muted }]}>
-          KLEEPSUKOGU · EESTI
+          {t('KLEEPSUKOGU · EESTI')}
         </Text>
       )}
     </View>

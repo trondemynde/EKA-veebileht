@@ -10,6 +10,8 @@ import Svg, {
 import { SpeciesArt } from '../../components/SpeciesArt';
 import { SpeciesVisual } from '../../components/SpeciesVisual';
 import { useSpeciesCatalog } from '../../lib/speciesCatalog';
+import { localizeBug } from '../i18n';
+import { useGameT } from '../useGameT';
 import { BUG_BY_ID, isVipBugId } from '../game/data';
 import type { BugId, CommonBugId } from '../game/types';
 
@@ -503,7 +505,8 @@ export function BugArt({
   title?: string;
   style?: object;
 }) {
-  const bug = BUG_BY_ID[id];
+  const { language } = useGameT();
+  const bug = localizeBug(language, BUG_BY_ID[id]);
   const catalog = useSpeciesCatalog((state) => state.items);
   const fieldSpecies = isVipBugId(id)
     ? catalog.find((item) => item.id === id) ?? null

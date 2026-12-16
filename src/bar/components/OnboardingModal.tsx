@@ -13,6 +13,7 @@ import { BugArt } from './BugArt';
 import { Button } from './UI';
 import { LogoMark, Wordmark } from './Brand';
 import { colors, fonts, radius, shadowSoft } from '../theme';
+import { useGameT } from '../useGameT';
 
 const STEPS = [
   {
@@ -22,8 +23,8 @@ const STEPS = [
   },
   {
     icon: 'hand-left-outline' as const,
-    title: 'Hold to prep',
-    body: 'Press and hold the prep station until the honey ring fills. Release early and your progress stays put.',
+    title: 'Tap to mix',
+    body: 'Tap the jar three times to fill it. Finish within the Hot Mix window for bonus crumbs; slow taps never fail.',
   },
   {
     icon: 'paw-outline' as const,
@@ -44,6 +45,7 @@ export function OnboardingModal({
   visible: boolean;
   onStart: () => void;
 }) {
+  const { t } = useGameT();
   return (
     <Modal visible={visible} animationType="fade" statusBarTranslucent>
       <LinearGradient colors={['#FFF4DC', '#F8E7BE']} style={styles.root}>
@@ -67,18 +69,19 @@ export function OnboardingModal({
               </View>
               <View style={styles.heroTicket}>
                 <Ionicons name="sparkles" size={13} color={colors.plumDeep} />
-                <Text style={styles.heroTicketText}>11 bug customers</Text>
+                <Text style={styles.heroTicketText}>{t('11 bug customers')}</Text>
               </View>
             </View>
 
-            <Text style={styles.kicker}>WELCOME TO THE MEADOW BRANCH</Text>
+            <Text style={styles.kicker}>{t('WELCOME TO THE MEADOW BRANCH')}</Text>
             <Text style={styles.title}>
-              A tiny snack bar.{'\n'}
-              <Text style={styles.titleAccent}>Very hungry bugs.</Text>
+              {t('A tiny snack bar.')}{'\n'}
+              <Text style={styles.titleAccent}>{t('Very hungry bugs.')}</Text>
             </Text>
             <Text style={styles.lead}>
-              Take orders, prep real bug snacks and keep the honey combo alive. Seven rare
-              field species visit as VIPs; four friendly regulars keep the counter busy.
+              {t(
+                'Take orders, prep real bug snacks and keep the honey combo alive. Seven rare field species visit as VIPs; four friendly regulars keep the counter busy.',
+              )}
             </Text>
 
             <View style={styles.steps}>
@@ -89,21 +92,21 @@ export function OnboardingModal({
                   </View>
                   <View style={styles.stepCopy}>
                     <Text style={styles.stepTitle}>
-                      {index + 1}. {step.title}
+                      {index + 1}. {t(step.title)}
                     </Text>
-                    <Text style={styles.stepBody}>{step.body}</Text>
+                    <Text style={styles.stepBody}>{t(step.body)}</Text>
                   </View>
                 </View>
               ))}
             </View>
 
             <Button
-              label="Open the snack bar"
+              label={t('Open the snack bar')}
               iconRight="arrow-forward"
               onPress={onStart}
               style={styles.cta}
             />
-            <Text style={styles.fine}>Your bar saves automatically on this device.</Text>
+            <Text style={styles.fine}>{t('Your bar saves automatically on this device.')}</Text>
           </ScrollView>
         </SafeAreaView>
       </LinearGradient>

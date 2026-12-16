@@ -351,7 +351,7 @@ export const UPGRADES = {
     id: 'speed',
     name: 'Faster Prep',
     shortName: 'Speed',
-    description: 'Shave 10% off prep time per level.',
+    description: 'Adds 0.3 s to the Hot Mix window per level. From level 3, snacks need only 2 taps.',
     maxLevel: 5,
     costs: [50, 100, 200, 400, 800],
     color: '#4D87A8',

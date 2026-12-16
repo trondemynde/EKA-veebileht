@@ -8,16 +8,18 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 import { colors, fonts, radius } from '../theme';
+import { useT } from '../i18n';
 
 export function ScanFrame({
   paused = false,
-  hint = 'Hoia kood raami sees',
+  hint,
   topRight,
 }: {
   paused?: boolean;
   hint?: string;
   topRight?: React.ReactNode;
 }) {
+  const t = useT();
   const [frameHeight, setFrameHeight] = useState(220);
   const line = useRef(new Animated.Value(0)).current;
 
@@ -82,7 +84,7 @@ export function ScanFrame({
         {topRight ? <View style={styles.topRight}>{topRight}</View> : null}
       </View>
       <View style={styles.hintWrap} pointerEvents="none">
-        <Text style={styles.hint}>{hint}</Text>
+        <Text style={styles.hint}>{hint ?? t('Hoia kood raami sees')}</Text>
       </View>
     </View>
   );
