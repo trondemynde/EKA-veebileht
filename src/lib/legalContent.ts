@@ -16,7 +16,7 @@ export type LegalPage = {
 };
 
 export const LEGAL_CONTROLLER = 'Ronan Soot';
-export const LEGAL_CONTACT_EMAIL = 'ronan.soot@gmail.com';
+export const LEGAL_CONTACT_EMAIL = 'support@kuhukadusidmummud.site';
 export const LEGAL_WEBSITE = 'www.kuhukadusidmummud.site';
 export const LEGAL_UPDATED = '30 December 2026';
 

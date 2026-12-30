@@ -243,7 +243,7 @@ Content lives in `src/lib/legalContent.ts` and renders through
 `src/screens/LegalScreen.tsx`.
 
 The text names the controller (Ronan Soot, Estonia, contact
-`ronan.soot@gmail.com`), lists the data actually processed (account, scans, Bug
+`support@kuhukadusidmummud.site`), lists the data actually processed (account, scans, Bug
 Snack Bar progress, email, CAPTCHA, technical logs), explains the legal bases,
 processors, international transfers, retention and account deletion, and states
 that **no analytics or advertising tools are currently used**. It also discloses
