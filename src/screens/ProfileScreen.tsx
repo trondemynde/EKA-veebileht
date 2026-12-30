@@ -35,6 +35,7 @@ type RowProps = {
   value?: string;
   onPress?: () => void;
   danger?: boolean;
+  showChevron?: boolean;
 };
 
 export function ProfileScreen() {
@@ -94,7 +95,7 @@ export function ProfileScreen() {
     showToast(t('Konto on kustutatud.'), 'success');
   };
 
-  const Row = ({ icon, label, value, onPress, danger }: RowProps) => {
+  const Row = ({ icon, label, value, onPress, danger, showChevron = true }: RowProps) => {
     const content = (
       <>
         <View style={[styles.rowIcon, danger && styles.rowIconDanger]}>
@@ -106,7 +107,7 @@ export function ProfileScreen() {
         </View>
         <Text style={[styles.rowLabel, danger && { color: colors.red }]}>{label}</Text>
         {value ? <Text style={styles.rowValue}>{value}</Text> : null}
-        {onPress ? (
+        {onPress && showChevron ? (
           <Ionicons
             name="chevron-forward"
             size={15}
@@ -243,6 +244,7 @@ export function ProfileScreen() {
           icon="language-outline"
           label="Eesti"
           value={language === 'et' ? '✓' : undefined}
+          showChevron={false}
           onPress={() => changeLanguage('et')}
         />
         <Divider />
@@ -250,6 +252,7 @@ export function ProfileScreen() {
           icon="language-outline"
           label="English"
           value={language === 'en' ? '✓' : undefined}
+          showChevron={false}
           onPress={() => changeLanguage('en')}
         />
       </View>
