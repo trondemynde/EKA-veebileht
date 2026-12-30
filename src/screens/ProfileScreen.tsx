@@ -19,7 +19,7 @@ import { useCollectionStore } from '../lib/collectionStore';
 import { useGameStore } from '../bar/game/store';
 import { useT } from '../i18n';
 import { useLanguageStore } from '../lib/languageStore';
-import { hasRemoteBackend } from '../lib/backend';
+import { backend, backendBadge, hasRemoteBackend } from '../lib/backend';
 import { useToastStore } from '../lib/toastStore';
 import {
   formatDateOn,
@@ -41,6 +41,7 @@ export function ProfileScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const user = useAuthStore((state) => state.user);
   const signOut = useAuthStore((state) => state.signOut);
+  const deleteAccount = useAuthStore((state) => state.deleteAccount);
   const resetDemo = useAuthStore((state) => state.resetDemo);
   const clearCollection = useCollectionStore((state) => state.clear);
   const summary = useCollectionSummary();
@@ -50,6 +51,7 @@ export function ProfileScreen() {
   const setLanguage = useLanguageStore((state) => state.setLanguage);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const percent = Math.round((summary.count / summary.total) * 100);
 
@@ -72,6 +74,18 @@ export function ProfileScreen() {
     clearCollection();
     await useGameStore.getState().resetGame(true);
     showToast(t('Demoandmed lähtestatud'), 'success');
+  };
+
+  const performDeleteAccount = async () => {
+    setDeleteOpen(false);
+    const ok = await deleteAccount();
+    if (!ok) {
+      showToast(t('Konto kustutamine ebaõnnestus.'), 'error');
+      return;
+    }
+    clearCollection();
+    await useGameStore.getState().resetGame(true);
+    showToast(t('Konto on kustutatud.'), 'success');
   };
 
   const Row = ({ icon, label, value, onPress, danger }: RowProps) => {
@@ -119,7 +133,7 @@ export function ProfileScreen() {
         </View>
         <View style={styles.topBadge}>
           <View style={[styles.topBadgeDot, { backgroundColor: hasRemoteBackend ? colors.water : colors.gold }]} />
-          <Text style={styles.topBadgeText}>{hasRemoteBackend ? 'REST' : 'DEMO'}</Text>
+          <Text style={styles.topBadgeText}>{backendBadge}</Text>
         </View>
       </View>
 
@@ -235,7 +249,11 @@ export function ProfileScreen() {
         <Text style={styles.sectionLabel}>{t('RAKENDUS')}</Text>
       </View>
       <View style={styles.listCard}>
-        <Row icon="shield-checkmark-outline" label={t('Privaatsus')} value={t('Lokaalne demo')} />
+        <Row
+          icon="shield-checkmark-outline"
+          label={t('Privaatsus')}
+          value={t(hasRemoteBackend ? 'Salvestub kontole' : 'Lokaalne demo')}
+        />
         <Divider />
         <Row icon="information-circle-outline" label={t('Versioon')} value="1.0.0" />
       </View>
@@ -260,6 +278,17 @@ export function ProfileScreen() {
         <Text style={styles.logoutText}>{t('Logi välja')}</Text>
       </Pressable>
 
+      {backend.deleteAccount ? (
+        <Pressable
+          onPress={() => setDeleteOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={t('Kustuta konto')}
+          style={styles.resetLink}
+        >
+          <Text style={styles.deleteAccountText}>{t('Kustuta konto')}</Text>
+        </Pressable>
+      ) : null}
+
       {!hasRemoteBackend ? (
         <Pressable
           onPress={() => setResetOpen(true)}
@@ -276,10 +305,23 @@ export function ProfileScreen() {
       <ConfirmDialog
         visible={logoutOpen}
         title={t('Logi välja?')}
-        body={t('Kogu jääb sellesse seadmesse alles ja on hiljem uuesti avatav.')}
+        body={t(
+          hasRemoteBackend
+            ? 'Kogu jääb sinu kontole ja on igal seadmel uuesti avatav.'
+            : 'Kogu jääb sellesse seadmesse alles ja on hiljem uuesti avatav.'
+        )}
         confirmLabel={t('Logi välja')}
         onCancel={() => setLogoutOpen(false)}
         onConfirm={performLogout}
+        danger
+      />
+      <ConfirmDialog
+        visible={deleteOpen}
+        title={t('Kustuta konto?')}
+        body={t('Konto, kogu ja mängu edenemine kustutatakse jäädavalt. Seda ei saa tagasi võtta.')}
+        confirmLabel={t('Kustuta konto')}
+        onCancel={() => setDeleteOpen(false)}
+        onConfirm={performDeleteAccount}
         danger
       />
       <ConfirmDialog
@@ -549,6 +591,12 @@ const styles = StyleSheet.create({
     fontFamily: fonts.medium,
     fontSize: 9.5,
     color: colors.muted,
+    textDecorationLine: 'underline',
+  },
+  deleteAccountText: {
+    fontFamily: fonts.medium,
+    fontSize: 9.5,
+    color: colors.red,
     textDecorationLine: 'underline',
   },
   version: {

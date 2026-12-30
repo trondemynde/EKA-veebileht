@@ -202,8 +202,13 @@ The field journal has a local CMS at **Profiil → SISU → Mummude haldus**.
 
 ## Verification notes
 
-- 34 automated tests: 15 bar/roster/economy tests, 3 game-localization tests,
-  4 main-app localization tests, 10 QR/parser tests and 2 REST API journey tests.
+- 41 automated tests: 15 bar/roster/economy tests, 3 game-localization tests,
+  4 main-app localization tests, 10 QR/parser tests, 2 REST API journey tests,
+  4 Supabase adapter/recovery/seed tests and 3 embedded-Postgres
+  schema/RLS/cascade tests.
+- Supabase hosted mode is implemented but not live-tested here because no
+  project env variables are configured in the workspace yet. The SQL schema,
+  seed, triggers and RLS policies are exercised against PGlite in the test suite.
 - Web production export and Android JS export both succeed.
 - Browser flow verified end to end: demo login → QR scan → reveal → bar VIP →
   prep/serve → Journal → Upgrades → back. The removed field-catching mode leaves

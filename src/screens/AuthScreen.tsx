@@ -16,7 +16,7 @@ import { BrandMark, Wordmark } from '../components/Brand';
 import { SpeciesVisual } from '../components/SpeciesVisual';
 import { Button, Field, Icon } from '../components/UI';
 import { speciesById } from '../data/species';
-import { hasRemoteBackend } from '../lib/backend';
+import { backend, backendBadge, hasRemoteBackend } from '../lib/backend';
 import { useT } from '../i18n';
 import { useLanguageStore } from '../lib/languageStore';
 import { localizeSpecies } from '../data/speciesEn';
@@ -24,23 +24,16 @@ import { useAuthStore } from '../lib/authStore';
 import { useSpeciesCatalog } from '../lib/speciesCatalog';
 import { useToastStore } from '../lib/toastStore';
 import { colors, fonts, radius, shadow, shadowSoft } from '../theme';
-
-const ERROR_TEXT: Record<string, string> = {
-  INVALID_CREDENTIALS: 'E-post või parool ei klapi. Proovi uuesti.',
-  EMAIL_TAKEN: 'Selle e-postiga konto on juba olemas. Logi sisse.',
-  INVALID_EMAIL: 'Sisesta korrektne e-posti aadress.',
-  WEAK_PASSWORD: 'Parool peab olema vähemalt 6 tähemärki.',
-  NAME_REQUIRED: 'Sisesta oma nimi.',
-  NETWORK: 'Serveriga ei saanud ühendust. Proovi hetke pärast uuesti.',
-  UNKNOWN: 'Midagi läks valesti. Proovi uuesti.',
-};
+import { AUTH_ERROR_TEXT } from '../lib/authErrorText';
 
 export function AuthScreen() {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const { signIn, signUp, busy, errorCode, clearError } = useAuthStore();
+  const [confirmationSent, setConfirmationSent] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+  const { signIn, signUp, requestPasswordReset, busy, errorCode, clearError } = useAuthStore();
   const showToast = useToastStore((state) => state.show);
   const t = useT();
   const language = useLanguageStore((state) => state.language);
@@ -57,14 +50,18 @@ export function AuthScreen() {
 
   const submit = async () => {
     clearError();
-    let ok = false;
+    setConfirmationSent(false);
+    setResetSent(false);
     if (mode === 'login') {
-      ok = await signIn(email, password);
-    } else {
-      ok = await signUp(name, email, password);
+      const ok = await signIn(email, password);
+      if (ok) showToast(t('Tere tulemast metsa!'), 'success');
+      return;
     }
-    if (ok) {
+    const result = await signUp(name, email, password);
+    if (result === 'signed_in') {
       showToast(t('Tere tulemast metsa!'), 'success');
+    } else if (result === 'confirm_email') {
+      setConfirmationSent(true);
     }
   };
 
@@ -77,12 +74,22 @@ export function AuthScreen() {
     if (ok) showToast(t('Demokonto on avatud'), 'success');
   };
 
+  const forgotPassword = async () => {
+    setConfirmationSent(false);
+    setResetSent(false);
+    clearError();
+    const ok = await requestPasswordReset(email);
+    if (ok) setResetSent(true);
+  };
+
   const switchMode = () => {
     setMode((current) => (current === 'login' ? 'signup' : 'login'));
+    setConfirmationSent(false);
+    setResetSent(false);
     clearError();
   };
 
-  const error = errorCode ? t(ERROR_TEXT[errorCode] ?? ERROR_TEXT.UNKNOWN) : null;
+  const error = errorCode ? t(AUTH_ERROR_TEXT[errorCode] ?? AUTH_ERROR_TEXT.UNKNOWN) : null;
   const apollo = localizeSpecies(language, speciesById['mustlaik-apollo']);
   const vesihobu = localizeSpecies(language, speciesById['rohe-vesihobu']);
   const eremiit = localizeSpecies(language, speciesById['eremiitpornikas']);
@@ -127,9 +134,7 @@ export function AuthScreen() {
                 </View>
                 <View style={styles.modeBadge}>
                   <View style={styles.modeDot} />
-                  <Text style={styles.modeText}>
-                    {hasRemoteBackend ? 'REST' : 'DEMO'}
-                  </Text>
+                  <Text style={styles.modeText}>{backendBadge}</Text>
                 </View>
               </View>
 
@@ -280,6 +285,36 @@ export function AuthScreen() {
               onSubmitEditing={submit}
             />
 
+            {mode === 'login' && backend.requestPasswordReset ? (
+              <Pressable
+                onPress={forgotPassword}
+                accessibilityRole="button"
+                style={styles.forgotRow}
+              >
+                <Text style={styles.forgotLink}>{t('Unustasid parooli?')}</Text>
+              </Pressable>
+            ) : null}
+
+            {confirmationSent ? (
+              <View style={styles.infoBox} accessibilityLiveRegion="polite">
+                <Ionicons name="mail-unread-outline" size={17} color={colors.forest} />
+                <Text style={styles.infoText}>
+                  {t('Check your email to confirm your account, then log in.')}
+                </Text>
+              </View>
+            ) : null}
+
+            {resetSent ? (
+              <View style={styles.infoBox} accessibilityLiveRegion="polite">
+                <Ionicons name="mail-unread-outline" size={17} color={colors.forest} />
+                <Text style={styles.infoText}>
+                  {t(
+                    'Kui selle e-aadressiga konto on olemas, saatsime parooli lähtestamise lingi. Kontrolli oma postkasti.'
+                  )}
+                </Text>
+              </View>
+            ) : null}
+
             {error ? (
               <View style={styles.errorBox} accessibilityLiveRegion="polite">
                 <Ionicons name="alert-circle-outline" size={17} color={colors.red} />
@@ -295,20 +330,24 @@ export function AuthScreen() {
               style={styles.submit}
             />
 
-            <View style={styles.orRow}>
-              <View style={styles.orLine} />
-              <Text style={styles.orText}>{t('või')}</Text>
-              <View style={styles.orLine} />
-            </View>
+            {backend.mode !== 'supabase' ? (
+              <>
+                <View style={styles.orRow}>
+                  <View style={styles.orLine} />
+                  <Text style={styles.orText}>{t('või')}</Text>
+                  <View style={styles.orLine} />
+                </View>
 
-            <Button
-              label={t('Proovi demokontoga')}
-              onPress={demo}
-              variant="secondary"
-              icon="flask-outline"
-              disabled={busy}
-            />
-            <Text style={styles.demoHint}>demo@mummud.ee · mummud123</Text>
+                <Button
+                  label={t('Proovi demokontoga')}
+                  onPress={demo}
+                  variant="secondary"
+                  icon="flask-outline"
+                  disabled={busy}
+                />
+                <Text style={styles.demoHint}>demo@mummud.ee · mummud123</Text>
+              </>
+            ) : null}
 
             <Pressable
               onPress={switchMode}
@@ -323,14 +362,16 @@ export function AuthScreen() {
               </Text>
             </Pressable>
 
-            {!hasRemoteBackend ? (
-              <View style={styles.localNote}>
-                <Icon name="shield-checkmark-outline" size={14} color={colors.muted} />
-                <Text style={styles.localNoteText}>
-                  {t('Demorežiim: konto ja kogu salvestatakse sellesse seadmesse.')}
-                </Text>
-              </View>
-            ) : null}
+            <View style={styles.localNote}>
+              <Icon name="shield-checkmark-outline" size={14} color={colors.muted} />
+              <Text style={styles.localNoteText}>
+                {t(
+                  hasRemoteBackend
+                    ? 'Sinu konto ja kogu salvestatakse andmebaasi ning on igal seadmel saadaval.'
+                    : 'Demorežiim: konto ja kogu salvestatakse sellesse seadmesse.'
+                )}
+              </Text>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -603,6 +644,32 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     lineHeight: 16,
     color: colors.redDeep,
+  },
+  forgotRow: {
+    alignSelf: 'flex-end',
+    paddingVertical: 7,
+  },
+  forgotLink: {
+    fontFamily: fonts.semibold,
+    fontSize: 10.5,
+    color: colors.forest,
+    textDecorationLine: 'underline',
+  },
+  infoBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 7,
+    backgroundColor: colors.sageLight,
+    borderRadius: radius.sm,
+    padding: 11,
+    marginBottom: 13,
+  },
+  infoText: {
+    flex: 1,
+    fontFamily: fonts.medium,
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: colors.forest,
   },
   submit: {
     marginTop: 2,

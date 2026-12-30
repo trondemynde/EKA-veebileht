@@ -1,15 +1,106 @@
 # Backend and data
 
-The app ships with two interchangeable data modes. Both implement the same
+The app ships with three interchangeable data modes. All implement the same
 client interface (`src/lib/types.ts`), so screens never need to know which one is
 active.
 
 | Mode | When | Storage | Server required |
 | --- | --- | --- | --- |
 | Local demo | Default | `AsyncStorage` on the device/browser | No |
-| REST | `EXPO_PUBLIC_API_URL` is set | `server/data.json` (dev) or Postgres/Supabase | Yes |
+| Supabase | `EXPO_PUBLIC_SUPABASE_URL` + `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set | Supabase Auth + Postgres | Yes (hosted) |
+| REST (development option) | `EXPO_PUBLIC_API_URL` is set, Supabase not configured | `server/data.json` (dev) | Yes (local Node server) |
 
-The mode is shown as **DEMO** or **REST** on the login and profile screens.
+When both are configured, Supabase takes precedence over the legacy REST URL.
+The mode badge on the login and profile screens reads **DEMO**, **CLOUD** or
+**REST**.
+
+## Hosted accounts (Supabase)
+
+This is the production path for real accounts and the shared database. The
+client adapter is `src/lib/supabaseBackend.ts`; the database setup is in
+[`supabase/schema.sql`](../supabase/schema.sql) and
+[`supabase/seed.sql`](../supabase/seed.sql).
+
+### 1. Create and configure the project
+
+1. Create a Supabase project.
+2. In the SQL Editor, run `supabase/schema.sql`, then `supabase/seed.sql`.
+   The seed file is generated from `src/data/species.ts`; regenerate it with
+   `npm run seed:supabase` if the bundled species change.
+3. Under **Authentication → Email Templates / Providers**, keep Email
+   confirmation enabled. You can customise the confirmation email there.
+4. Under **Authentication → URL Configuration**, set the Site URL and add
+   redirect URLs for every origin that will receive confirmation links, for
+   example `http://localhost:8081` and your Vercel production URL.
+5. Copy the Project URL and the **publishable key** (the newer key beginning
+   `sb_publishable_...`; the legacy anon public key also works) into `.env.local`:
+
+   ```bash
+   EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
+   EXPO_PUBLIC_SITE_URL=http://localhost:8081
+   ```
+
+The `EXPO_PUBLIC_SUPABASE_ANON_KEY` variable name is kept for compatibility, but
+it takes the publishable key. Do not use the secret key or service-role key in
+any `EXPO_PUBLIC_*` variable, or commit either one; `.env.example` is the template.
+
+Restart the dev server after changing env files (`npm run dev`). For Vercel, add
+the same variables under Project Settings → Environment Variables and redeploy.
+
+### 2. What is real now
+
+- Supabase Auth email/password signup and login.
+- Email confirmation: if the project requires it, `signUp` returns
+  `needsEmailConfirmation` and the auth screen tells the user to check their
+  inbox. Confirmation links return to `EXPO_PUBLIC_SITE_URL`.
+- Profile rows are created by the `handle_new_user` trigger from the database.
+- `scans` are account-scoped in Postgres. RLS restricts every user to their own
+  rows, and the `recordScan`/`resetCollection` adapter uses the authenticated
+  session rather than trusting the token passed by the screen.
+- The species seed has all twelve current species, including Least Concern
+  rows.
+- The demo account button and "local demo" warnings are hidden in Supabase
+  mode. A fresh Supabase project has no demo user unless you create one.
+- Password recovery is wired: the login screen has a "forgot password" link,
+  Supabase sends the reset email, recovery links open a new-password screen,
+  and the user can cancel back to login. Recovery links use the same configured
+  redirect URLs as email confirmation.
+- Account deletion is wired to the `delete-account` Edge Function. Deploy it
+  once per project:
+
+  ```bash
+  npx supabase login
+  npx supabase link --project-ref YOUR_PROJECT_REF
+  npx supabase functions deploy delete-account
+  ```
+
+  The function verifies the caller's access token and then uses the
+  service-role key (available inside Supabase Edge Functions, never shipped to
+  the browser) to delete only that user. Foreign-key cascades remove profiles,
+  scans and game saves. If the function is not deployed, the delete action
+  fails cleanly with an error toast. **Status:** the function has not been
+  deployed to the live project yet.
+- `game_saves` is provisioned with owner-only RLS for the next step; Bug Snack
+  Bar progress is still device-local under `bug-snack-bar.save.v1`.
+- The admin species editor is still local to the browser; only accounts and the
+  field collection have moved to the database.
+
+### 3. Local checks and live status
+
+Without Supabase env variables the app still boots in local demo mode, so the
+presentation build and the existing browser flows keep working. `npm run check`
+covers typechecking, unit tests and the local modes. It also runs the Supabase
+schema and seed against embedded Postgres (PGlite), including profile triggers
+and row-level-security isolation between two accounts.
+
+The live project has been checked for: 12 seeded species, cloud-mode login UI,
+signup -> email confirmation -> authenticated home, a hosted scan row, reload
+persistence, logout, wrong-password handling, login, and anonymous scan access
+being rejected with 401. Pending live checks: password recovery (the default
+Supabase email rate limit was reached during testing) and the delete-account
+Edge Function (not deployed yet). Configure custom SMTP in Supabase before a
+public launch to avoid that email limit.
 
 ## Local demo mode
 
@@ -125,28 +216,27 @@ deployments that want to serve remote images instead.
 }
 ```
 
-## Optional Supabase / Postgres deployment
+## Supabase data model notes
 
-[`supabase/schema.sql`](../supabase/schema.sql) defines the same model for
-Supabase:
+[`supabase/schema.sql`](../supabase/schema.sql) defines:
 
 - `profiles` with a denormalised `collection text[]`
 - `insects` with red-list status, habitat and generalised coordinates
 - `scans` as the event log
-- a trigger that appends new species to `profiles.collection`
-- row-level security so users can only read/write their own scans/profile
+- `game_saves` (owner-only JSONB state, provisioned for the next sync step)
+- triggers that add/remove species from `profiles.collection` as scans change
+- RLS so users can read/write only their own scans, profile and game save
 - a trigger that creates a profile after `auth.users` signup
+- a backfill for auth users created before that trigger
 
-Seed the bundled species with [`supabase/seed.sql`](../supabase/seed.sql). The
-local/REST demo exposes all twelve from `src/data/species.ts`; the optional
-Supabase seed file should be extended with the newer rows before using that
-deployment.
+[`supabase/seed.sql`](../supabase/seed.sql) is generated from
+`src/data/species.ts` and includes all twelve current species. Run
+`npm run seed:supabase` after editing the bundled species.
 
-To use Supabase from the Expo client, set `EXPO_PUBLIC_SUPABASE_URL` and
-`EXPO_PUBLIC_SUPABASE_ANON_KEY`, map the three tables to the
-`Backend` interface in `src/lib/backend.ts`, and use Supabase Auth instead of
-the included REST token flow. The screens and stores are already isolated from
-the transport.
+The Supabase client is selected in `src/lib/backend.ts` and implemented by
+`src/lib/supabaseBackend.ts`; it uses the official
+`@supabase/supabase-js` client and the anon key. The service-role key is not
+used anywhere in the client.
 
 ## Security and privacy notes
 
@@ -155,6 +245,8 @@ the transport.
   written to the database or local storage.
 - Sighting coordinates are intentionally generalised by `radiusKm`; exact
   locations are never shown.
-- The demo uses local hashing. Production should use Supabase Auth or a real
-  password-hashing service (Argon2/bcrypt with a server-side secret).
-- CORS is open in the dev API for simplicity. Restrict it before deploying.
+- The local demo uses local hashing and is not a production auth system.
+  Production accounts use Supabase Auth; the legacy REST server should not be
+  exposed publicly as-is.
+- CORS is open in the legacy development REST API for simplicity. Restrict it
+  before making that API public.

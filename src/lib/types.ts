@@ -24,8 +24,16 @@ export type ScanOutcome = {
   collectedCount: number;
 };
 
+export type SignUpResult = {
+  session: AuthSession | null;
+  needsEmailConfirmation: boolean;
+};
+
 export type ApiErrorCode =
   | 'EMAIL_TAKEN'
+  | 'EMAIL_NOT_CONFIRMED'
+  | 'EMAIL_RATE_LIMITED'
+  | 'RATE_LIMITED'
   | 'INVALID_CREDENTIALS'
   | 'INVALID_EMAIL'
   | 'WEAK_PASSWORD'
@@ -44,13 +52,13 @@ export class ApiError extends Error {
   }
 }
 
-export type BackendMode = 'local' | 'rest';
+export type BackendMode = 'local' | 'rest' | 'supabase';
 
 export interface Backend {
   mode: BackendMode;
   restoreSession(): Promise<AuthSession | null>;
   signIn(email: string, password: string): Promise<AuthSession>;
-  signUp(name: string, email: string, password: string): Promise<AuthSession>;
+  signUp(name: string, email: string, password: string): Promise<SignUpResult>;
   signOut(token: string): Promise<void>;
   listScans(token: string): Promise<Scan[]>;
   recordScan(
@@ -59,4 +67,14 @@ export interface Backend {
     source: Scan['source']
   ): Promise<ScanOutcome>;
   resetCollection(token: string): Promise<void>;
+  /** Present when the backend can send account recovery emails. */
+  requestPasswordReset?: (email: string) => Promise<void>;
+  /** True once a Supabase recovery link has created a recovery session. */
+  isPasswordRecoveryPending?: () => Promise<boolean>;
+  /** Present when the user can choose a new password after a recovery link. */
+  updatePassword?: (password: string) => Promise<void>;
+  /** Clear the recovery-session flag after setting or cancelling a password. */
+  clearPasswordRecovery?: () => Promise<void>;
+  /** Permanently delete the signed-in account and its owned data. */
+  deleteAccount?: (token: string) => Promise<void>;
 }

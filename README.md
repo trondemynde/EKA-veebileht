@@ -201,16 +201,35 @@ npm run check      # typecheck + all tests
 npm run build      # static web build in dist/
 ```
 
-Optional backend mode:
+Useful commands:
 
 ```bash
-npm run api        # local REST API on :8787
-npm run stickers   # regenerate QR SVG/PNG files and the printable sheet
-npm run map        # regenerate the Estonia map paths
+npm run api          # legacy local REST API on :8787
+npm run stickers     # regenerate QR SVG/PNG files and the printable sheet
+npm run map          # regenerate the Estonia map paths
+npm run seed:supabase  # regenerate supabase/seed.sql from src/data/species.ts
 ```
 
-The app defaults to the local demo backend. Supabase schema and seed files are
-in `supabase/` if you want a hosted version.
+The app defaults to the local demo backend. To switch to real accounts and the
+hosted Postgres collection, create a Supabase project, apply
+`supabase/schema.sql` and `supabase/seed.sql`, then copy `.env.example` to
+`.env.local` and fill in the project URL, anon key and site URL. Supabase is
+selected automatically when those variables are present. Full steps and current
+limitations are in [docs/BACKEND.md](docs/BACKEND.md#hosted-accounts-supabase).
+
+## Account and database status
+
+- **Supabase mode:** real email/password accounts, email confirmation, password
+  recovery, profiles and collection scans are stored in Supabase Postgres with
+  row-level security. The demo-account button and local-demo warnings are
+  hidden. Account deletion is implemented but its Edge Function is not deployed
+  to the live project yet.
+- **Still local in either mode:** Bug Snack Bar progression, the species catalog
+  and the admin editor. The `game_saves` table is provisioned for the next sync
+  step but is not wired to the client yet.
+- **Not yet production-ready:** deploying the delete-account Edge Function,
+  custom SMTP (the default Supabase email limit was hit during testing),
+  protected hosted admin and the remaining public-launch work.
 
 ## Architecture
 
@@ -221,7 +240,7 @@ src/                    Original field-journal app
   data/species.ts       Bundled seed species (12) and the species schema
   lib/speciesCatalog.ts Runtime catalog: saved edits, new species, persistence
   screens/AdminScreen.tsx  Species CMS, photo upload and QR generation
-  lib/                  Auth, collection, QR, local/REST backend
+  lib/                  Auth, collection, QR, local/REST/Supabase backend
   bar/                  Bug Snack Bar module
     game/               Roster, economy, gacha, persistence
     components/         Bar UI, bug/food art, prep station, Mystery modal
@@ -230,7 +249,8 @@ src/                    Original field-journal app
 src/screens/BarScreen.tsx   Hosts the bar inside the field journal
 ```
 
-- **Collection:** original local/REST backend, account-scoped.
+- **Collection:** account-scoped. Local demo or legacy REST by default; with
+  Supabase env variables the account and scan history move to hosted Postgres.
 - **Bar:** `AsyncStorage` save key `bug-snack-bar.save.v1`, device-local.
 - **Sync:** `App.tsx` hydrates the bar once and calls
   `syncFieldCollection(...)` whenever the collection is ready or changes,
@@ -241,7 +261,10 @@ src/screens/BarScreen.tsx   Hosts the bar inside the field journal
 
 ## Storage
 
-Everything is local by default. The app uses five AsyncStorage keys:
+The default local demo stores everything in the browser. With Supabase
+configured, accounts and collection scans live in Supabase instead; the game,
+catalog and language stay in local AsyncStorage for now. The local-only keys
+are:
 
 | Key | Contents |
 | --- | --- |
@@ -292,8 +315,22 @@ customers are always caterpillars so the tutorial is predictable.
 ## Verification
 
 - `npm run typecheck` passes.
-- **34 tests** pass: 15 bar/roster/economy tests, 3 game-localization tests,
-  4 main-app localization tests, 10 QR/parser tests and 2 REST API journey tests.
+- **41 tests** pass: 15 bar/roster/economy tests, 3 game-localization tests,
+  4 main-app localization tests, 10 QR/parser tests, 2 REST API journey tests,
+  4 Supabase adapter/recovery/seed tests and 3 embedded-Postgres
+  schema/RLS/cascade tests.
+- Embedded Postgres (PGlite) confirms the Supabase schema and seed apply, profile
+  triggers fire, duplicate scans keep the collection unique, RLS hides other
+  users' scans and a user cannot insert a scan for another account.
+- Live Supabase project connected and checked: all 12 species are seeded; a new
+  account showed the confirmation message, the email link signed it in, a scan
+  wrote a row to the hosted `scans` table and survived reload, logout/wrong
+  password/login kept the 1/12 collection, and an anonymous request for scans
+  was rejected with 401.
+- Still pending live checks: password recovery and the account-deletion Edge
+  Function. Recovery email could not be sent after the default Supabase email
+  rate limit was reached; the function has not been deployed yet. Both flows
+  are covered by the local tests/placeholder-env UI checks described above.
 - Web production build succeeds.
 - Android JavaScript bundle export succeeds.
 - Verified in a real browser: login, demo collection, QR scan,

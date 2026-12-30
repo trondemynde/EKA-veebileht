@@ -718,6 +718,40 @@ const enSource: Dictionary = {
     ' This species is also a Bug Snack Bar VIP — it will be removed from the bar VIP list.',
   'Skaneerimisajalugu jääb seadmesse, kuid seda ei kuvata.':
     'Scan history stays on the device but is no longer shown.',
+
+  // Hosted accounts
+  'Kinnita esmalt oma e-posti aadress.': 'Confirm your email address first.',
+  'E-posti saatmise limiit on täis. Proovi umbes tunni pärast uuesti.':
+    'The email sending limit has been reached. Try again in about an hour.',
+  'Liiga palju katseid. Proovi hiljem uuesti.': 'Too many attempts. Try again later.',
+  'Check your email to confirm your account, then log in.':
+    'Check your email to confirm your account, then log in.',
+  'Sinu konto ja kogu salvestatakse andmebaasi ning on igal seadmel saadaval.':
+    'Your account and collection are saved in the database and available on every device.',
+  'Salvestub kontole': 'Saved to account',
+  'Kogu jääb sinu kontole ja on igal seadmel uuesti avatav.':
+    'Your collection stays with your account and can be opened again on any device.',
+  'Sessioon on aegunud. Logi uuesti sisse.': 'Your session has expired. Log in again.',
+  'Unustasid parooli?': 'Forgot password?',
+  'Kui selle e-aadressiga konto on olemas, saatsime parooli lähtestamise lingi. Kontrolli oma postkasti.':
+    "If an account exists for that email, we've sent a password reset link. Check your inbox.",
+  'PAROOLI LÄHTESTAMINE': 'PASSWORD RESET',
+  'Vali uus parool': 'Choose a new password',
+  'Sisesta oma kontole uus parool. Pärast salvestamist saad sellega sisse logida.':
+    'Enter a new password for your account. You can use it to log in after saving.',
+  'Uus parool': 'New password',
+  'Korda uus parool': 'Repeat new password',
+  'Sisesta parool veel kord.': 'Enter the password again.',
+  'Paroolid ei klapi.': 'Passwords do not match.',
+  'Salvesta uus parool': 'Save new password',
+  'Parool on uuendatud.': 'Password updated.',
+  'Tagasi sisselogimisele': 'Back to login',
+  'Kustuta konto': 'Delete account',
+  'Kustuta konto?': 'Delete account?',
+  'Konto, kogu ja mängu edenemine kustutatakse jäädavalt. Seda ei saa tagasi võtta.':
+    'Your account, collection and game progress will be permanently deleted. This cannot be undone.',
+  'Konto kustutamine ebaõnnestus.': 'Account deletion failed.',
+  'Konto on kustutatud.': 'Account deleted.',
 };
 
 export function translate(locale: Locale, key: string, vars?: Record<string, string | number>) {

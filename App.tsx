@@ -25,6 +25,7 @@ import { BrandMark } from './src/components/Brand';
 import { ToastHost } from './src/components/ToastHost';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { AuthScreen } from './src/screens/AuthScreen';
+import { PasswordResetScreen } from './src/screens/PasswordResetScreen';
 import { SharedBugScreen } from './src/screens/SharedBugScreen';
 import { useAuthStore } from './src/lib/authStore';
 import { useCollectionStore, uniqueInsectIds } from './src/lib/collectionStore';
@@ -80,6 +81,7 @@ function AppContent() {
   const catalogItems = useSpeciesCatalog((state) => state.items);
   const catalogStatus = useSpeciesCatalog((state) => state.status);
   const languageHydrated = useLanguageStore((state) => state.hydrated);
+  const recoveryMode = useAuthStore((state) => state.recoveryMode);
 
   const shared = sharedCode ? parseStickerCode(sharedCode, catalogItems) : null;
   const closeShared = () => {
@@ -117,6 +119,7 @@ function AppContent() {
   }, [authStatus, catalogItems, collectionStatus, gameHydrated, scans]);
 
   if (!languageHydrated) return <BootScreen />;
+  if (recoveryMode) return <PasswordResetScreen />;
 
   if (sharedCode) {
     if (catalogStatus !== 'ready') return <BootScreen />;

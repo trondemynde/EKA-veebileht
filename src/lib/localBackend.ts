@@ -214,7 +214,7 @@ export const localBackend: Backend = {
       passwordHash: await hashPassword(password, salt),
     };
     db.users.push(user);
-    return createSession(db, user);
+    return { session: await createSession(db, user), needsEmailConfirmation: false };
   },
 
   async signOut(token) {
