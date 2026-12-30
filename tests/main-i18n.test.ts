@@ -21,6 +21,10 @@ test('main app language keeps key screens translated', () => {
   assert.equal(translate('en', 'Kustuta liik'), 'Delete species');
   assert.equal(translate('en', 'Luba kaamera'), 'Allow camera');
   assert.equal(translate('en', 'Pole kontot? '), 'No account yet? ');
+  assert.equal(translate('en', 'Kuhu kadusid mummud?'), 'Where did the bugs go?');
+  assert.equal(translate('en', 'mummud?'), 'bugs go?');
+  assert.equal(translate('en', 'Ava Mummud'), 'Open the app');
+  assert.equal(translate('et', 'Kuhu kadusid mummud?'), 'Kuhu kadusid mummud?');
 });
 
 test('English species copy is complete for all twelve bundled species', () => {

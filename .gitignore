@@ -15,6 +15,9 @@ tab-check.mjs
 .tmp-*
 *.tsbuildinfo
 *.local
+.env
+.env.*
+!.env.example
 server/data*.json
 *.log
 legacy-web/node_modules/

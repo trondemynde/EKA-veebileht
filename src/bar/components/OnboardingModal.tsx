@@ -14,6 +14,8 @@ import { Button } from './UI';
 import { LogoMark, Wordmark } from './Brand';
 import { colors, fonts, radius, shadowSoft } from '../theme';
 import { useGameT } from '../useGameT';
+import { useAuthStore } from '../../lib/authStore';
+import { backend } from '../../lib/backend';
 
 const STEPS = [
   {
@@ -46,6 +48,13 @@ export function OnboardingModal({
   onStart: () => void;
 }) {
   const { t } = useGameT();
+  const authStatus = useAuthStore((state) => state.status);
+  const saveNote =
+    authStatus === 'guest'
+      ? t('Your bar progress will not be saved in guest view.')
+      : backend.mode === 'supabase'
+        ? t('Your bar saves automatically to your account.')
+        : t('Your bar saves automatically on this device.');
   return (
     <Modal visible={visible} animationType="fade" statusBarTranslucent>
       <LinearGradient colors={['#FFF4DC', '#F8E7BE']} style={styles.root}>
@@ -106,7 +115,7 @@ export function OnboardingModal({
               onPress={onStart}
               style={styles.cta}
             />
-            <Text style={styles.fine}>{t('Your bar saves automatically on this device.')}</Text>
+            <Text style={styles.fine}>{saveNote}</Text>
           </ScrollView>
         </SafeAreaView>
       </LinearGradient>

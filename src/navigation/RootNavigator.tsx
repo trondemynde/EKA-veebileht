@@ -15,8 +15,8 @@ import { ProfileScreen } from '../screens/ProfileScreen';
 import { SpeciesScreen } from '../screens/SpeciesScreen';
 import { StickersScreen } from '../screens/StickersScreen';
 import { BarScreen } from '../screens/BarScreen';
-import { AdminScreen } from '../screens/AdminScreen';
 import { colors } from '../theme';
+import { useT } from '../i18n';
 import type { RootStackParamList, TabParamList } from './types';
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -56,10 +56,11 @@ function MainTabs() {
 }
 
 export function RootNavigator() {
+  const t = useT();
   return (
     <NavigationContainer
       theme={theme}
-      documentTitle={{ enabled: true, formatter: () => 'Kuhu kadusid mummud?' }}
+      documentTitle={{ enabled: true, formatter: () => t('app.name') }}
     >
       <Stack.Navigator
         screenOptions={{
@@ -75,11 +76,6 @@ export function RootNavigator() {
           name="Bar"
           component={BarScreen}
           options={{ animation: 'fade', gestureEnabled: false }}
-        />
-        <Stack.Screen
-          name="Admin"
-          component={AdminScreen}
-          options={{ animation: 'slide_from_right' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

@@ -3,31 +3,28 @@
  * Generates:
  *   assets/qr/MUMM-0X.png       QR images used inside the app
  *   assets/qr/MUMM-0X.svg       vector QR master
- *   public/qr/MUMM-0X.svg       vector QR used by the printable sheet
+ *   public/qr/MUMM-0X.svg       vector QR used outside the sheet
  *   public/fonts/*.ttf          print fonts
  *   public/sticker-sheet.html   A4 printable sticker sheet
+ *   sticker-sheet.html          root copy of the printable sheet
  *   src/data/qrAssets.ts        static requires for React Native
+ *
+ * The printable sheet uses the actual supplied sticker artwork in
+ * assets/stickers/MUMM-0X.webp (transparent cutouts, so no white boxes).
  *
  * Run with: npm run stickers
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import Module from 'node:module';
-import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import QRCode from 'qrcode';
-import babel from '@babel/core';
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 
-const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const { species } = await import(
   pathToFileURL(path.join(root, 'src/data/species.ts')).href
 );
-const { bugShareUrl } = await import(
+const { bugShareUrl, APP_SHARE_URL } = await import(
   pathToFileURL(path.join(root, 'src/lib/share.ts')).href
 );
 
@@ -38,73 +35,7 @@ fs.mkdirSync(path.join(root, 'public/qr'), { recursive: true });
 fs.mkdirSync(path.join(root, 'public/fonts'), { recursive: true });
 
 /* ------------------------------------------------------------------ */
-/* Species illustrations: server-render the same React Native SVG art  */
-/* ------------------------------------------------------------------ */
-
-const artFile = path.join(root, 'src/components/SpeciesArt.tsx');
-const artSource = fs.readFileSync(artFile, 'utf8');
-const compiled = babel.transformSync(artSource, {
-  filename: artFile,
-  presets: [
-    ['@babel/preset-typescript', { isTSX: true, allExtensions: true }],
-    ['@babel/preset-react', { runtime: 'automatic' }],
-  ],
-  plugins: ['@babel/plugin-transform-modules-commonjs'],
-  babelrc: false,
-  configFile: false,
-}).code;
-
-const SvgStub = (props) =>
-  React.createElement(
-    'svg',
-    {
-      viewBox: props.viewBox,
-      width: '100%',
-      height: '100%',
-      'aria-label': props.accessibilityLabel,
-      role: 'img',
-    },
-    props.children
-  );
-
-const originalLoad = Module._load;
-Module._load = function (request, parent, isMain) {
-  if (request === 'react-native-svg') {
-    return { __esModule: true, default: SvgStub };
-  }
-  if (request === 'react-native') {
-    return { Platform: { OS: 'web' } };
-  }
-  return originalLoad.apply(this, arguments);
-};
-const artModule = new Module(artFile);
-artModule.filename = artFile;
-artModule.paths = Module._nodeModulePaths(path.dirname(artFile));
-artModule._compile(compiled, artFile);
-const { SpeciesArt } = artModule.exports;
-
-function artFor(item, index) {
-  const imagePath = path.join(root, 'assets/species', `${item.id}.png`);
-  if (fs.existsSync(imagePath)) {
-    const base64 = fs.readFileSync(imagePath).toString('base64');
-    return `<img src="data:image/png;base64,${base64}" alt="${item.name} (${item.latin})" />`;
-  }
-
-  let svg = renderToStaticMarkup(
-    React.createElement(SpeciesArt, {
-      id: item.id,
-      title: `${item.name} (${item.latin})`,
-    })
-  );
-  const ids = [...svg.matchAll(/id="([^"]+)"/g)].map((match) => match[1]);
-  for (const id of new Set(ids)) {
-    svg = svg.replaceAll(id, `s${index}-${id}`);
-  }
-  return svg;
-}
-
-/* ------------------------------------------------------------------ */
-/* QR codes                                                           */
+/* QR codes for the app / external use                                */
 /* ------------------------------------------------------------------ */
 
 for (const item of printSpecies) {
@@ -171,36 +102,37 @@ for (const [target, source] of fontFiles) {
 /* Printable A4 sheet                                                 */
 /* ------------------------------------------------------------------ */
 
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
 const cards = printSpecies
-  .map((item, index) => {
-    const art = artFor(item, index);
+  .map((item) => {
+    const artworkPath = path.join(root, 'assets/stickers', `${item.code}.webp`);
+    if (!fs.existsSync(artworkPath)) {
+      throw new Error(`Missing transparent sticker artwork: ${artworkPath}`);
+    }
+    const artwork = fs.readFileSync(artworkPath).toString('base64');
+    const name = escapeHtml(item.name);
+    const latin = escapeHtml(item.latin);
     return `
-      <article class="sticker" style="--paper:${item.paper};--accent:${item.accent};--deep:${item.accentDeep};">
-        <div class="sticker__top">
-          <span class="sticker__brand">MUMMUD</span>
-          <span class="sticker__no">NO. ${item.number}</span>
+      <figure class="sticker" style="--accent:${item.accent};">
+        <div class="sticker__frame">
+          <img src="data:image/webp;base64,${artwork}" alt="${name} (${latin}) — kleeps ${item.code}" />
         </div>
-        <div class="sticker__main">
-          <div class="sticker__art">${art}</div>
-          <div class="sticker__copy">
-            <div class="sticker__status">${item.status} · ${item.statusLabel.toUpperCase()}</div>
-            <h2>${item.name}</h2>
-            <p class="latin">${item.latin}</p>
-            <p class="group">${item.group} · ${item.location.county}</p>
-            <div class="sticker__code">${item.code}</div>
-          </div>
-          <div class="sticker__qr">
-            <img src="qr/${item.code}.svg" alt="QR-kood ${item.code}" />
-            <span>Skaneeri mind</span>
-          </div>
-        </div>
-        <div class="sticker__foot">
-          <span>Kuhu kadusid mummud?</span>
-          <span>${item.code}</span>
-        </div>
-      </article>`;
+        <figcaption class="sticker__caption">
+          <span class="sticker__name"><span class="sticker__no">${item.number}</span>${name}</span>
+          <span class="sticker__code">${item.code}</span>
+        </figcaption>
+      </figure>`;
   })
   .join('\n');
+
+const siteLabel = APP_SHARE_URL.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 const html = `<!doctype html>
 <html lang="et">
@@ -214,67 +146,68 @@ const html = `<!doctype html>
   @font-face { font-family: 'Space Grotesk'; src: url('fonts/space-400.ttf'); font-weight: 400; }
   @font-face { font-family: 'Space Grotesk'; src: url('fonts/space-600.ttf'); font-weight: 600; }
 
-  :root { --paper: #f4efe4; --ink: #17271d; --red: #b43c28; --green: #1e3a2a; --gold: #d6a249; }
+  :root { --paper: #f4efe4; --ink: #17271d; --red: #b43c28; --muted: #667569; --line: rgba(23,39,29,.22); }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #ddd3c1; color: var(--ink); font-family: 'Space Grotesk', sans-serif; }
+  html, body { margin: 0; }
+  body {
+    background: #dcd4c2; color: var(--ink); font-family: 'Space Grotesk', sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
   .toolbar {
-    max-width: 210mm; margin: 0 auto; padding: 18px 12px 8px;
+    width: 210mm; margin: 0 auto; padding: 18px 0 8px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
   .toolbar h1 { font-family: 'Fraunces', Georgia, serif; font-size: 20px; margin: 0; letter-spacing: -0.4px; }
-  .toolbar p { margin: 2px 0 0; font-size: 11px; opacity: .68; }
+  .toolbar p { margin: 3px 0 0; font-size: 11px; color: var(--muted); }
   .print {
-    border: 0; background: var(--red); color: #fff; font: 600 12px 'Space Grotesk', sans-serif;
+    flex: none; border: 0; background: var(--red); color: #fff; font: 600 12px 'Space Grotesk', sans-serif;
     padding: 11px 20px; border-radius: 999px; cursor: pointer;
   }
   .sheet {
-    width: 210mm; min-height: 297mm; margin: 8px auto 24px; padding: 8mm;
-    background: var(--paper); display: flex; flex-direction: column; gap: 2.5mm;
+    width: 210mm; height: 297mm; margin: 8px auto 24px; padding: 8mm; overflow: hidden;
+    background: var(--paper); display: flex; flex-direction: column; gap: 3mm;
     box-shadow: 0 20px 50px rgba(23,39,29,.18);
   }
   .sheet__head {
-    display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid rgba(23,39,29,.25); padding-bottom: 2mm;
-    font-size: 7px; letter-spacing: 1.6px; text-transform: uppercase;
+    flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 6mm;
+    border-bottom: 1px solid var(--line); padding-bottom: 2.2mm;
   }
-  .sheet__brand { font-weight: 600; letter-spacing: 2px; }
-  .sheet__grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, 1fr); gap: 2.5mm; }
-  .sticker {
-    background: var(--paper); border: 1px dashed rgba(23,39,29,.24); border-radius: 3mm;
-    padding: 2mm; display: flex; flex-direction: column; min-height: 0;
-    box-shadow: inset 0 1.6mm 0 var(--accent);
-    break-inside: avoid;
+  .sheet__brand { font-size: 9px; font-weight: 600; letter-spacing: 2.4px; white-space: nowrap; }
+  .sheet__brand em { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 14px; letter-spacing: -.15px; margin-left: 1.6mm; }
+  .sheet__meta { font-size: 6.3px; letter-spacing: 1.25px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .sheet__grid {
+    flex: 1; min-height: 0; display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    column-gap: 3.5mm; row-gap: 2.6mm;
   }
-  .sticker__top { display: flex; justify-content: space-between; font-size: 5.2px; letter-spacing: 1.2px; text-transform: uppercase; opacity: .7; }
-  .sticker__brand { font-weight: 600; letter-spacing: 2px; }
-  .sticker__main { flex: 1; display: grid; grid-template-columns: 18mm 1fr 24mm; align-items: center; gap: 2mm; min-height: 0; }
-  .sticker__art { width: 18mm; height: 18mm; display: flex; align-items: center; justify-content: center; }
-  .sticker__art svg, .sticker__art img { width: 100%; height: 100%; object-fit: contain; }
-  .sticker__copy { min-width: 0; }
-  .sticker__status { font-size: 4.4px; font-weight: 600; letter-spacing: .5px; color: var(--accent); text-transform: uppercase; }
-  .sticker__copy h2 {
-    font-family: 'Fraunces', Georgia, serif; font-size: 10.5px; line-height: 1.02; letter-spacing: -.25px;
-    margin: .7mm 0 0; overflow-wrap: anywhere;
+  .sticker { min-height: 0; margin: 0; display: flex; flex-direction: column; align-items: stretch; break-inside: avoid; }
+  .sticker__frame { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .sticker__frame img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+  .sticker__caption {
+    flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 2mm;
+    margin-top: .5mm; padding: 1.3mm 1.2mm 0; border-top: 1px solid rgba(23,39,29,.16);
   }
-  .latin { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 5.8px; margin: .5mm 0 0; opacity: .7; }
-  .group { font-size: 4.6px; letter-spacing: .35px; opacity: .55; margin: 1mm 0 0; text-transform: uppercase; }
-  .sticker__code { margin-top: 1.2mm; font-size: 5.6px; font-weight: 600; letter-spacing: .9px; color: var(--deep); }
-  .sticker__qr { text-align: center; }
-  .sticker__qr img { width: 24mm; height: 24mm; display: block; border-radius: 1mm; background: #fff; }
-  .sticker__qr span { display: block; margin-top: .5mm; font-size: 4px; letter-spacing: .6px; text-transform: uppercase; opacity: .55; }
-  .sticker__foot {
-    display: flex; justify-content: space-between; border-top: 1px solid rgba(23,39,29,.12);
-    padding-top: 1mm; font-size: 4.2px; letter-spacing: .7px; text-transform: uppercase; opacity: .55;
+  .sticker__name {
+    min-width: 0; display: flex; align-items: baseline; gap: 1.5mm; white-space: nowrap;
+    font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 8.5px; letter-spacing: -.2px;
   }
+  .sticker__no { font-family: 'Space Grotesk', sans-serif; font-size: 6.4px; font-weight: 600; letter-spacing: .8px; color: var(--accent); }
+  .sticker__code { flex: none; font-size: 6px; font-weight: 600; letter-spacing: .8px; color: var(--muted); white-space: nowrap; }
   .sheet__foot {
-    display: flex; justify-content: space-between; border-top: 1px solid rgba(23,39,29,.25);
-    padding-top: 2mm; font-size: 6px; letter-spacing: 1.2px; text-transform: uppercase; opacity: .6;
+    flex: none; display: flex; justify-content: space-between; gap: 5mm;
+    border-top: 1px solid var(--line); padding-top: 2mm; color: var(--muted);
+    font-size: 6px; letter-spacing: 1.1px; text-transform: uppercase;
   }
   @page { size: A4 portrait; margin: 0; }
   @media print {
-    body { background: #fff; }
+    html, body { width: 210mm; height: 297mm; background: var(--paper); }
     .toolbar { display: none; }
     .sheet { margin: 0; box-shadow: none; }
+  }
+  @media screen and (max-width: 850px) {
+    body { overflow-x: auto; }
+    .toolbar { width: 210mm; padding-left: 0; padding-right: 0; }
   }
 </style>
 </head>
@@ -282,21 +215,21 @@ const html = `<!doctype html>
   <div class="toolbar">
     <div>
       <h1>Kuhu kadusid mummud? — kleepsuleht</h1>
-      <p>Prindi A4-le (portrait, 100%, ilma veeristeta). Lõika kleepsud mööda katkendlikku joont.</p>
+      <p>Prindi A4-le (portrait, 100%, taustavärviga). Lõika kleepsud mööda värvilist äärt.</p>
     </div>
     <button class="print" onclick="window.print()">Prindi kleepsuleht</button>
   </div>
   <main class="sheet">
     <header class="sheet__head">
-      <span class="sheet__brand">MUMMUD · KLEEPSUKOGU</span>
-      <span>${printSpecies.length} liiki · ${printSpecies.length} QR-koodi · Eesti punane nimestik</span>
+      <span class="sheet__brand">MUMMUD <em>· kleepsukogu</em></span>
+      <span class="sheet__meta">${printSpecies.length} kleepsu · ${printSpecies.length} QR-koodi · Eesti punane nimestik</span>
     </header>
     <section class="sheet__grid">
       ${cards}
     </section>
     <footer class="sheet__foot">
       <span>Kuhu kadusid mummud? · 2026</span>
-      <span>Skaneeri kleeps telefoniga · eka-veebileht.vercel.app</span>
+      <span>Skaneeri kleeps telefoniga · ${siteLabel}</span>
     </footer>
   </main>
 </body>

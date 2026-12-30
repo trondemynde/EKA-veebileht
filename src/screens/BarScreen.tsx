@@ -1,5 +1,11 @@
 import React, { useCallback, useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { LogoMark } from '../bar/components/Brand';
 import { ToastHost } from '../bar/components/ToastHost';
@@ -18,6 +24,7 @@ export function BarScreen() {
   const navigation = useNavigation<RootNavigation>();
   const setImmersive = useUIStore((state) => state.setImmersive);
   const hydrated = useGameStore((state) => state.hydrated);
+  const loadError = useGameStore((state) => state.loadError);
   const soundOn = useGameStore((state) => state.soundOn);
   const scans = useCollectionStore((state) => state.scans);
   const collectionStatus = useCollectionStore((state) => state.status);
@@ -50,8 +57,23 @@ export function BarScreen() {
         <View style={styles.bootMark}>
           <LogoMark size={62} />
         </View>
-        <Text style={styles.bootTitle}>{tr(language, 'Opening the snack bar…')}</Text>
-        <ActivityIndicator color={colors.honeyDeep} style={styles.spinner} />
+        <Text style={styles.bootTitle}>
+          {tr(
+            language,
+            loadError ? 'Could not load the snack bar progress.' : 'Opening the snack bar…'
+          )}
+        </Text>
+        {loadError ? (
+          <Pressable
+            onPress={() => useGameStore.getState().hydrate()}
+            accessibilityRole="button"
+            style={styles.retry}
+          >
+            <Text style={styles.retryText}>{tr(language, 'Try again')}</Text>
+          </Pressable>
+        ) : (
+          <ActivityIndicator color={colors.honeyDeep} style={styles.spinner} />
+        )}
       </View>
     );
   }
@@ -97,5 +119,17 @@ const styles = StyleSheet.create({
   },
   spinner: {
     marginTop: 14,
+  },
+  retry: {
+    marginTop: 16,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 999,
+    backgroundColor: colors.cocoa,
+  },
+  retryText: {
+    fontFamily: fonts.medium,
+    fontSize: 13,
+    color: colors.cream,
   },
 });

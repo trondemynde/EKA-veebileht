@@ -44,6 +44,8 @@ import type {
   UpgradeId,
 } from './types';
 import { useLanguageStore } from '../../lib/languageStore';
+import { useAuthStore } from '../../lib/authStore';
+import { backend } from '../../lib/backend';
 
 type ServeResult =
   | { type: 'ignored' }
@@ -77,6 +79,7 @@ type MysteryResult = {
 
 type GameStore = {
   hydrated: boolean;
+  loadError: boolean;
   crumbs: number;
   serves: number;
   wrongServes: number;
@@ -103,6 +106,9 @@ type GameStore = {
   linkedVipIds: BugId[];
 
   hydrate: () => Promise<void>;
+  resetForAuthChange: () => void;
+  startGuestSession: () => void;
+  endGuestSession: () => Promise<void>;
   tick: (deltaSeconds: number) => void;
   selectFood: (foodId: FoodId) => void;
   completePrep: (hotMix?: boolean) => void;
@@ -188,7 +194,48 @@ function snapshot(state: GameStore): PersistedGame {
   };
 }
 
+let loadedCloudOwner: string | null = null;
+let cloudLoadOwner: string | null = null;
+let cloudLoadPromise: Promise<void> | null = null;
+let pendingCloudSave: { token: string; state: PersistedGame } | null = null;
+let cloudSaveLoop: Promise<void> | null = null;
+
+function queueCloudSave(token: string, state: PersistedGame) {
+  pendingCloudSave = { token, state };
+  if (cloudSaveLoop) return;
+  cloudSaveLoop = (async () => {
+    try {
+      while (pendingCloudSave) {
+        const job = pendingCloudSave;
+        pendingCloudSave = null;
+        try {
+          if (backend.saveGameSave) await backend.saveGameSave(job.token, job.state);
+        } catch (error) {
+          console.warn('Could not sync the snack bar save.', error);
+        }
+      }
+    } finally {
+      cloudSaveLoop = null;
+    }
+  })();
+}
+
 function persist(state: GameStore) {
+  const auth = useAuthStore.getState();
+  // Guest sessions are intentionally throwaway: never write their progress
+  // into the device save used by real accounts / the presentation demo.
+  if (auth.status === 'guest') return;
+  if (backend.mode === 'supabase') {
+    if (
+      auth.status === 'authenticated' &&
+      auth.token &&
+      auth.user?.id === loadedCloudOwner &&
+      state.hydrated
+    ) {
+      queueCloudSave(auth.token, snapshot(state));
+    }
+    return;
+  }
   AsyncStorage.setItem(SAVE_KEY, JSON.stringify(snapshot(state))).catch(() => undefined);
 }
 
@@ -233,6 +280,7 @@ function startingSelectedFood(serves: number): FoodId {
 
 const freshBase = {
   hydrated: false,
+  loadError: false,
   crumbs: 0,
   serves: 0,
   wrongServes: 0,
@@ -259,10 +307,116 @@ const freshBase = {
   linkedVipIds: [] as BugId[],
 };
 
+function hydratedState(saved: Partial<PersistedGame> | null) {
+  const serves = Math.max(0, Math.floor(Number(saved?.serves) || 0));
+  const upgrades = sanitizeUpgrades(saved?.upgrades);
+  const recipes = sanitizeRecipes(saved?.recipes);
+  const tutorialSeen = Boolean(saved?.tutorialSeen);
+  const soundOn = saved?.soundOn === undefined ? true : Boolean(saved.soundOn);
+  const scanBoosts =
+    saved?.scanBoosts && typeof saved.scanBoosts === 'object' ? saved.scanBoosts : {};
+  const fieldCollected = sanitizeVipIds(saved?.fieldCollected);
+  const linkedVipIds = Array.from(
+    new Set([...sanitizeVipIds(saved?.linkedVipIds), ...fieldCollected])
+  ) as BugId[];
+  for (const id of fieldCollected) {
+    if (recipes[id]) {
+      recipes[id] = { ...recipes[id], unlocked: true };
+    }
+  }
+  const initial = makeCustomer(serves, [], scanBoosts, fieldCollected);
+
+  return {
+    hydrated: true,
+    loadError: false,
+    crumbs: Math.max(0, Number(saved?.crumbs) || 0),
+    serves,
+    wrongServes: Math.max(0, Math.floor(Number(saved?.wrongServes) || 0)),
+    combo: 0,
+    comboRemaining: 0,
+    maxCombo: Math.max(0, Math.floor(Number(saved?.maxCombo) || 0)),
+    customers: [initial],
+    selectedFoodId: startingSelectedFood(serves),
+    readyFoodId: null,
+    readyHotMix: false,
+    nextSpawnIn: CUSTOMER_SPAWN_SECONDS,
+    upgrades,
+    recipes,
+    servesUntilMystery: Math.max(
+      1,
+      Math.floor(
+        Number(saved?.servesUntilMystery) || randomMysteryCountdown(Math.random)
+      )
+    ),
+    mysteriesSeen: Math.max(0, Math.floor(Number(saved?.mysteriesSeen) || 0)),
+    mysteriesSolved: Math.max(0, Math.floor(Number(saved?.mysteriesSolved) || 0)),
+    pity: Math.max(0, Math.min(9, Math.floor(Number(saved?.pity) || 0))),
+    mystery: null,
+    tutorialSeen,
+    soundOn,
+    announcement: null,
+    scanBoosts,
+    fieldCollected,
+    linkedVipIds,
+  };
+}
+
 export const useGameStore = create<GameStore>((set, get) => ({
   ...freshBase,
 
   async hydrate() {
+    const auth = useAuthStore.getState();
+
+    if (backend.mode === 'supabase') {
+      if (
+        auth.status !== 'authenticated' ||
+        !auth.token ||
+        !auth.user ||
+        !backend.loadGameSave
+      ) {
+        return;
+      }
+      const ownerId = auth.user.id;
+      const token = auth.token;
+      const loadGameSave = backend.loadGameSave;
+      if (get().hydrated && loadedCloudOwner === ownerId) return;
+      if (cloudLoadOwner === ownerId && cloudLoadPromise) return cloudLoadPromise;
+
+      loadedCloudOwner = null;
+      cloudLoadOwner = ownerId;
+      set({ hydrated: false, loadError: false });
+
+      const request = (async () => {
+        // If the same browser is switching accounts quickly, let any queued
+        // saves from the previous session land before reading the new state.
+        if (cloudSaveLoop) await cloudSaveLoop;
+        if (cloudLoadOwner !== ownerId) return;
+
+        let saved: Partial<PersistedGame> | null = null;
+        try {
+          const raw = await loadGameSave(token);
+          saved = raw && typeof raw === 'object' ? (raw as Partial<PersistedGame>) : null;
+        } catch {
+          if (cloudLoadOwner === ownerId) {
+            cloudLoadOwner = null;
+            cloudLoadPromise = null;
+            set({ hydrated: false, loadError: true });
+          }
+          return;
+        }
+
+        if (cloudLoadOwner !== ownerId) return;
+        cloudLoadOwner = null;
+        cloudLoadPromise = null;
+        loadedCloudOwner = ownerId;
+        set(hydratedState(saved));
+      })();
+
+      cloudLoadPromise = request;
+      await request;
+      return;
+    }
+
     if (get().hydrated) return;
     let saved: Partial<PersistedGame> | null = null;
     try {
@@ -271,57 +425,32 @@ export const useGameStore = create<GameStore>((set, get) => ({
     } catch {
       saved = null;
     }
+    set(hydratedState(saved));
+  },
 
-    const serves = Math.max(0, Math.floor(Number(saved?.serves) || 0));
-    const upgrades = sanitizeUpgrades(saved?.upgrades);
-    const recipes = sanitizeRecipes(saved?.recipes);
-    const tutorialSeen = Boolean(saved?.tutorialSeen);
-    const soundOn = saved?.soundOn === undefined ? true : Boolean(saved.soundOn);
-    const scanBoosts =
-      saved?.scanBoosts && typeof saved.scanBoosts === 'object' ? saved.scanBoosts : {};
-    const fieldCollected = sanitizeVipIds(saved?.fieldCollected);
-    const linkedVipIds = Array.from(
-      new Set([...sanitizeVipIds(saved?.linkedVipIds), ...fieldCollected])
-    ) as BugId[];
-    for (const id of fieldCollected) {
-      if (recipes[id]) {
-        recipes[id] = { ...recipes[id], unlocked: true };
-      }
-    }
-    const initial = makeCustomer(serves, [], scanBoosts, fieldCollected);
+  resetForAuthChange() {
+    loadedCloudOwner = null;
+    cloudLoadOwner = null;
+    cloudLoadPromise = null;
+    set({ ...freshBase });
+  },
 
+  startGuestSession() {
     set({
+      ...freshBase,
       hydrated: true,
-      crumbs: Math.max(0, Number(saved?.crumbs) || 0),
-      serves,
-      wrongServes: Math.max(0, Math.floor(Number(saved?.wrongServes) || 0)),
-      combo: 0,
-      comboRemaining: 0,
-      maxCombo: Math.max(0, Math.floor(Number(saved?.maxCombo) || 0)),
-      customers: [initial],
-      selectedFoodId: startingSelectedFood(serves),
-      readyFoodId: null,
-      readyHotMix: false,
-      nextSpawnIn: CUSTOMER_SPAWN_SECONDS,
-      upgrades,
-      recipes,
-      servesUntilMystery: Math.max(
-        1,
-        Math.floor(
-          Number(saved?.servesUntilMystery) || randomMysteryCountdown(Math.random)
-        )
-      ),
-      mysteriesSeen: Math.max(0, Math.floor(Number(saved?.mysteriesSeen) || 0)),
-      mysteriesSolved: Math.max(0, Math.floor(Number(saved?.mysteriesSolved) || 0)),
-      pity: Math.max(0, Math.min(9, Math.floor(Number(saved?.pity) || 0))),
-      mystery: null,
-      tutorialSeen,
-      soundOn,
-      announcement: null,
-      scanBoosts,
-      fieldCollected,
-      linkedVipIds,
+      soundOn: get().soundOn,
+      customers: [makeCustomer(0, [], {}, [], 'caterpillar')],
+      selectedFoodId: 'aphid_mash',
+      upgrades: { ...defaultUpgrades },
+      recipes: defaultRecipes(),
+      servesUntilMystery: randomMysteryCountdown(Math.random),
     });
+  },
+
+  async endGuestSession() {
+    set({ hydrated: false });
+    await get().hydrate();
   },
 
   tick(deltaSeconds) {
@@ -650,7 +779,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         if (recipes[id]) recipes[id] = { ...recipes[id], unlocked: true };
       }
     }
-    await AsyncStorage.removeItem(SAVE_KEY);
+    if (backend.mode !== 'supabase') await AsyncStorage.removeItem(SAVE_KEY);
     const initial = makeCustomer(0, [], scanBoosts, fieldCollected, 'caterpillar');
     set({
       ...freshBase,

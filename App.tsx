@@ -1,5 +1,5 @@
 import 'react-native-gesture-handler';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -25,6 +25,7 @@ import { BrandMark } from './src/components/Brand';
 import { ToastHost } from './src/components/ToastHost';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { AuthScreen } from './src/screens/AuthScreen';
+import { PasswordResetScreen } from './src/screens/PasswordResetScreen';
 import { SharedBugScreen } from './src/screens/SharedBugScreen';
 import { useAuthStore } from './src/lib/authStore';
 import { useCollectionStore, uniqueInsectIds } from './src/lib/collectionStore';
@@ -33,6 +34,7 @@ import { useLanguageStore } from './src/lib/languageStore';
 import { useT } from './src/i18n';
 import { parseStickerCode } from './src/lib/qr';
 import { useGameStore } from './src/bar/game/store';
+import { backend } from './src/lib/backend';
 import { colors, fonts, radius, shadow } from './src/theme';
 
 function BootScreen() {
@@ -80,6 +82,8 @@ function AppContent() {
   const catalogItems = useSpeciesCatalog((state) => state.items);
   const catalogStatus = useSpeciesCatalog((state) => state.status);
   const languageHydrated = useLanguageStore((state) => state.hydrated);
+  const recoveryMode = useAuthStore((state) => state.recoveryMode);
+  const previousAuthStatus = useRef<string | null>(null);
 
   const shared = sharedCode ? parseStickerCode(sharedCode, catalogItems) : null;
   const closeShared = () => {
@@ -95,7 +99,7 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    if (authStatus === 'authenticated' && token) {
+    if ((authStatus === 'authenticated' && token) || authStatus === 'guest') {
       loadCollection();
     } else if (authStatus === 'anonymous') {
       clearCollection();
@@ -103,12 +107,37 @@ function AppContent() {
   }, [authStatus, token, loadCollection, clearCollection]);
 
   useEffect(() => {
+    if (backend.mode === 'supabase') {
+      if (authStatus === 'guest') {
+        useGameStore.getState().startGuestSession();
+      } else if (authStatus === 'authenticated') {
+        void useGameStore.getState().hydrate();
+      } else if (authStatus === 'anonymous') {
+        useGameStore.getState().resetForAuthChange();
+      }
+      previousAuthStatus.current = authStatus;
+      return;
+    }
+
+    const wasGuest = previousAuthStatus.current === 'guest';
+    if (authStatus === 'guest' && !wasGuest) {
+      useGameStore.getState().startGuestSession();
+    } else if (wasGuest && authStatus !== 'guest') {
+      void useGameStore.getState().endGuestSession();
+    }
+    previousAuthStatus.current = authStatus;
+  }, [authStatus]);
+
+  useEffect(() => {
     if (!gameHydrated) return;
     if (authStatus === 'anonymous') {
       useGameStore.getState().syncFieldCollection([]);
       return;
     }
-    if (authStatus === 'authenticated' && collectionStatus === 'ready') {
+    if (
+      (authStatus === 'authenticated' || authStatus === 'guest') &&
+      collectionStatus === 'ready'
+    ) {
       const activeIds = new Set(catalogItems.map((item) => item.id));
       useGameStore
         .getState()
@@ -117,6 +146,7 @@ function AppContent() {
   }, [authStatus, catalogItems, collectionStatus, gameHydrated, scans]);
 
   if (!languageHydrated) return <BootScreen />;
+  if (recoveryMode) return <PasswordResetScreen />;
 
   if (sharedCode) {
     if (catalogStatus !== 'ready') return <BootScreen />;

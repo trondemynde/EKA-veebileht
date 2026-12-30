@@ -90,7 +90,7 @@ export const restBackend: Backend = {
       body: { name, email, password },
     });
     await AsyncStorage.setItem(TOKEN_KEY, session.token);
-    return session;
+    return { session, needsEmailConfirmation: false };
   },
 
   async signOut(token) {

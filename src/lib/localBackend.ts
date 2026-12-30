@@ -59,6 +59,10 @@ function publicUser(user: DbUser): AppUser {
     email: user.email,
     name: user.name,
     createdAt: user.createdAt,
+    // The seeded local demo is the presenter account. In Supabase mode the
+    // admin/demo roles come from app_metadata instead (see supabaseMappers).
+    isAdmin: user.email === 'demo@mummud.ee',
+    isDemo: user.email === 'demo@mummud.ee',
   };
 }
 
@@ -214,7 +218,7 @@ export const localBackend: Backend = {
       passwordHash: await hashPassword(password, salt),
     };
     db.users.push(user);
-    return createSession(db, user);
+    return { session: await createSession(db, user), needsEmailConfirmation: false };
   },
 
   async signOut(token) {

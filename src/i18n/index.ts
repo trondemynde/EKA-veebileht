@@ -236,10 +236,10 @@ const enSource: Dictionary = {
   Kustuta: 'Delete',
   'Kustuta liik': 'Delete species',
   'KLEEPSUKOGU · EESTI': 'STICKER COLLECTION · ESTONIA',
-  'Kuhu kadusid mummud?': 'Where did the mummies go?',
+  'Kuhu kadusid mummud?': 'Where did the bugs go?',
   'Laen metsa ja kleepse…': 'Loading the forest and stickers…',
   'Kuhu kadusid': 'Where did the',
-  'mummud?': 'mummies go?',
+  'mummud?': 'bugs go?',
   'Eesti punane nimestik': 'Estonian Red List',
   'Asukohad on üldistatud.': 'Locations are generalised.',
   'Täpseid leiukohti ei avalikustata ega salvestata.':
@@ -366,6 +366,7 @@ const enSource: Dictionary = {
   'Kogu täidetud': 'Collection complete',
   'KOGU JA KLEEBISED': 'COLLECTION AND STICKERS',
   'Sinu kogu': 'Your collection',
+  'Kleebised ja kleepsuleht': 'Stickers and sticker sheet',
   'Kleebised ja testkoodid': 'Stickers and test codes',
   'Leiualade kaart': 'Sighting areas map',
   SISU: 'CONTENT',
@@ -380,12 +381,12 @@ const enSource: Dictionary = {
   PROJEKTIST: 'ABOUT THE PROJECT',
   'Väike kogu suurest loodusest.': 'A small collection from big nature.',
   '„Kuhu kadusid mummud?“ on Eesti putukate kleepsukogu. {n} liiki, {n} kleepsu ja {n} lugu sellest, mida saame nende hoidmiseks teha.':
-    '“Where did the mummies go?” is an Estonian insect sticker collection. {n} species, {n} stickers and {n} stories about what we can do to protect them.',
+    '“Where did the bugs go?” is an Estonian insect sticker collection. {n} species, {n} stickers and {n} stories about what we can do to protect them.',
   'Asukohad on üldistatud. Täpseid leiukohti ei avalikustata ega salvestata.':
     'Locations are generalised. Exact locations are neither published nor stored.',
   'Logi välja': 'Log out',
   'Lähtesta demoandmed': 'Reset demo data',
-  'Kuhu kadusid mummud? · versioon 1.0.0': 'Where did the mummies go? · version 1.0.0',
+  'Kuhu kadusid mummud? · versioon 1.0.0': 'Where did the bugs go? · version 1.0.0',
   'Logi välja?': 'Log out?',
   'Kogu jääb sellesse seadmesse alles ja on hiljem uuesti avatav.':
     'Your collection stays on this device and can be opened again later.',
@@ -566,18 +567,20 @@ const enSource: Dictionary = {
     'Open public/sticker-sheet.html on a computer and print on A4',
   Kleebised: 'Stickers',
   'DEMO · {n} KLEEPSU': 'DEMO · {n} STICKERS',
+  'KLEEPSULEHT · {n} LIIKI': 'STICKER SHEET · {n} SPECIES',
   'Prindi, lõika, skaneeri.': 'Print, cut, scan.',
   'See on sama kleepsuleht, mis päris tootes. Prindi A4-le, lõika kleepsud välja ja skaneeri QR-koode rakendusega. Iga kood lisab ühe liigi sinu kogusse.':
     'This is the same sticker sheet as in the original product. Print on A4, cut out the stickers and scan the QR codes with the app. Each code adds one species to your collection.',
   'Ava prinditav leht': 'Open printable sheet',
   '{n}/{m} kogutud': '{n}/{m} collected',
-  'Fail asub kaustas public/sticker-sheet.html. QR-koodid on kleepsu alumises osas.':
-    'The file is at public/sticker-sheet.html. The QR codes are at the bottom of each sticker.',
+  'Fail asub kaustas public/sticker-sheet.html. QR-koodid on iga kleepsu sees.':
+    'The file is at public/sticker-sheet.html. Each sticker has its QR code built in.',
   Prindi: 'Print',
-  'Ava kleepsuleht ja prindi A4-le, 100% suurusega.':
-    'Open the sticker sheet and print it on A4 at 100% size.',
+  'Ava kleepsuleht ja prindi A4-le taustavärviga, 100% suurusega.':
+    'Open the sticker sheet and print it on A4 with background graphics at 100% size.',
   Lõika: 'Cut',
-  'Lõika mööda katkendlikku joont kleepsud.': 'Cut out the stickers along the dashed line.',
+  'Lõika kleepsud mööda värvilist äärt välja.':
+    'Cut out the stickers along their coloured edge.',
   'Ava rakenduses Skaneeri ja suuna kaamera koodile.':
     'Open Scan in the app and point the camera at the code.',
   KLEEPSULEHT: 'STICKER SHEET',
@@ -587,6 +590,9 @@ const enSource: Dictionary = {
   '{name}, kood {code}': '{name}, code {code}',
   'QR-kood {code}': 'QR code {code}',
   'Skaneeri mind': 'Scan me',
+  'Prindi kleepsud': 'Print the stickers',
+  'Prindi kleepsuleht ja skaneeri selle koode.':
+    'Print the sticker sheet and scan its codes.',
   'Kuidas demot proovida?': 'How to try the demo',
   'Prindi leht paberile või ava see teises seadmes. Skaneeri kleeps rakenduse kaameraga. Kui kaamerat ei ole, sisesta kood skanneris käsitsi — tulemus on sama.':
     'Print the sheet or open it on another device. Scan the sticker with the app camera. If you have no camera, enter the code manually — the result is the same.',
@@ -599,7 +605,7 @@ const enSource: Dictionary = {
   'Seda liiki ei leitud': 'Species not found',
   'Koodiga „{code}” liiki praeguses kogus ei ole. Võib-olla on see kleeps vana või on liik kataloogist eemaldatud.':
     'There is no species with code “{code}” in the current collection. The sticker may be old or the species may have been removed from the catalogue.',
-  'Ava Mummud': 'Open Mummud',
+  'Ava Mummud': 'Open the app',
   'TEAD, ET…': 'DID YOU KNOW…',
   'KUIDAS AIDATA': 'HOW TO HELP',
   Sina: 'You',
@@ -607,9 +613,12 @@ const enSource: Dictionary = {
   'Näita parooli': 'Show password',
   'Peida parool': 'Hide password',
   'See on jagatud liigikaart. Ava Mummud, et oma kogu näha ja see liik skaneerida.':
-    'This is a shared species card. Open Mummud to see your collection and scan this species.',
+    'This is a shared species card. Open the app to see your collection and scan this species.',
 
   // Admin
+  'Ligipääs puudub': 'Access denied',
+  'Haldusvaade on ainult administraatorile.':
+    'The admin view is available to administrators only.',
   'Fotode luba puudub': 'Photo permission is missing',
   'Pilti ei õnnestunud lugeda': 'Could not read the image',
   'Pilt on liiga suur. Vali väiksem foto.': 'The image is too large. Choose a smaller photo.',
@@ -718,6 +727,62 @@ const enSource: Dictionary = {
     ' This species is also a Bug Snack Bar VIP — it will be removed from the bar VIP list.',
   'Skaneerimisajalugu jääb seadmesse, kuid seda ei kuvata.':
     'Scan history stays on the device but is no longer shown.',
+
+  // Hosted accounts
+  'Kinnita esmalt oma e-posti aadress.': 'Confirm your email address first.',
+  'E-posti saatmise limiit on täis. Proovi umbes tunni pärast uuesti.':
+    'The email sending limit has been reached. Try again in about an hour.',
+  'E-posti ei õnnestunud saata. Proovi hiljem uuesti.':
+    'Could not send the email. Try again later.',
+  'CAPTCHA kontroll ei õnnestunud. Proovi uuesti.':
+    'CAPTCHA verification failed. Try again.',
+  'Liiga palju katseid. Proovi hiljem uuesti.': 'Too many attempts. Try again later.',
+  'Check your email to confirm your account, then log in.':
+    'Check your email to confirm your account, then log in.',
+  'Sinu konto ja kogu salvestatakse andmebaasi ning on igal seadmel saadaval.':
+    'Your account and collection are saved in the database and available on every device.',
+  'Salvestub kontole': 'Saved to account',
+  'Kogu jääb sinu kontole ja on igal seadmel uuesti avatav.':
+    'Your collection stays with your account and can be opened again on any device.',
+  'Sessioon on aegunud. Logi uuesti sisse.': 'Your session has expired. Log in again.',
+  'Unustasid parooli?': 'Forgot password?',
+  'Kui selle e-aadressiga konto on olemas, saatsime parooli lähtestamise lingi. Kontrolli oma postkasti.':
+    "If an account exists for that email, we've sent a password reset link. Check your inbox.",
+  'PAROOLI LÄHTESTAMINE': 'PASSWORD RESET',
+  'Vali uus parool': 'Choose a new password',
+  'Sisesta oma kontole uus parool. Pärast salvestamist saad sellega sisse logida.':
+    'Enter a new password for your account. You can use it to log in after saving.',
+  'Uus parool': 'New password',
+  'Korda uus parool': 'Repeat new password',
+  'Sisesta parool veel kord.': 'Enter the password again.',
+  'Paroolid ei klapi.': 'Passwords do not match.',
+  'Salvesta uus parool': 'Save new password',
+  'Parool on uuendatud.': 'Password updated.',
+  'Tagasi sisselogimisele': 'Back to login',
+  'Kustuta konto': 'Delete account',
+  'Kustuta konto?': 'Delete account?',
+  'Konto, kogu ja mängu edenemine kustutatakse jäädavalt. Seda ei saa tagasi võtta.':
+    'Your account, collection and game progress will be permanently deleted. This cannot be undone.',
+  'Konto kustutamine ebaõnnestus.': 'Account deletion failed.',
+  'Konto on kustutatud.': 'Account deleted.',
+  'Jätka ilma kontota': 'Continue without an account',
+  'Tutvu rakendusega ilma kontot loomata. Edenemine ei salvestu.':
+    "Explore the app without creating an account. Your progress won't be saved.",
+  'Külalisvaade — edenemine ei salvestu.': 'Guest view — progress is not saved.',
+  külaline: 'guest',
+  Külaline: 'Guest',
+  KÜLALISVAADE: 'GUEST VIEW',
+  TUTVUMISREŽIIM: 'PREVIEW MODE',
+  'Proovid ilma kontota.': 'You are trying it without an account.',
+  'Sinu leiud ja mängu edenemine kaovad, kui lehe sulged. Loo konto, kui soovid neid hoida.':
+    'Your finds and game progress disappear when you close the page. Create an account if you want to keep them.',
+  Kontota: 'No account',
+  'Ei salvestata': 'Not saved',
+  'Välju külalisvaatest': 'Leave guest view',
+  'Välju külalisvaatest?': 'Leave guest view?',
+  'Külalisvaate edenemine kustub. Kas soovid lahkuda?':
+    'Guest progress will be lost. Do you want to leave?',
+  'Külalisvaatest väljutud': 'Left guest view',
 };
 
 export function translate(locale: Locale, key: string, vars?: Record<string, string | number>) {

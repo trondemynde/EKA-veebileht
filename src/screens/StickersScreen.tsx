@@ -42,7 +42,7 @@ export function StickersScreen() {
     <Screen>
       <BackHeader onBack={() => navigation.goBack()} title={t('Kleebised')} />
       <View style={styles.hero}>
-        <Text style={type.label}>{t('DEMO · {n} KLEEPSU', { n: items.length })}</Text>
+        <Text style={type.label}>{t('KLEEPSULEHT · {n} LIIKI', { n: items.length })}</Text>
         <Text style={styles.title}>{t('Prindi, lõika, skaneeri.')}</Text>
         <Text style={styles.lead}>
           {t('See on sama kleepsuleht, mis päris tootes. Prindi A4-le, lõika kleepsud välja ja skaneeri QR-koode rakendusega. Iga kood lisab ühe liigi sinu kogusse.')}
@@ -61,15 +61,15 @@ export function StickersScreen() {
         <View style={styles.heroFine}>
           <Ionicons name="information-circle-outline" size={13} color={colors.sage} />
           <Text style={styles.heroFineText}>
-            {t('Fail asub kaustas public/sticker-sheet.html. QR-koodid on kleepsu alumises osas.')}
+            {t('Fail asub kaustas public/sticker-sheet.html. QR-koodid on iga kleepsu sees.')}
           </Text>
         </View>
       </View>
 
       <View style={styles.steps}>
         {[
-          ['1', 'Prindi', 'Ava kleepsuleht ja prindi A4-le, 100% suurusega.'],
-          ['2', 'Lõika', 'Lõika mööda katkendlikku joont kleepsud.'],
+          ['1', 'Prindi', 'Ava kleepsuleht ja prindi A4-le taustavärviga, 100% suurusega.'],
+          ['2', 'Lõika', 'Lõika kleepsud mööda värvilist äärt välja.'],
           ['3', 'Skaneeri', 'Ava rakenduses Skaneeri ja suuna kaamera koodile.'],
         ].map(([number, title, body]) => (
           <View key={number} style={styles.step}>

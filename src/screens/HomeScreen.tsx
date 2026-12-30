@@ -40,6 +40,8 @@ import type { TabScreenNavigation } from '../navigation/types';
 export function HomeScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const user = useAuthStore((state) => state.user);
+  const authStatus = useAuthStore((state) => state.status);
+  const isGuest = authStatus === 'guest';
   const summary = useCollectionSummary();
   const t = useT();
   const language = useLanguageStore((state) => state.language);
@@ -48,7 +50,7 @@ export function HomeScreen() {
   const todayFact = factForToday(summary.items);
   const factSpecies = todayFact.species;
   const fact = todayFact.fact;
-  const firstName = user?.name?.split(' ')[0] ?? 'uurija';
+  const firstName = user?.name?.split(' ')[0] ?? (isGuest ? t('külaline') : 'uurija');
   const status = factSpecies ? statusColors[factSpecies.status] : null;
 
   return (
@@ -67,6 +69,15 @@ export function HomeScreen() {
           <Text style={styles.avatarText}>{initials(user?.name ?? 'M M')}</Text>
         </Pressable>
       </View>
+
+      {isGuest ? (
+        <View style={styles.guestNotice}>
+          <Ionicons name="eye-outline" size={14} color={colors.forest} />
+          <Text style={styles.guestNoticeText}>
+            {t('Külalisvaade — edenemine ei salvestu.')}
+          </Text>
+        </View>
+      ) : null}
 
       <FadeIn>
         <Text style={styles.greeting}>
@@ -354,6 +365,25 @@ function MiniMap() {
 const styles = StyleSheet.create({
   content: {
     paddingTop: 8,
+  },
+  guestNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    marginTop: 10,
+    marginBottom: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: radius.md,
+    backgroundColor: colors.sageLight,
+    borderWidth: 1,
+    borderColor: 'rgba(63,122,78,.2)',
+  },
+  guestNoticeText: {
+    flex: 1,
+    fontFamily: fonts.medium,
+    fontSize: 10.5,
+    color: colors.forest,
   },
   topBar: {
     flexDirection: 'row',

@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import { backend } from './backend';
 import { ApiError, type AppUser } from './types';
 
-type AuthStatus = 'booting' | 'anonymous' | 'authenticated';
+type AuthStatus = 'booting' | 'anonymous' | 'authenticated' | 'guest';
+export type SignUpStatus = 'signed_in' | 'confirm_email' | 'failed';
 
 type AuthState = {
   status: AuthStatus;
@@ -10,10 +11,21 @@ type AuthState = {
   token: string | null;
   busy: boolean;
   errorCode: string | null;
+  recoveryMode: boolean;
   hydrate: () => Promise<void>;
-  signIn: (email: string, password: string) => Promise<boolean>;
-  signUp: (name: string, email: string, password: string) => Promise<boolean>;
+  enterGuest: () => void;
+  signIn: (email: string, password: string, captchaToken?: string) => Promise<boolean>;
+  signUp: (
+    name: string,
+    email: string,
+    password: string,
+    captchaToken?: string
+  ) => Promise<SignUpStatus>;
   signOut: () => Promise<void>;
+  requestPasswordReset: (email: string, captchaToken?: string) => Promise<boolean>;
+  updatePassword: (password: string) => Promise<boolean>;
+  exitPasswordRecovery: () => Promise<void>;
+  deleteAccount: () => Promise<boolean>;
   resetDemo: () => Promise<void>;
   clearError: () => void;
 };
@@ -29,19 +41,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   token: null,
   busy: false,
   errorCode: null,
+  recoveryMode: false,
 
   async hydrate() {
     try {
       const session = await backend.restoreSession();
+      const recoveryMode = (await backend.isPasswordRecoveryPending?.()) ?? false;
       if (session) {
         set({
           status: 'authenticated',
           user: session.user,
           token: session.token,
           errorCode: null,
+          recoveryMode,
         });
       } else {
-        set({ status: 'anonymous', user: null, token: null });
+        set({ status: 'anonymous', user: null, token: null, recoveryMode });
       }
     } catch (error) {
       set({
@@ -49,20 +64,33 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         user: null,
         token: null,
         errorCode: toCode(error),
+        recoveryMode: false,
       });
     }
   },
 
-  async signIn(email, password) {
+  enterGuest() {
+    set({
+      status: 'guest',
+      user: null,
+      token: null,
+      busy: false,
+      errorCode: null,
+      recoveryMode: false,
+    });
+  },
+
+  async signIn(email, password, captchaToken) {
     set({ busy: true, errorCode: null });
     try {
-      const session = await backend.signIn(email, password);
+      const session = await backend.signIn(email, password, captchaToken);
       set({
         status: 'authenticated',
         user: session.user,
         token: session.token,
         busy: false,
         errorCode: null,
+        recoveryMode: false,
       });
       return true;
     } catch (error) {
@@ -71,21 +99,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  async signUp(name, email, password) {
+  async signUp(name, email, password, captchaToken) {
     set({ busy: true, errorCode: null });
     try {
-      const session = await backend.signUp(name, email, password);
+      const result = await backend.signUp(name, email, password, captchaToken);
+      if (!result.session) {
+        set({ busy: false, errorCode: null });
+        return 'confirm_email';
+      }
       set({
         status: 'authenticated',
-        user: session.user,
-        token: session.token,
+        user: result.session.user,
+        token: result.session.token,
         busy: false,
         errorCode: null,
+        recoveryMode: false,
       });
-      return true;
+      return 'signed_in';
     } catch (error) {
       set({ busy: false, errorCode: toCode(error) });
-      return false;
+      return 'failed';
     }
   },
 
@@ -103,7 +136,81 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         token: null,
         busy: false,
         errorCode: null,
+        recoveryMode: false,
       });
+    }
+  },
+
+  async requestPasswordReset(email, captchaToken) {
+    set({ busy: true, errorCode: null });
+    try {
+      if (!backend.requestPasswordReset) {
+        throw new ApiError('UNKNOWN', 'Password recovery is not available.');
+      }
+      await backend.requestPasswordReset(email, captchaToken);
+      set({ busy: false, errorCode: null });
+      return true;
+    } catch (error) {
+      set({ busy: false, errorCode: toCode(error) });
+      return false;
+    }
+  },
+
+  async updatePassword(password) {
+    set({ busy: true, errorCode: null });
+    try {
+      if (!backend.updatePassword) {
+        throw new ApiError('UNKNOWN', 'Password recovery is not available.');
+      }
+      await backend.updatePassword(password);
+      await backend.clearPasswordRecovery?.();
+      set({ busy: false, errorCode: null, recoveryMode: false });
+      return true;
+    } catch (error) {
+      set({ busy: false, errorCode: toCode(error) });
+      return false;
+    }
+  },
+
+  async exitPasswordRecovery() {
+    const token = get().token;
+    try {
+      if (token) await backend.signOut(token);
+      await backend.clearPasswordRecovery?.();
+    } catch {
+      // Cancelling recovery must always return to the normal auth screen.
+      await backend.clearPasswordRecovery?.().catch(() => undefined);
+    }
+    set({
+      status: 'anonymous',
+      user: null,
+      token: null,
+      busy: false,
+      errorCode: null,
+      recoveryMode: false,
+    });
+  },
+
+  async deleteAccount() {
+    set({ busy: true, errorCode: null });
+    try {
+      if (!backend.deleteAccount) {
+        throw new ApiError('UNKNOWN', 'Account deletion is not available.');
+      }
+      await backend.deleteAccount(get().token ?? '');
+      await backend.clearPasswordRecovery?.().catch(() => undefined);
+      set({
+        status: 'anonymous',
+        user: null,
+        token: null,
+        busy: false,
+        errorCode: null,
+        recoveryMode: false,
+      });
+      return true;
+    } catch (error) {
+      set({ busy: false, errorCode: toCode(error) });
+      return false;
     }
   },
 
@@ -117,6 +224,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       token: null,
       busy: false,
       errorCode: null,
+      recoveryMode: false,
     });
   },
 

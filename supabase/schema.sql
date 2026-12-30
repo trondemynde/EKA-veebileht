@@ -1,6 +1,7 @@
--- Kuhu kadusid mummud? — optional Supabase/Postgres schema.
--- The Expo demo works without this file. Use it when deploying the REST/Supabase
--- production variant described in docs/BACKEND.md.
+-- Kuhu kadusid mummud? — Supabase production foundation.
+-- Run this once in the Supabase SQL Editor (or via the Supabase CLI), then
+-- apply supabase/seed.sql. The app selects this backend when
+-- EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY are set.
 
 create extension if not exists pgcrypto;
 
@@ -13,7 +14,7 @@ create table if not exists public.insects (
   description text not null,
   fact text,
   taxon_group text not null,
-  red_list_status text not null check (red_list_status in ('CR', 'EN', 'VU')),
+  red_list_status text not null check (red_list_status in ('CR', 'EN', 'VU', 'LC')),
   habitat text,
   location_label text,
   location_county text,
@@ -24,6 +25,13 @@ create table if not exists public.insects (
   audio_url text,
   created_at timestamptz not null default now()
 );
+
+-- Earlier schema versions only allowed CR/EN/VU; the current collection has
+-- Least Concern species too.
+alter table public.insects drop constraint if exists insects_red_list_status_check;
+alter table public.insects
+  add constraint insects_red_list_status_check
+  check (red_list_status in ('CR', 'EN', 'VU', 'LC'));
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -44,7 +52,16 @@ create table if not exists public.scans (
 create index if not exists scans_user_idx on public.scans (user_id, scanned_at desc);
 create index if not exists scans_insect_idx on public.scans (insect_id);
 
--- Create a profile automatically after Supabase Auth signup.
+-- Per-account game progression. The table is ready for the cloud-save adapter;
+-- the current mobile/web client still keeps its bar progress in AsyncStorage.
+create table if not exists public.game_saves (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  state jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+-- Create a profile automatically after Supabase Auth signup. The name comes
+-- from the metadata passed by SupabaseBackend.signUp.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -67,6 +84,15 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- Backfill profiles for accounts created before the trigger existed.
+insert into public.profiles (id, email, name)
+select
+  id,
+  coalesce(email, ''),
+  coalesce(raw_user_meta_data ->> 'name', split_part(coalesce(email, ''), '@', 1))
+from auth.users
+on conflict (id) do nothing;
+
 -- Keep the denormalised collection array in sync with scan history.
 create or replace function public.add_scan_to_collection()
 returns trigger
@@ -87,9 +113,35 @@ create trigger on_scan_created
   after insert on public.scans
   for each row execute function public.add_scan_to_collection();
 
+create or replace function public.remove_scan_from_collection()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+  if not exists (
+    select 1 from public.scans
+    where user_id = old.user_id and insect_id = old.insect_id
+  ) then
+    update public.profiles
+    set collection = array_remove(collection, old.insect_id)
+    where id = old.user_id;
+  end if;
+  return old;
+end;
+$$;
+
+drop trigger if exists on_scan_deleted on public.scans;
+create trigger on_scan_deleted
+  after delete on public.scans
+  for each row execute function public.remove_scan_from_collection();
+
+-- Row-level security: the anon key is public, so every account table must
+-- enforce ownership in Postgres rather than in the client.
 alter table public.insects enable row level security;
 alter table public.profiles enable row level security;
 alter table public.scans enable row level security;
+alter table public.game_saves enable row level security;
 
 drop policy if exists "insects are public" on public.insects;
 create policy "insects are public"
@@ -122,10 +174,27 @@ create policy "delete own scans"
   on public.scans for delete
   using (auth.uid() = user_id);
 
--- Public, read-only collection progress view.
-create or replace view public.collection_progress as
-select
-  p.id as user_id,
-  cardinality(p.collection) as collected_count,
-  (select count(*) from public.insects) as total_count
-from public.profiles p;
+drop policy if exists "manage own game save" on public.game_saves;
+create policy "manage own game save"
+  on public.game_saves for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- Explicit grants for Supabase's API roles. RLS above remains the boundary.
+grant usage on schema public to anon, authenticated;
+grant select on public.insects to anon, authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, delete on public.scans to authenticated;
+grant select, insert, update, delete on public.game_saves to authenticated;
+
+-- Older versions of this schema exposed a public collection_progress view.
+-- It is not used by the app and is locked down here rather than left public.
+do $$
+begin
+  if exists (
+    select 1 from pg_views
+    where schemaname = 'public' and viewname = 'collection_progress'
+  ) then
+    execute 'alter view public.collection_progress set (security_invoker = true)';
+  end if;
+end $$;
