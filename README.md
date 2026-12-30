@@ -143,13 +143,13 @@ resolution-independent.
 
 [Printable 12-sticker A4 sheet](docs/sticker-sheet-12.png)
 
-## Demo path (about 90 seconds)
+## Local demo path (about 90 seconds)
 
 The app starts in Estonian. Open **Profiil → KEELED** and choose **English** if
 you prefer the English labels while following these steps; the game follows
 that choice too.
 
-1. Start the app and press **Proovi demokontoga**.
+1. In local demo mode, start the app and press **Proovi demokontoga**.
 2. The home screen shows **2/12** collected and the new **Bug Snack Bar** card.
 3. Open **Skaneeri**, type `MUMM-01` and press **Kontrolli koodi**.
 4. In the reveal, press **See liik ootab sind baaris · Ava baar**.
@@ -241,13 +241,13 @@ limitations are in [docs/BACKEND.md](docs/BACKEND.md#hosted-accounts-supabase).
   play Bug Snack Bar without an account. Nothing is written to Supabase or the
   device save; reloading or leaving guest view drops the progress. Admin,
   test codes, account deletion and demo-reset controls are hidden.
-- **Demo account:** the login screen has **Proovi demokontoga** in every
-  backend mode. In Supabase mode it signs in to the shared
-  `demo@kuhukadusidmummud.site` account (role `demo`), which starts with 2/12
-  specimens and can use the clickable scanner test codes, but does not see the
-  admin panel. Create that Auth user once and run
-  [`supabase/set-demo.sql`](supabase/set-demo.sql) to grant the role and seed
-  its two finds.
+- **Demo account:** testers log in manually in Supabase mode — there is no
+  demo-account button there. Use `demo@kuhukadusidmummud.site` /
+  `MummudDemo123!` (role `demo`). It starts with 2/12 specimens and can use the
+  clickable scanner test codes, but does not see the admin panel. Create that
+  Auth user once and run [`supabase/set-demo.sql`](supabase/set-demo.sql) to
+  grant the role and seed its two finds. The local demo keeps its own
+  **Proovi demokontoga** button for presentations.
 - **Supabase mode:** real email/password accounts, email confirmation, password
   recovery, profiles and collection scans are stored in Supabase Postgres with
   row-level security. The local-demo warnings are hidden. Account deletion is

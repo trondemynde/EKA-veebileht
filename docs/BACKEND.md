@@ -60,8 +60,8 @@ the same variables under Project Settings → Environment Variables and redeploy
   session rather than trusting the token passed by the screen.
 - The species seed has all twelve current species, including Least Concern
   rows.
-- The demo account button and "local demo" warnings are hidden in Supabase
-  mode. A fresh Supabase project has no demo user unless you create one.
+- The local demo-account button and "local demo" warnings are hidden in Supabase
+  mode; regular accounts must sign up normally or use guest preview.
 - Password recovery is wired: the login screen has a "forgot password" link,
   Supabase sends the reset email, recovery links open a new-password screen,
   and the user can cancel back to login. Recovery links use the same configured
@@ -138,8 +138,8 @@ catalog moves to Supabase.
 
 ## Demo account and test codes
 
-The login screen's **Proovi demokontoga** button signs in to a shared Supabase
-Auth account in cloud mode:
+The login screen in Supabase mode has no demo-account button; testers log in
+manually with a shared Supabase Auth account:
 
 - Email: `demo@kuhukadusidmummud.site`
 - Password: `MummudDemo123!`
@@ -159,10 +159,11 @@ Setup is one-time:
 2. SQL Editor → run [`supabase/set-demo.sql`](../supabase/set-demo.sql). It
    assigns the `demo` role, names the profile `Demokasutaja` and seeds the two
    initial scans. Re-running it does not duplicate those finds.
-3. The tester can sign in with the button or manually using those credentials.
+3. The tester can log in manually with those credentials.
 
-For local demo mode, `demo@mummud.ee` / `mummud123` is both presenter admin and
-able to use test codes. A regular local signup account can use neither.
+For local demo mode, the **Proovi demokontoga** button signs in to
+`demo@mummud.ee` / `mummud123`, which is both presenter admin and able to use
+test codes. A regular local signup account can use neither.
 
 ## Guest preview
 

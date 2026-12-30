@@ -17,12 +17,6 @@ import { SpeciesVisual } from '../components/SpeciesVisual';
 import { Button, Field, Icon } from '../components/UI';
 import { speciesById } from '../data/species';
 import { backend, backendBadge, hasRemoteBackend } from '../lib/backend';
-import {
-  CLOUD_DEMO_EMAIL,
-  CLOUD_DEMO_PASSWORD,
-  LOCAL_DEMO_EMAIL,
-  LOCAL_DEMO_PASSWORD,
-} from '../lib/demoAccount';
 import { useT } from '../i18n';
 import { useLanguageStore } from '../lib/languageStore';
 import { localizeSpecies } from '../data/speciesEn';
@@ -46,8 +40,6 @@ export function AuthScreen() {
   const language = useLanguageStore((state) => state.language);
   const catalogCount = useSpeciesCatalog((state) => state.items.length);
   const hero = useRef(new Animated.Value(0)).current;
-  const demoEmail = backend.mode === 'supabase' ? CLOUD_DEMO_EMAIL : LOCAL_DEMO_EMAIL;
-  const demoPassword = backend.mode === 'supabase' ? CLOUD_DEMO_PASSWORD : LOCAL_DEMO_PASSWORD;
 
   useEffect(() => {
     Animated.timing(hero, {
@@ -76,10 +68,10 @@ export function AuthScreen() {
 
   const demo = async () => {
     setMode('login');
-    setEmail(demoEmail);
-    setPassword(demoPassword);
+    setEmail('demo@mummud.ee');
+    setPassword('mummud123');
     clearError();
-    const ok = await signIn(demoEmail, demoPassword);
+    const ok = await signIn('demo@mummud.ee', 'mummud123');
     if (ok) showToast(t('Demokonto on avatud'), 'success');
   };
 
@@ -339,20 +331,24 @@ export function AuthScreen() {
               style={styles.submit}
             />
 
-            <View style={styles.orRow}>
-              <View style={styles.orLine} />
-              <Text style={styles.orText}>{t('või')}</Text>
-              <View style={styles.orLine} />
-            </View>
+            {backend.mode !== 'supabase' ? (
+              <>
+                <View style={styles.orRow}>
+                  <View style={styles.orLine} />
+                  <Text style={styles.orText}>{t('või')}</Text>
+                  <View style={styles.orLine} />
+                </View>
 
-            <Button
-              label={t('Proovi demokontoga')}
-              onPress={demo}
-              variant="secondary"
-              icon="flask-outline"
-              disabled={busy}
-            />
-            <Text style={styles.demoHint}>{demoEmail} · {demoPassword}</Text>
+                <Button
+                  label={t('Proovi demokontoga')}
+                  onPress={demo}
+                  variant="secondary"
+                  icon="flask-outline"
+                  disabled={busy}
+                />
+                <Text style={styles.demoHint}>demo@mummud.ee · mummud123</Text>
+              </>
+            ) : null}
 
             <Pressable
               onPress={switchMode}
