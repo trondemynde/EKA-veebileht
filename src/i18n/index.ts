@@ -571,13 +571,14 @@ const enSource: Dictionary = {
     'This is the same sticker sheet as in the original product. Print on A4, cut out the stickers and scan the QR codes with the app. Each code adds one species to your collection.',
   'Ava prinditav leht': 'Open printable sheet',
   '{n}/{m} kogutud': '{n}/{m} collected',
-  'Fail asub kaustas public/sticker-sheet.html. QR-koodid on kleepsu alumises osas.':
-    'The file is at public/sticker-sheet.html. The QR codes are at the bottom of each sticker.',
+  'Fail asub kaustas public/sticker-sheet.html. QR-koodid on iga kleepsu sees.':
+    'The file is at public/sticker-sheet.html. Each sticker has its QR code built in.',
   Prindi: 'Print',
-  'Ava kleepsuleht ja prindi A4-le, 100% suurusega.':
-    'Open the sticker sheet and print it on A4 at 100% size.',
+  'Ava kleepsuleht ja prindi A4-le taustavärviga, 100% suurusega.':
+    'Open the sticker sheet and print it on A4 with background graphics at 100% size.',
   Lõika: 'Cut',
-  'Lõika mööda katkendlikku joont kleepsud.': 'Cut out the stickers along the dashed line.',
+  'Lõika kleepsud mööda värvilist äärt välja.':
+    'Cut out the stickers along their coloured edge.',
   'Ava rakenduses Skaneeri ja suuna kaamera koodile.':
     'Open Scan in the app and point the camera at the code.',
   KLEEPSULEHT: 'STICKER SHEET',

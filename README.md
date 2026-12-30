@@ -111,13 +111,19 @@ The numeric query is the short code; the app resolves `09` to `MUMM-09`.
 - **Retired code** → `MUMM-04` was Soo-tähniksinitiib. Existing codes stay stable,
   so the remaining twelve are numbered 01–03 and 05–13.
 
-The printable sheet at `public/sticker-sheet.html` contains all twelve new URL
-QRs and uses the **SVG masters** in `public/qr/*.svg`, so printing stays sharp at
-any size. The public page is part of the same Expo web bundle and needs no extra
-server route or rewrite — redeploy the latest commit to
+The printable sheet at `public/sticker-sheet.html` is a single A4 page with a
+3 × 4 grid of the twelve supplied sticker artworks. Each artwork in
+`assets/stickers/MUMM-XX.webp` is a transparent cutout of the original
+illustration and has its QR code built in, so the sheet's cream paper shows
+through instead of white boxes. Print at 100% with background graphics enabled.
+`npm run stickers` regenerates the sheet and the QR assets below.
+
+The separate URL QR files are still available in `public/qr/*.svg` for sharp
+printing at other sizes. The public page is part of the same Expo web bundle and
+needs no extra server route or rewrite — redeploy the latest commit to
 `https://eka-veebileht.vercel.app/`. The public page reads the active local
-catalog, so a QR for an admin-created species only resolves on a browser that has
-that catalog; the bundled twelve work everywhere.
+catalog, so a QR for an admin-created species only resolves on a browser that
+has that catalog; the bundled twelve work everywhere.
 
 Every QR is available twice:
 

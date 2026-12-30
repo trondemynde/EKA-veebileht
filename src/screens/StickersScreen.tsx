@@ -61,15 +61,15 @@ export function StickersScreen() {
         <View style={styles.heroFine}>
           <Ionicons name="information-circle-outline" size={13} color={colors.sage} />
           <Text style={styles.heroFineText}>
-            {t('Fail asub kaustas public/sticker-sheet.html. QR-koodid on kleepsu alumises osas.')}
+            {t('Fail asub kaustas public/sticker-sheet.html. QR-koodid on iga kleepsu sees.')}
           </Text>
         </View>
       </View>
 
       <View style={styles.steps}>
         {[
-          ['1', 'Prindi', 'Ava kleepsuleht ja prindi A4-le, 100% suurusega.'],
-          ['2', 'Lõika', 'Lõika mööda katkendlikku joont kleepsud.'],
+          ['1', 'Prindi', 'Ava kleepsuleht ja prindi A4-le taustavärviga, 100% suurusega.'],
+          ['2', 'Lõika', 'Lõika kleepsud mööda värvilist äärt välja.'],
           ['3', 'Skaneeri', 'Ava rakenduses Skaneeri ja suuna kaamera koodile.'],
         ].map(([number, title, body]) => (
           <View key={number} style={styles.step}>

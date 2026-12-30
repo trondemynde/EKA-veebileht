@@ -158,9 +158,11 @@ The field journal has a local CMS at **Profiil → SISU → Mummude haldus**.
   QR codes now encode the public bug URL
   (`https://eka-veebileht.vercel.app/?bug=09`); the scanner also accepts the
   old `MUMMUD:MUMM-09` payload for existing stickers. SVG masters are written to
-  `assets/qr/` and `public/qr/`; the printable sheet embeds the SVG versions, and
-  the admin downloads SVG on web. The in-app sticker sheet renders the URL QR for
-  every catalog entry.
+  `assets/qr/` and `public/qr/` and the admin downloads SVG on web. The printable
+  sheet now uses the twelve supplied sticker artworks (transparent WebP cutouts in
+  `assets/stickers/`) in a 3 × 4 grid on the cream A4 page, with a small caption
+  under each sticker. The in-app sticker sheet renders the URL QR for every
+  catalog entry.
 - The admin can delete species with an explicit confirmation. Deleting a
   snack-bar VIP removes it from the bar's available VIP list through the
   catalog-aware sync; the last remaining species is protected from deletion.
