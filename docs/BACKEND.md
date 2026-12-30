@@ -102,6 +102,22 @@ Supabase email rate limit was reached during testing) and the delete-account
 Edge Function (not deployed yet). Configure custom SMTP in Supabase before a
 public launch to avoid that email limit.
 
+## Guest preview
+
+The auth screen offers **Jätka ilma kontota / Continue without an account** in
+every backend mode. `authStore.enterGuest()` sets a `guest` status with no user
+or token:
+
+- Collection scans go through `collectionStore` into an in-memory `Scan[]`; no
+  Supabase request is made.
+- The bar starts from a fresh state and `persist()` skips writing while the
+  status is `guest`, so guest progress cannot leak into a saved account or the
+  local demo save.
+- Leaving guest view reloads the previously saved game state. Reloading the
+  page simply returns to the login screen with the guest data gone.
+- Admin, account deletion, demo reset, the privacy row's saved-to-account value
+  and other account-only controls are hidden or marked **Ei salvestata**.
+
 ## Local demo mode
 
 ```bash

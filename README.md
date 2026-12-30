@@ -219,6 +219,11 @@ limitations are in [docs/BACKEND.md](docs/BACKEND.md#hosted-accounts-supabase).
 
 ## Account and database status
 
+- **Guest preview:** the login screen also has **Jätka ilma kontota**. Guests
+  can explore the journal, scan test stickers into an in-memory collection and
+  play Bug Snack Bar without an account. Nothing is written to Supabase or the
+  device save; reloading or leaving guest view drops the progress. Admin,
+  account deletion and demo-reset controls are hidden.
 - **Supabase mode:** real email/password accounts, email confirmation, password
   recovery, profiles and collection scans are stored in Supabase Postgres with
   row-level security. The demo-account button and local-demo warnings are

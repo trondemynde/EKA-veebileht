@@ -213,4 +213,7 @@ The field journal has a local CMS at **Profiil → SISU → Mummude haldus**.
 - Browser flow verified end to end: demo login → QR scan → reveal → bar VIP →
   prep/serve → Journal → Upgrades → back. The removed field-catching mode leaves
   QR scanning and the collection intact.
+- Guest preview verified: no-account entry from the auth screen, in-memory scan
+  to 1/12, account-only controls hidden, refresh returns to login, and guest
+  game taps never change the persisted game save.
 - Physical iOS/Android device testing remains out of scope for this environment.

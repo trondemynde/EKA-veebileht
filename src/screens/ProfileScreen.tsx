@@ -40,6 +40,8 @@ type RowProps = {
 export function ProfileScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const user = useAuthStore((state) => state.user);
+  const authStatus = useAuthStore((state) => state.status);
+  const isGuest = authStatus === 'guest';
   const signOut = useAuthStore((state) => state.signOut);
   const deleteAccount = useAuthStore((state) => state.deleteAccount);
   const resetDemo = useAuthStore((state) => state.resetDemo);
@@ -57,10 +59,13 @@ export function ProfileScreen() {
 
   const performLogout = async () => {
     setLogoutOpen(false);
+    const leavingGuest = useAuthStore.getState().status === 'guest';
     await signOut();
     clearCollection();
-    showToast(t('Oled välja loginud'), 'default');
+    showToast(t(leavingGuest ? 'Külalisvaatest väljutud' : 'Oled välja loginud'), 'default');
   };
+
+  const exitLabel = isGuest ? t('Välju külalisvaatest') : t('Logi välja');
 
   const changeLanguage = async (next: 'et' | 'en') => {
     if (next === language) return;
@@ -138,10 +143,20 @@ export function ProfileScreen() {
       </View>
 
       <PageHeader
-        kicker={t('SINU KONTO')}
+        kicker={t(isGuest ? 'KÜLALISVAADE' : 'SINU KONTO')}
         title={t('Profiil')}
         subtitle={t('Kogu, leiud ja sinu metsikud numbrid ühes kohas.')}
       />
+
+      {isGuest ? (
+        <View style={styles.guestCard}>
+          <Text style={styles.guestCardKicker}>{t('TUTVUMISREŽIIM')}</Text>
+          <Text style={styles.guestCardTitle}>{t('Proovid ilma kontota.')}</Text>
+          <Text style={styles.guestCardBody}>
+            {t('Sinu leiud ja mängu edenemine kaovad, kui lehe sulged. Loo konto, kui soovid neid hoida.')}
+          </Text>
+        </View>
+      ) : null}
 
       <View style={styles.profileCard}>
         <View style={styles.profileCircle} />
@@ -150,14 +165,20 @@ export function ProfileScreen() {
             <Text style={styles.avatarText}>{initials(user?.name ?? 'M M')}</Text>
           </View>
           <View style={styles.profileCopy}>
-            <Text style={styles.profileName}>{user?.name ?? t('Mummude sõber')}</Text>
-            <Text style={styles.profileEmail}>{user?.email ?? '—'}</Text>
-            <View style={styles.memberRow}>
-              <Ionicons name="leaf-outline" size={10} color={colors.sage} />
-              <Text style={styles.memberText}>
-                {t('Liitus {date}', { date: user ? formatDateOn(user.createdAt, language) : '—' })}
-              </Text>
-            </View>
+            <Text style={styles.profileName}>
+              {user?.name ?? t(isGuest ? 'Külaline' : 'Mummude sõber')}
+            </Text>
+            <Text style={styles.profileEmail}>
+              {isGuest ? t('Kontota') : user?.email ?? '—'}
+            </Text>
+            {!isGuest ? (
+              <View style={styles.memberRow}>
+                <Ionicons name="leaf-outline" size={10} color={colors.sage} />
+                <Text style={styles.memberText}>
+                  {t('Liitus {date}', { date: user ? formatDateOn(user.createdAt, language) : '—' })}
+                </Text>
+              </View>
+            ) : null}
           </View>
           <BrandMark size={38} variant="cream" />
         </View>
@@ -213,17 +234,21 @@ export function ProfileScreen() {
         />
       </View>
 
-      <View style={styles.sectionHead}>
-        <Text style={styles.sectionLabel}>{t('SISU')}</Text>
-      </View>
-      <View style={styles.listCard}>
-        <Row
-          icon="construct-outline"
-          label={t('Mummude haldus')}
-          value={t('Lisa · muuda · QR')}
-          onPress={() => navigation.navigate('Admin')}
-        />
-      </View>
+      {!isGuest ? (
+        <>
+          <View style={styles.sectionHead}>
+            <Text style={styles.sectionLabel}>{t('SISU')}</Text>
+          </View>
+          <View style={styles.listCard}>
+            <Row
+              icon="construct-outline"
+              label={t('Mummude haldus')}
+              value={t('Lisa · muuda · QR')}
+              onPress={() => navigation.navigate('Admin')}
+            />
+          </View>
+        </>
+      ) : null}
 
       <View style={styles.sectionHead}>
         <Text style={styles.sectionLabel}>{t('KEELED')}</Text>
@@ -252,7 +277,13 @@ export function ProfileScreen() {
         <Row
           icon="shield-checkmark-outline"
           label={t('Privaatsus')}
-          value={t(hasRemoteBackend ? 'Salvestub kontole' : 'Lokaalne demo')}
+          value={t(
+            isGuest
+              ? 'Ei salvestata'
+              : hasRemoteBackend
+                ? 'Salvestub kontole'
+                : 'Lokaalne demo'
+          )}
         />
         <Divider />
         <Row icon="information-circle-outline" label={t('Versioon')} value="1.0.0" />
@@ -271,14 +302,14 @@ export function ProfileScreen() {
       <Pressable
         onPress={() => setLogoutOpen(true)}
         accessibilityRole="button"
-        accessibilityLabel={t('Logi välja')}
+        accessibilityLabel={exitLabel}
         style={({ pressed }) => [styles.logout, pressed && { opacity: 0.75 }]}
       >
         <Ionicons name="log-out-outline" size={17} color={colors.red} />
-        <Text style={styles.logoutText}>{t('Logi välja')}</Text>
+        <Text style={styles.logoutText}>{exitLabel}</Text>
       </Pressable>
 
-      {backend.deleteAccount ? (
+      {backend.deleteAccount && !isGuest ? (
         <Pressable
           onPress={() => setDeleteOpen(true)}
           accessibilityRole="button"
@@ -289,7 +320,7 @@ export function ProfileScreen() {
         </Pressable>
       ) : null}
 
-      {!hasRemoteBackend ? (
+      {!hasRemoteBackend && !isGuest ? (
         <Pressable
           onPress={() => setResetOpen(true)}
           accessibilityRole="button"
@@ -304,13 +335,15 @@ export function ProfileScreen() {
 
       <ConfirmDialog
         visible={logoutOpen}
-        title={t('Logi välja?')}
+        title={t(isGuest ? 'Välju külalisvaatest?' : 'Logi välja?')}
         body={t(
-          hasRemoteBackend
-            ? 'Kogu jääb sinu kontole ja on igal seadmel uuesti avatav.'
-            : 'Kogu jääb sellesse seadmesse alles ja on hiljem uuesti avatav.'
+          isGuest
+            ? 'Külalisvaate edenemine kustub. Kas soovid lahkuda?'
+            : hasRemoteBackend
+              ? 'Kogu jääb sinu kontole ja on igal seadmel uuesti avatav.'
+              : 'Kogu jääb sellesse seadmesse alles ja on hiljem uuesti avatav.'
         )}
-        confirmLabel={t('Logi välja')}
+        confirmLabel={exitLabel}
         onCancel={() => setLogoutOpen(false)}
         onConfirm={performLogout}
         danger
@@ -338,6 +371,34 @@ export function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  guestCard: {
+    backgroundColor: colors.sageLight,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(63,122,78,.2)',
+    padding: 14,
+    marginBottom: 14,
+  },
+  guestCardKicker: {
+    fontFamily: fonts.bold,
+    fontSize: 8,
+    letterSpacing: 1.2,
+    color: colors.forest,
+  },
+  guestCardTitle: {
+    fontFamily: fonts.display,
+    fontSize: 20,
+    lineHeight: 23,
+    color: colors.ink,
+    marginTop: 4,
+  },
+  guestCardBody: {
+    fontFamily: fonts.body,
+    fontSize: 10.5,
+    lineHeight: 15,
+    color: colors.inkSoft,
+    marginTop: 4,
+  },
   topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',

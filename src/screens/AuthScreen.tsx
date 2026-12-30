@@ -33,7 +33,8 @@ export function AuthScreen() {
   const [password, setPassword] = useState('');
   const [confirmationSent, setConfirmationSent] = useState(false);
   const [resetSent, setResetSent] = useState(false);
-  const { signIn, signUp, requestPasswordReset, busy, errorCode, clearError } = useAuthStore();
+  const { signIn, signUp, requestPasswordReset, enterGuest, busy, errorCode, clearError } =
+    useAuthStore();
   const showToast = useToastStore((state) => state.show);
   const t = useT();
   const language = useLanguageStore((state) => state.language);
@@ -361,6 +362,19 @@ export function AuthScreen() {
                 </Text>
               </Text>
             </Pressable>
+
+            <View style={styles.guestBlock}>
+              <Button
+                label={t('Jätka ilma kontota')}
+                onPress={enterGuest}
+                variant="secondary"
+                icon="compass-outline"
+                disabled={busy}
+              />
+              <Text style={styles.guestHint}>
+                {t('Tutvu rakendusega ilma kontot loomata. Edenemine ei salvestu.')}
+              </Text>
+            </View>
 
             <View style={styles.localNote}>
               <Icon name="shield-checkmark-outline" size={14} color={colors.muted} />
@@ -711,6 +725,18 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     color: colors.forest,
     textDecorationLine: 'underline',
+  },
+  guestBlock: {
+    marginTop: 4,
+    marginBottom: 14,
+  },
+  guestHint: {
+    fontFamily: fonts.medium,
+    fontSize: 9.5,
+    lineHeight: 14,
+    color: colors.muted,
+    textAlign: 'center',
+    marginTop: 7,
   },
   localNote: {
     flexDirection: 'row',

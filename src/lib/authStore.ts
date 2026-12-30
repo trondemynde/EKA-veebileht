@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { backend } from './backend';
 import { ApiError, type AppUser } from './types';
 
-type AuthStatus = 'booting' | 'anonymous' | 'authenticated';
+type AuthStatus = 'booting' | 'anonymous' | 'authenticated' | 'guest';
 export type SignUpStatus = 'signed_in' | 'confirm_email' | 'failed';
 
 type AuthState = {
@@ -13,6 +13,7 @@ type AuthState = {
   errorCode: string | null;
   recoveryMode: boolean;
   hydrate: () => Promise<void>;
+  enterGuest: () => void;
   signIn: (email: string, password: string) => Promise<boolean>;
   signUp: (name: string, email: string, password: string) => Promise<SignUpStatus>;
   signOut: () => Promise<void>;
@@ -61,6 +62,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         recoveryMode: false,
       });
     }
+  },
+
+  enterGuest() {
+    set({
+      status: 'guest',
+      user: null,
+      token: null,
+      busy: false,
+      errorCode: null,
+      recoveryMode: false,
+    });
   },
 
   async signIn(email, password) {

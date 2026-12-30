@@ -44,6 +44,7 @@ import type {
   UpgradeId,
 } from './types';
 import { useLanguageStore } from '../../lib/languageStore';
+import { useAuthStore } from '../../lib/authStore';
 
 type ServeResult =
   | { type: 'ignored' }
@@ -103,6 +104,8 @@ type GameStore = {
   linkedVipIds: BugId[];
 
   hydrate: () => Promise<void>;
+  startGuestSession: () => void;
+  endGuestSession: () => Promise<void>;
   tick: (deltaSeconds: number) => void;
   selectFood: (foodId: FoodId) => void;
   completePrep: (hotMix?: boolean) => void;
@@ -189,6 +192,9 @@ function snapshot(state: GameStore): PersistedGame {
 }
 
 function persist(state: GameStore) {
+  // Guest sessions are intentionally throwaway: never write their progress
+  // into the device save used by real accounts / the presentation demo.
+  if (useAuthStore.getState().status === 'guest') return;
   AsyncStorage.setItem(SAVE_KEY, JSON.stringify(snapshot(state))).catch(() => undefined);
 }
 
@@ -322,6 +328,24 @@ export const useGameStore = create<GameStore>((set, get) => ({
       fieldCollected,
       linkedVipIds,
     });
+  },
+
+  startGuestSession() {
+    set({
+      ...freshBase,
+      hydrated: true,
+      soundOn: get().soundOn,
+      customers: [makeCustomer(0, [], {}, [], 'caterpillar')],
+      selectedFoodId: 'aphid_mash',
+      upgrades: { ...defaultUpgrades },
+      recipes: defaultRecipes(),
+      servesUntilMystery: randomMysteryCountdown(Math.random),
+    });
+  },
+
+  async endGuestSession() {
+    set({ hydrated: false });
+    await get().hydrate();
   },
 
   tick(deltaSeconds) {

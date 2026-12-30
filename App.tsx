@@ -1,5 +1,5 @@
 import 'react-native-gesture-handler';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -82,6 +82,7 @@ function AppContent() {
   const catalogStatus = useSpeciesCatalog((state) => state.status);
   const languageHydrated = useLanguageStore((state) => state.hydrated);
   const recoveryMode = useAuthStore((state) => state.recoveryMode);
+  const previousAuthStatus = useRef<string | null>(null);
 
   const shared = sharedCode ? parseStickerCode(sharedCode, catalogItems) : null;
   const closeShared = () => {
@@ -97,7 +98,7 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    if (authStatus === 'authenticated' && token) {
+    if ((authStatus === 'authenticated' && token) || authStatus === 'guest') {
       loadCollection();
     } else if (authStatus === 'anonymous') {
       clearCollection();
@@ -105,12 +106,25 @@ function AppContent() {
   }, [authStatus, token, loadCollection, clearCollection]);
 
   useEffect(() => {
+    const wasGuest = previousAuthStatus.current === 'guest';
+    if (authStatus === 'guest' && !wasGuest) {
+      useGameStore.getState().startGuestSession();
+    } else if (wasGuest && authStatus !== 'guest') {
+      void useGameStore.getState().endGuestSession();
+    }
+    previousAuthStatus.current = authStatus;
+  }, [authStatus]);
+
+  useEffect(() => {
     if (!gameHydrated) return;
     if (authStatus === 'anonymous') {
       useGameStore.getState().syncFieldCollection([]);
       return;
     }
-    if (authStatus === 'authenticated' && collectionStatus === 'ready') {
+    if (
+      (authStatus === 'authenticated' || authStatus === 'guest') &&
+      collectionStatus === 'ready'
+    ) {
       const activeIds = new Set(catalogItems.map((item) => item.id));
       useGameStore
         .getState()

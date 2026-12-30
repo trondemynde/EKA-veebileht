@@ -752,6 +752,24 @@ const enSource: Dictionary = {
     'Your account, collection and game progress will be permanently deleted. This cannot be undone.',
   'Konto kustutamine ebaõnnestus.': 'Account deletion failed.',
   'Konto on kustutatud.': 'Account deleted.',
+  'Jätka ilma kontota': 'Continue without an account',
+  'Tutvu rakendusega ilma kontot loomata. Edenemine ei salvestu.':
+    "Explore the app without creating an account. Your progress won't be saved.",
+  'Külalisvaade — edenemine ei salvestu.': 'Guest view — progress is not saved.',
+  külaline: 'guest',
+  Külaline: 'Guest',
+  KÜLALISVAADE: 'GUEST VIEW',
+  TUTVUMISREŽIIM: 'PREVIEW MODE',
+  'Proovid ilma kontota.': 'You are trying it without an account.',
+  'Sinu leiud ja mängu edenemine kaovad, kui lehe sulged. Loo konto, kui soovid neid hoida.':
+    'Your finds and game progress disappear when you close the page. Create an account if you want to keep them.',
+  Kontota: 'No account',
+  'Ei salvestata': 'Not saved',
+  'Välju külalisvaatest': 'Leave guest view',
+  'Välju külalisvaatest?': 'Leave guest view?',
+  'Külalisvaate edenemine kustub. Kas soovid lahkuda?':
+    'Guest progress will be lost. Do you want to leave?',
+  'Külalisvaatest väljutud': 'Left guest view',
 };
 
 export function translate(locale: Locale, key: string, vars?: Record<string, string | number>) {
