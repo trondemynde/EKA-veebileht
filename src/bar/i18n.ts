@@ -160,6 +160,8 @@ const ET: Record<string, string> = {
   'Dismiss announcement': 'Sulge teade',
   'Meadow branch · est. today': 'Niiduosakond · asutatud täna',
   'Opening the snack bar…': 'Avan suupistebaari…',
+  'Could not load the snack bar progress.': 'Baari edenemist ei õnnestunud laadida.',
+  'Try again': 'Proovi uuesti',
   'MUMMUD · MEADOW BRANCH': 'MUMMUD · NIIDUOSAKOND',
   'TODAY AT THE BAR': 'TÄNA BAARIS',
   '{n} waiting': '{n} ootab',
@@ -220,6 +222,8 @@ const ET: Record<string, string> = {
     'Kogus kogutud haruldased liigid saavad VIP-klientideks. Igaüks parandab müsteeriumi võimalusi ja lisab igale jootrahale +5%.',
   'Open the snack bar': 'Ava suupistebaar',
   'Your bar saves automatically on this device.': 'Sinu baar salvestub sellesse seadmesse automaatselt.',
+  'Your bar saves automatically to your account.': 'Sinu baar salvestub automaatselt sinu kontole.',
+  'Your bar progress will not be saved in guest view.': 'Külalisvaates sinu baari edenemist ei salvestata.',
 
   // ── Counter toasts and tutorial ──────────────────────────────────────────
   'Mystery Customers arrive every 10–15 serves. Every 10th at worst is a guaranteed rare.':

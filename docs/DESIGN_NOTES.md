@@ -15,17 +15,17 @@ back arrow.
 ## Canonical roster
 
 The bundled collection contains the original **7 rare Estonian species** plus
-five new hand-drawn species. All twelve use the supplied illustrations. The
-admin can add custom species, which extend the same Kogu; the bundled seed can
-always be restored from the admin.
+five new hand-drawn species. All twelve use the supplied illustrations. The old
+local catalog editor was removed; custom species stored on an older device may
+still appear, but there is no UI to add or edit species.
 
 - 7 field VIPs: eremiitpõrnikas, väike-punalamesklane, nõmme-tähniksinitiib,
   suur-kuldtiib, mustlaik-apollo, rohe-vesihobu, männisinelane.
 - 4 regulars: caterpillar, dung beetle, ant, luna moth.
 
-The bundled Kogu has 12 species; admin-created species extend it. The bar journal
-shows 11 customer cards for the bundled roster. VIP cards are labelled **VIP**
-in the journal; regular cards are not.
+The bundled Kogu has 12 species. The bar journal shows 11 customer cards for the
+bundled roster. VIP cards are labelled **VIP** in the journal; regular cards are
+not.
 
 ## Link rules
 
@@ -106,7 +106,7 @@ presentations.
 ## Navigation
 
 - Field tabs: **Avaleht · Kogu · Skaneeri · Kaart · Profiil**.
-- Stack screens: **Species**, **Stickers**, **Bar**, **Admin**.
+- Stack screens: **Species**, **Stickers**, **Bar**.
 - Bar tabs: **Counter · Upgrades · Journal**.
 - The field tab bar hides while the bar is focused; the bar header arrow returns
   to the field journal.
@@ -135,60 +135,32 @@ store through `useGameT` and has no separate language control, so changing the
 settings switch updates the game automatically. The choice lives in
 `mummud.language.v1`, survives reloads, and is kept across resets. When that key
 is missing, an older game save's language choice is adopted once and copied to
-the new key. Admin-edited or custom species keep their stored Estonian text in
+the new key. Older local custom species keep their stored Estonian text in
 English mode; all twelve bundled species have a complete English copy.
 
-## Admin content editor
+## Content editor removed
 
-The field journal has a local CMS at **Profiil → SISU → Mummude haldus**.
-
-- The bundled twelve are the seed catalog. Edits and new species are stored as a
-  full `Species[]` snapshot under `mummud.species.catalog.v1`.
-- `App.tsx` hydrates the catalog once. `useCollectionSummary`, Kogu, Skaneeri,
-  species detail and Kaart all read the same store, so a saved bug is
-  visible immediately and after reload.
-- The form exposes the whole species model: identity, taxonomy/group, habitat,
-  red-list status, copy, facts, measurements, diet, location, colours, audio URL
-  and a picture. `statusLabel` and `statusShort` are derived from `STATUS_META`.
-- A picture is picked with `expo-image-picker`, optionally resized with
-  `expo-image-manipulator`, compressed and stored as a JPEG data URL. The
-  `SpeciesVisual` component shows an uploaded photo when present, otherwise the
-  bundled hand-drawn image; custom species without a photo use a placeholder.
-- New codes are generated as `MUMM-09`, `MUMM-10`, … and checked for uniqueness.
-  QR codes now encode the public bug URL
-  (`https://eka-veebileht.vercel.app/?bug=09`); the scanner also accepts the
-  old `MUMMUD:MUMM-09` payload for existing stickers. SVG masters are written to
-  `assets/qr/` and `public/qr/` and the admin downloads SVG on web. The printable
-  sheet now uses the twelve supplied sticker artworks (transparent WebP cutouts in
-  `assets/stickers/`) in a 3 × 4 grid on the cream A4 page, with a small caption
-  under each sticker. The in-app sticker sheet renders the URL QR for every
-  catalog entry.
-- The admin can delete species with an explicit confirmation. Deleting a
-  snack-bar VIP removes it from the bar's available VIP list through the
-  catalog-aware sync; the last remaining species is protected from deletion.
-- The admin is deliberately local: the REST backend still validates scans
-  against the bundled seed dataset. Custom species work with the default local
-  backend. The catalog can be reset to the bundled twelve. It is a content editor,
-  not a server-side admin role, and would need an auth gate for production.
-- New species join the field journal. The snack bar's seven VIPs
-  remain the curated original field roster because the game also needs food,
-  tip and balance data; the admin does not silently invent game stats.
+The in-app **Mummude haldus** panel and the `Admin` route were removed. The
+client reads the bundled catalog in `src/data/species.ts` (plus any older local
+catalog snapshot still on a device). Direct edits to Supabase `public.insects`
+are not reflected in the app until the catalog is wired to Supabase. The
+admin/demo roles now only control access to the clickable scanner test codes.
 
 ## Persistence
 
 - Field collection: local demo backend by default, account-scoped. Optional REST
   API and Supabase schema are included.
-- Catalog: `mummud.species.catalog.v1` stores the full species snapshot,
-  including admin edits, additions, deletions and base64 photos.
+- Catalog: bundled twelve plus any older local snapshot in
+  `mummud.species.catalog.v1` (no editor in the app).
 - Demo auth/scans: `mummud.demo.db.v1`; current token:
   `mummud.demo.token.v1`.
-- Bar: `AsyncStorage`, key `bug-snack-bar.save.v1`, device-local. Persists
-  crumbs, serves, upgrades, recipes, mystery state, field VIPs, linked rewards
-  and sound preference.
-- Deleting a species removes it from the catalog and all catalog-driven views.
-  Scan history stays in the demo DB but is filtered out; if the deleted species
-  is a bar VIP, the catalog-aware sync removes it from the bar and relocks its
-  recipe. Re-adding the same id can surface the old scan again.
+- Bar: Supabase accounts use `public.game_saves` (owner-only RLS) with loads on
+  sign-in and serialized upserts after persisted actions. Local demo keeps
+  `AsyncStorage` under `bug-snack-bar.save.v1`; guests save nothing. Bar saves
+  include crumbs, serves, upgrades, recipes, mystery state, field VIPs, linked
+  rewards and sound preference.
+- Legacy local catalog snapshots are still read where present; the bundled
+  twelve are canonical. No in-app deletion/editing remains.
 - No backend is required to demo the whole product.
 
 ## Accessibility
@@ -208,9 +180,12 @@ The field journal has a local CMS at **Profiil → SISU → Mummude haldus**.
   4 main-app localization tests, 10 QR/parser tests, 2 REST API journey tests,
   4 Supabase adapter/recovery/seed tests and 3 embedded-Postgres
   schema/RLS/cascade tests.
-- Supabase hosted mode is implemented but not live-tested here because no
-  project env variables are configured in the workspace yet. The SQL schema,
-  seed, triggers and RLS policies are exercised against PGlite in the test suite.
+- The Supabase project is live-checked for cloud auth, scans, account deletion
+  and Bug Snack Bar saves (`game_saves`: load, sound toggle, reload, remote
+  change, real serve and retry after a failed load). The SQL schema, seed,
+  triggers and RLS policies are also exercised against PGlite in the test suite.
+- The in-app admin panel and Admin route were removed after the live checks
+  above; admins/demo accounts now keep only the scanner test-code access.
 - Web production export and Android JS export both succeed.
 - Browser flow verified end to end: demo login → QR scan → reveal → bar VIP →
   prep/serve → Journal → Upgrades → back. The removed field-catching mode leaves

@@ -232,6 +232,32 @@ export const supabaseBackend: Backend = {
     if (profileError) throw mapSupabaseError(profileError);
   },
 
+  async loadGameSave() {
+    const client = getClient();
+    const session = await currentSession();
+    const { data, error } = await client
+      .from('game_saves')
+      .select('state')
+      .eq('user_id', session.user.id)
+      .maybeSingle();
+    if (error) throw mapSupabaseError(error);
+    return data?.state ?? null;
+  },
+
+  async saveGameSave(_token, state) {
+    const client = getClient();
+    const session = await currentSession();
+    const { error } = await client.from('game_saves').upsert(
+      {
+        user_id: session.user.id,
+        state,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id' }
+    );
+    if (error) throw mapSupabaseError(error);
+  },
+
   async requestPasswordReset(email) {
     const client = getClient();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(email))) {

@@ -129,6 +129,38 @@ test('scan triggers and RLS keep accounts isolated', async () => {
       { email: 'alice@example.com', collection: [] },
       { email: 'bob@example.com', collection: ['rohe-vesihobu'] },
     ]);
+
+    await db.exec(`
+      set role authenticated;
+      select set_config('request.jwt.claim.sub', '${alice}', false);
+      insert into public.game_saves (user_id, state)
+      values ('${alice}', '{"crumbs":10}'::jsonb);
+      select set_config('request.jwt.claim.sub', '${bob}', false);
+    `);
+    const bobSaves = await db.query<{ n: number }>(
+      'select count(*)::int as n from public.game_saves'
+    );
+    assert.equal(bobSaves.rows[0].n, 0);
+
+    await assert.rejects(
+      db.exec(`
+        insert into public.game_saves (user_id, state)
+        values ('${alice}', '{"crumbs":999}'::jsonb);
+      `),
+      /row-level security/i
+    );
+
+    await db.exec(`
+      select set_config('request.jwt.claim.sub', '${alice}', false);
+      update public.game_saves
+      set state = '{"crumbs":25}'::jsonb
+      where user_id = '${alice}';
+      reset role;
+    `);
+    const aliceSave = await db.query<{ crumbs: number }>(
+      `select (state ->> 'crumbs')::int as crumbs from public.game_saves where user_id = '${alice}'`
+    );
+    assert.equal(aliceSave.rows[0].crumbs, 25);
   } finally {
     await db.close();
   }

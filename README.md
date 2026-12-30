@@ -52,8 +52,12 @@ The five new field species are **Pääsusaba**, **Põhja-kannikesetäpik**,
   still finish safely, so a presentation never gets stuck on a failed hold.
 - **7 of the 11 customers are the original field species.** They are the VIPs.
   A rare bug can only walk into the bar after you have collected it.
+- **Bug Snack Bar cloud sync** — in Supabase mode, progress loads from
+  `public.game_saves` for the signed-in account and saves back after every
+  serve, upgrade, tutorial step, sound toggle or field-VIP link. Local demo
+  accounts still use the device save; guest preview still saves nothing.
 - **Estonian by default, English on demand** — the field journal, all twelve
-  species stories, Bug Snack Bar and admin default to Estonian. Choose **English**
+  species stories and Bug Snack Bar default to Estonian. Choose **English**
   under **Profiil → KEELED**. That is the single language switch for the whole
   app: the game has no separate language control and follows the same saved
   preference automatically.
@@ -71,7 +75,6 @@ The five new field species are **Pääsusaba**, **Põhja-kannikesetäpik**,
 <p align="center">
   <img src="docs/integrated-collection.png" width="32%" alt="The twelve-species field collection" />
   <img src="docs/integrated-journal.png" width="32%" alt="The snack bar recipe journal with field VIP cards" />
-  <img src="docs/admin-list.png" width="32%" alt="The species admin" />
 </p>
 
 ## How the two halves connect
@@ -161,49 +164,18 @@ that choice too.
 8. Open **Upgrades** to see the **+15%** field-journal bonus.
 9. Use the back arrow to return to the field journal.
 
-## Admin / content editor
+## Content editing
 
-**Mummude haldus** and the `Admin` route are only available to an admin
-account. In Supabase mode the role comes from `app_metadata.role = 'admin'`;
-regular accounts never see the entry or route. The clickable scanner test codes
-are visible only to admins and the shared demo account (role `demo`); regular
-accounts only see the printable sticker-sheet link. In local demo mode, the
-seeded `demo@mummud.ee` account is the presenter admin, while local accounts
-created through signup are regular users. See
-[Admin access](docs/BACKEND.md#admin-access) for granting roles.
+The in-app admin panel and `Admin` route were **removed**. The clickable scanner
+test codes remain limited to the shared demo account and the admin role
+(`app_metadata.role = 'admin'` / `'demo'`).
 
-![Admin species list](docs/admin-list.png)
-
-The editor supports:
-
-- adding new species and editing all twelve bundled ones;
-- every field in the species model: name, Latin name, id, number, code,
-  group, habitat group, red-list status, tagline, summary, story paragraphs,
-  threats, help actions, fun fact, size, wingspan, active period, food,
-  habitat, location name/county/coordinates/radius, accent colours, optional
-  audio URL and a square photo;
-- photo upload from the device (compressed to a max-width 800 px JPEG and stored
-  as a data URL in this browser's storage);
-- a live species preview and QR preview;
-- **QR SVG download** for any species, including new `MUMM-09`, `MUMM-10`, …
-  codes;
-- search across name, Latin name and code;
-- delete a species with a confirmation step. Deleting a snack-bar VIP removes it
-  from the bar’s available VIP list; the last remaining species cannot be deleted;
-- reset the catalog to the bundled twelve species.
-
-New species immediately appear in **Kogu**, **Skaneeri**, species detail and
-**Kaart**. The snack bar's seven VIPs remain the curated original field roster;
-admin species are field-journal content.
-
-![Editing a species and generating its QR code](docs/admin-edit.png)
-
-Admin changes are stored in the browser/device (`mummud.species.catalog.v1`)
-and survive reloads. In REST mode the API still validates against the bundled
-seed dataset, so the editor is intended for the default local demo backend.
-The UI panel and route are gated by the account role, but the catalog itself is
-still browser-local: this is not yet a hosted CMS or a server-side write
-boundary. A production deployment would need a hosted catalog and RLS.
+The field catalog is still the bundled twelve-species catalog in
+`src/data/species.ts` (plus any older locally saved catalog already on a
+device). It is **not yet read from Supabase `public.insects`**, so adding a row
+directly in the database will not make that species appear in the app until the
+catalog is moved to Supabase. Local demo mode keeps the `demo@mummud.ee` /
+`mummud123` presenter account; its demo codes are also visible to that account.
 
 
 ## Run
@@ -239,25 +211,25 @@ limitations are in [docs/BACKEND.md](docs/BACKEND.md#hosted-accounts-supabase).
 - **Guest preview:** the login screen also has **Jätka ilma kontota**. Guests
   can explore the journal, scan a sticker code into an in-memory collection and
   play Bug Snack Bar without an account. Nothing is written to Supabase or the
-  device save; reloading or leaving guest view drops the progress. Admin,
-  test codes, account deletion and demo-reset controls are hidden.
+  device save; reloading or leaving guest view drops the progress. Test codes,
+  account deletion and demo-reset controls are hidden.
 - **Demo account:** testers log in manually in Supabase mode — there is no
   demo-account button there. Use `demo@kuhukadusidmummud.site` /
   `MummudDemo123!` (role `demo`). It starts with 2/12 specimens and can use the
-  clickable scanner test codes, but does not see the admin panel. Create that
-  Auth user once and run [`supabase/set-demo.sql`](supabase/set-demo.sql) to
-  grant the role and seed its two finds. The local demo keeps its own
-  **Proovi demokontoga** button for presentations.
+  clickable scanner test codes. Create that Auth user once and run
+  [`supabase/set-demo.sql`](supabase/set-demo.sql) to grant the role and seed its
+  two finds. The local demo keeps its own **Proovi demokontoga** button for
+  presentations.
 - **Supabase mode:** real email/password accounts, email confirmation, password
-  recovery, profiles and collection scans are stored in Supabase Postgres with
-  row-level security. The local-demo warnings are hidden. Account deletion is
-  implemented but its Edge Function is not deployed to the live project yet.
-- **Still local in either mode:** Bug Snack Bar progression, the species catalog
-  and the admin editor. The `game_saves` table is provisioned for the next sync
-  step but is not wired to the client yet.
-- **Not yet production-ready:** hosting the species catalog and admin writes
-  server-side, deploying the delete-account Edge Function and the remaining
-  public-launch work (legal pages, analytics, monitoring, backups).
+  recovery, profiles, collection scans and **Bug Snack Bar saves** are stored in
+  Supabase Postgres with row-level security. The local-demo warnings are hidden.
+  Account deletion is deployed and working.
+- **Still local in Supabase mode:** the species catalog remains the bundled
+  twelve-species catalog (plus any older local catalog already on a device).
+  Language preference stays in AsyncStorage. Local demo bar saves still use
+  `bug-snack-bar.save.v1`.
+- **Not yet production-ready:** hosting the species catalog server-side and the
+  remaining public-launch work (legal pages, analytics, monitoring, backups).
 
 ## Architecture
 
@@ -266,8 +238,7 @@ src/                    Original field-journal app
   screens/              Home, Kogu, Skaneeri, Kaart, Profiil, liik
   components/           Original brand, species art, scanner, map
   data/species.ts       Bundled seed species (12) and the species schema
-  lib/speciesCatalog.ts Runtime catalog: saved edits, new species, persistence
-  screens/AdminScreen.tsx  Species CMS, photo upload and QR generation
+  lib/speciesCatalog.ts Runtime catalog: seed plus older local catalog state
   lib/                  Auth, collection, QR, local/REST/Supabase backend
   bar/                  Bug Snack Bar module
     game/               Roster, economy, gacha, persistence
@@ -279,8 +250,10 @@ src/screens/BarScreen.tsx   Hosts the bar inside the field journal
 
 - **Collection:** account-scoped. Local demo or legacy REST by default; with
   Supabase env variables the account and scan history move to hosted Postgres.
-- **Bar:** `AsyncStorage` save key `bug-snack-bar.save.v1`, device-local.
-- **Sync:** `App.tsx` hydrates the bar once and calls
+- **Bar:** in Supabase mode, `public.game_saves` per signed-in user (load on
+  login, upsert after each persisted game action). In local demo mode it uses
+  AsyncStorage key `bug-snack-bar.save.v1`; guests never save.
+- **Sync:** `App.tsx` hydrates the bar for the current account and calls
   `syncFieldCollection(...)` whenever the collection is ready or changes,
   filtered to species that still exist in the active catalog.
 - **Brand:** the field journal keeps the original **Mummud** logo, paper/forest
@@ -290,32 +263,29 @@ src/screens/BarScreen.tsx   Hosts the bar inside the field journal
 ## Storage
 
 The default local demo stores everything in the browser. With Supabase
-configured, accounts and collection scans live in Supabase instead; the game,
-catalog and language stay in local AsyncStorage for now. The local-only keys
-are:
+configured, accounts, collection scans and Bug Snack Bar saves live in Supabase
+instead; the species catalog and language stay in local AsyncStorage. The
+local-only keys are:
 
 | Key | Contents |
 | --- | --- |
-| `mummud.species.catalog.v1` | The full species catalog: bundled species, admin edits, added species and uploaded photos (data URLs). |
+| `mummud.species.catalog.v1` | The device's cached species catalog, including older local edits or uploaded photos if present. |
 | `mummud.demo.db.v1` | Demo users, sessions and scan history; scans store only species ids. |
 | `mummud.demo.token.v1` | The current demo session token. |
 | `bug-snack-bar.save.v1` | Bar progression: crumbs, serves, upgrades, recipes, Mystery state, linked VIPs and field-collected ids. A legacy `language` field is read once for migration. |
-| `mummud.language.v1` | The app-wide language choice (`et` or `en`) shared by the journal, admin and Bug Snack Bar. |
+| `mummud.language.v1` | The app-wide language choice (`et` or `en`) shared by the journal and Bug Snack Bar. |
 
 Bundled artwork lives in `assets/species/`; generated QR SVG/PNG files live in
 `assets/qr/` and are not written into the catalog.
 
-Deleting a species removes it from the catalog and therefore from Kogu, scanning,
-the map, stickers and the admin. Its scan history remains in `mummud.demo.db.v1`
-but is filtered out because the species is no longer in the catalog. If it was
-one of the seven snack-bar VIPs, the catalog-aware sync also removes it from the
-bar’s available VIP list and relocks its recipe. Re-adding the same id can make
-old scan history visible again; reset the demo data for a completely clean slate.
+Older locally cached catalogs are still read on that device; scan history for a
+species missing from the active catalog is filtered out. The bundled twelve are
+the canonical catalog, and there is no longer an in-app editor for changing it.
 
-Reset actions: **Admin → Lähtesta kataloog** restores the bundled twelve
-species; **Profiil → Lähtesta demoandmed** resets the local account, scans and
-bar. Browser storage limits (typically around 5 MB) are the practical ceiling
-for uploaded photos; the admin rejects individual images larger than 2.5 MB.
+Reset actions: **Profiil → Lähtesta demoandmed** resets the local account, scans
+and bar. Uploaded/older local catalog state is no longer editable in the app.
+Browser storage limits (typically around 5 MB) are the practical ceiling for
+any legacy photos saved there.
 
 
 ## Roster and recipes
@@ -355,51 +325,48 @@ customers are always caterpillars so the tutorial is predictable.
   wrote a row to the hosted `scans` table and survived reload, logout/wrong
   password/login kept the 1/12 collection, and an anonymous request for scans
   was rejected with 401.
-- Still pending live checks: password recovery and the account-deletion Edge
-  Function. Recovery email could not be sent after the default Supabase email
-  rate limit was reached; the function has not been deployed yet. Both flows
-  are covered by the local tests/placeholder-env UI checks described above.
+- Account deletion is deployed and confirmed working. Password recovery was not
+  re-tested live after the custom-SMTP fix.
+- Live Bug Snack Bar sync checked on the hosted Supabase project: dismissing
+  onboarding wrote the first `game_saves` row; toggling sound updated it;
+  reloading restored the saved state; a remote state written as if by a second
+  device showed up after reload; and a real serve (`serves 0 → 1`, crumbs
+  `4321 → 4334`) was saved back. Loading failure shows a retry screen and
+  recovers after retry.
 - Web production build succeeds.
 - Android JavaScript bundle export succeeds.
 - Verified in a real browser: login, demo collection, QR scan,
   reveal-to-bar link, VIP spawn, prep/serve, Journal, Upgrades, back
   navigation, Home VIP count and scan-to-bar reward.
-- Verified admin access gating in the local demo: guests and newly signed-up
-  local accounts have no Admin entry or route; the seeded demo presenter account
-  still sees **Mummude haldus** and opens the editor. Supabase role mapping is
-  unit-tested (`app_metadata.role` only).
 - Verified scanner test-code access in the local demo: the demo account sees the
   clickable codes and clicking `MUMM-01` adds the species; a fresh regular
   account and guest only see the printable-sheet link. Supabase role mapping is
-  unit-tested for regular, demo and admin accounts.
-- Verified admin flow: add a species with a photo, generate/download its QR,
-  scan the new code, see it in Kogu, edit an existing species, reload and
-  confirm persistence, then reset the catalog.
+  unit-tested for regular, demo and admin accounts. The in-app admin panel and
+  `Admin` route have been removed; local demo saves still persist through reload.
 - Verified tap-to-mix in a browser: three taps fill the jar, quick taps earn
   and pay the Hot Mix bonus, slow taps finish without it, holding the mouse down
   no longer progresses prep, text selection stays empty, and Faster Prep level 3
   switches to two taps with a wider Hot Mix window.
 - Verified the app-wide language switch in a browser: default Estonian, switch
-  to English under **Keeled**, journal, species detail, map, scanner, stickers,
-  admin and public bug page in English, persistence after reload, and the game
+  to English under **Keeled**, journal, species detail, map, scanner, stickers
+  and public bug page in English, persistence after reload, and the game
   following the settings choice without its own language control.
 - Physical iOS/Android device testing was not available in this environment.
 
 ## Design decisions
 
 - **The bundled twelve-species collection is canonical.** The game adds four
-  bar regulars, and the admin can extend the field catalog with custom species,
-  but the bundled Kogu starts at exactly 12 and can be reset to it.
+  bar regulars while the bundled Kogu starts at exactly 12. The old local admin
+  editor was removed; a shared catalog would need to be hosted in Supabase.
 - **Rare game customers are gated by the collection.** This makes field work
   matter instead of turning the collection into a detached checklist.
 - **The bar is a full-screen mode with its own three tabs.** It keeps its
   existing Counter / Upgrades / Journal navigation and exits with the back
   arrow, while the field journal keeps its original five tabs.
 - **Language:** Estonian is the default everywhere. English is a first-class
-  option for the field journal, bundled species stories, admin and Bug Snack
-  Bar, controlled by one persisted preference shared by both halves. Admin-edited
-  or custom species fall back to the stored Estonian text until an English copy
-  is available.
+  option for the field journal, bundled species stories and Bug Snack Bar,
+  controlled by one persisted preference shared by both halves. Older
+  locally-edited or custom species fall back to stored Estonian text.
 - **Local-first.** No account or network is required for the demo; the REST and
   Supabase paths remain optional.
 

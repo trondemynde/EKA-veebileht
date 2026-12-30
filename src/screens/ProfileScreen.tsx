@@ -42,7 +42,6 @@ export function ProfileScreen() {
   const user = useAuthStore((state) => state.user);
   const authStatus = useAuthStore((state) => state.status);
   const isGuest = authStatus === 'guest';
-  const isAdmin = user?.isAdmin === true;
   const isDemo = user?.isDemo === true;
   const signOut = useAuthStore((state) => state.signOut);
   const deleteAccount = useAuthStore((state) => state.deleteAccount);
@@ -235,22 +234,6 @@ export function ProfileScreen() {
           onPress={() => navigation.navigate('Scan')}
         />
       </View>
-
-      {isAdmin ? (
-        <>
-          <View style={styles.sectionHead}>
-            <Text style={styles.sectionLabel}>{t('SISU')}</Text>
-          </View>
-          <View style={styles.listCard}>
-            <Row
-              icon="construct-outline"
-              label={t('Mummude haldus')}
-              value={t('Lisa · muuda · QR')}
-              onPress={() => navigation.navigate('Admin')}
-            />
-          </View>
-        </>
-      ) : null}
 
       <View style={styles.sectionHead}>
         <Text style={styles.sectionLabel}>{t('KEELED')}</Text>

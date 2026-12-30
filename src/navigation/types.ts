@@ -16,7 +16,6 @@ export type RootStackParamList = {
   Species: { id: string };
   Stickers: undefined;
   Bar: undefined;
-  Admin: undefined;
 };
 
 export type RootNavigation = NativeStackNavigationProp<RootStackParamList>;

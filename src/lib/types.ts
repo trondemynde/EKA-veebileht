@@ -82,4 +82,7 @@ export interface Backend {
   clearPasswordRecovery?: () => Promise<void>;
   /** Permanently delete the signed-in account and its owned data. */
   deleteAccount?: (token: string) => Promise<void>;
+  /** Cloud Bug Snack Bar save for Supabase accounts (owner-scoped by RLS). */
+  loadGameSave?: (token: string) => Promise<unknown | null>;
+  saveGameSave?: (token: string, state: unknown) => Promise<void>;
 }

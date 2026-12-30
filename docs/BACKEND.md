@@ -78,15 +78,20 @@ the same variables under Project Settings → Environment Variables and redeploy
   The function verifies the caller's access token and then uses the
   service-role key (available inside Supabase Edge Functions, never shipped to
   the browser) to delete only that user. Foreign-key cascades remove profiles,
-  scans and game saves. If the function is not deployed, the delete action
-  fails cleanly with an error toast. **Status:** the function has not been
-  deployed to the live project yet.
-- `game_saves` is provisioned with owner-only RLS for the next step; Bug Snack
-  Bar progress is still device-local under `bug-snack-bar.save.v1`.
-- The admin species editor is still local to the browser; only accounts and the
-  field collection have moved to the database. Its Profile entry and `Admin`
-  route are hidden for regular users and shown only when the signed-in account
-  has `app_metadata.role = 'admin'`.
+  scans and game saves. **Status:** deployed and confirmed working. It refuses
+  `app_metadata.role === 'demo'` so the shared tester account cannot be deleted.
+- **Bug Snack Bar sync is wired in Supabase mode.** After authentication the
+  client calls `loadGameSave` (`select state` from `game_saves` for the session
+  user) and applies the same sanitising hydrate path as the local save. Every
+  persisted game action queues `saveGameSave`, which upserts the snapshot for
+  `auth.uid()` with a fresh `updated_at`. Saves are serialised in order; the
+  last write wins. A missing row starts fresh, a failed load shows a retry screen
+  in the bar, and signing out resets the in-memory game after letting queued
+  saves finish with their captured token. Local demo keeps AsyncStorage; guests
+  never save.
+- The in-app admin panel and `Admin` route were removed. The species catalog
+  remains the bundled catalog in `src/data/species.ts` (plus any older local
+  catalog already on a device); it is not yet read from Supabase `insects`.
 
 ### 3. Local checks and live status
 
@@ -99,42 +104,29 @@ and row-level-security isolation between two accounts.
 The live project has been checked for: 12 seeded species, cloud-mode login UI,
 signup -> email confirmation -> authenticated home, a hosted scan row, reload
 persistence, logout, wrong-password handling, login, and anonymous scan access
-being rejected with 401. Pending live checks: password recovery (the default
-Supabase email rate limit was reached during testing) and the delete-account
-Edge Function (not deployed yet). Configure custom SMTP in Supabase before a
-public launch to avoid that email limit.
+being rejected with 401. Live game-save checks: first-save creation, sound
+toggle persistence, remote-change reload, real serve persistence and load-error
+retry. Account deletion is deployed and working. Password recovery was not
+re-tested live after switching custom SMTP.
 
-## Admin access
+## Roles and test codes
 
-`AppUser.isAdmin` comes from Supabase `app_metadata.role === 'admin'`; the
-shared demo account uses `app_metadata.role === 'demo'`. The `user_metadata`
-field is user-editable and is never used for authorization. The Profile entry
-and the `Admin` stack route are only rendered for admins, and the screen itself
-has a guard.
+`AppUser.isAdmin` and `AppUser.isDemo` come from Supabase
+`app_metadata.role`. `user_metadata` is user-editable and is never used for
+authorization. The old **Mummude haldus** panel and `Admin` route were removed;
+the role now only controls access to the clickable scanner test codes, as does
+the `demo` role.
 
-| Role | Admin panel | Clickable scanner test codes |
-| --- | --- | --- |
-| regular account | hidden | hidden; only the printable sheet link |
-| `demo` | hidden | visible |
-| `admin` | visible | visible |
-| guest / local signup | hidden | hidden |
+| Role | Clickable scanner test codes |
+| --- | --- |
+| regular account | hidden; only the printable sheet link |
+| `demo` | visible |
+| `admin` | visible |
+| guest / local signup | hidden |
 
-To make an existing account an admin:
-
-1. Sign up and confirm the account in the app.
-2. Open the Supabase Dashboard → **SQL Editor**.
-3. Run [`supabase/set-admin.sql`](../supabase/set-admin.sql), replacing the email
-   if needed.
-4. Sign out and back in in the app so the new session includes the role.
-
-The SQL sets `auth.users.raw_app_meta_data.role = 'admin'`. To revoke access,
-remove that `role` key and sign in again. In local demo mode the seeded
-`demo@mummud.ee` account is the presenter admin; local signup accounts are
-regular users.
-
-This is a UI gate for the still-browser-local catalog editor, not a server-side
-write boundary. Hosted catalog edits will need server-enforced RLS when the
-catalog moves to Supabase.
+For local demo mode, the seeded `demo@mummud.ee` account sees test codes; local
+signup accounts do not. There is no in-app content editor: direct edits to
+`public.insects` do not yet affect the client catalog.
 
 ## Demo account and test codes
 
@@ -147,10 +139,10 @@ manually with a shared Supabase Auth account:
 - Initial collection: 2/12 (`mustlaik-apollo`, `rohe-vesihobu`)
 
 These credentials are public and meant for testers. The account sees the
-clickable **TESTKLEEPSUD** codes in **Skaneeri**, but not the admin panel. Regular
-accounts do not see those test codes; they only get the printable sheet link.
-The account-deletion link is hidden for the demo role, and the `delete-account`
-Edge Function refuses `app_metadata.role === 'demo'` (redeploy it for that guard).
+clickable **TESTKLEEPSUD** codes in **Skaneeri**. Regular accounts do not see
+those test codes; they only get the printable sheet link. The account-deletion
+link is hidden for the demo role, and the `delete-account` Edge Function refuses
+`app_metadata.role === 'demo'`.
 
 Setup is one-time:
 
@@ -176,9 +168,10 @@ or token:
 - The bar starts from a fresh state and `persist()` skips writing while the
   status is `guest`, so guest progress cannot leak into a saved account or the
   local demo save.
-- Leaving guest view reloads the previously saved game state. Reloading the
-  page simply returns to the login screen with the guest data gone.
-- Admin, scanner test codes, account deletion, demo reset, the privacy row's
+- Leaving guest view discards the guest bar; the next local login loads the
+  device save and the next Supabase login loads that account's cloud save.
+  Reloading the page simply returns to the login screen with guest data gone.
+- Scanner test codes, account deletion, demo reset, the privacy row's
   saved-to-account value and other account-only controls are hidden or marked
   **Ei salvestata**.
 
@@ -303,7 +296,8 @@ deployments that want to serve remote images instead.
 - `profiles` with a denormalised `collection text[]`
 - `insects` with red-list status, habitat and generalised coordinates
 - `scans` as the event log
-- `game_saves` (owner-only JSONB state, provisioned for the next sync step)
+- `game_saves` (owner-only JSONB state, used by the client in Supabase mode for
+  the Bug Snack Bar save)
 - triggers that add/remove species from `profiles.collection` as scans change
 - RLS so users can read/write only their own scans, profile and game save
 - a trigger that creates a profile after `auth.users` signup

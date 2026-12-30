@@ -34,6 +34,7 @@ import { useLanguageStore } from './src/lib/languageStore';
 import { useT } from './src/i18n';
 import { parseStickerCode } from './src/lib/qr';
 import { useGameStore } from './src/bar/game/store';
+import { backend } from './src/lib/backend';
 import { colors, fonts, radius, shadow } from './src/theme';
 
 function BootScreen() {
@@ -106,6 +107,18 @@ function AppContent() {
   }, [authStatus, token, loadCollection, clearCollection]);
 
   useEffect(() => {
+    if (backend.mode === 'supabase') {
+      if (authStatus === 'guest') {
+        useGameStore.getState().startGuestSession();
+      } else if (authStatus === 'authenticated') {
+        void useGameStore.getState().hydrate();
+      } else if (authStatus === 'anonymous') {
+        useGameStore.getState().resetForAuthChange();
+      }
+      previousAuthStatus.current = authStatus;
+      return;
+    }
+
     const wasGuest = previousAuthStatus.current === 'guest';
     if (authStatus === 'guest' && !wasGuest) {
       useGameStore.getState().startGuestSession();
