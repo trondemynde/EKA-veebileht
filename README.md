@@ -228,10 +228,10 @@ limitations are in [docs/BACKEND.md](docs/BACKEND.md#hosted-accounts-supabase).
   twelve-species catalog (plus any older local catalog already on a device).
   Language preference stays in AsyncStorage. Local demo bar saves still use
   `bug-snack-bar.save.v1`.
-- **Not yet production-ready:** hosting the species catalog server-side, making
-  production public behind Vercel Deployment Protection, enabling Turnstile +
-  its Supabase secret, setting reviewed Auth rate limits, and the remaining
-  public-launch work (legal pages, analytics, monitoring, backups).
+- **Not yet production-ready:** hosting the species catalog server-side, enabling
+  hCaptcha + its Supabase secret after the domain move, setting reviewed Auth
+  rate limits, and the remaining public-launch work (legal pages, analytics,
+  monitoring, backups).
 
 ## Architecture
 
@@ -335,12 +335,14 @@ customers are always caterpillars so the tutorial is predictable.
   recovery delivered **Reset your password**, the link opened the new-password
   screen, and login with the new password succeeded. Resend DNS for the `.site`
   sender shows DKIM plus the `send` CNAME/MX/SPF; no DMARC record yet.
-- **Production URL still blocks visitors:** `https://eka-veebileht.vercel.app/`
-  redirects to Vercel SSO login (Deployment Protection), so the production
-  browser flow remains unverified until Production is made public.
-- CAPTCHA: Cloudflare Turnstile widget wired into the web Supabase auth screen;
-  it renders and supplies a token when `EXPO_PUBLIC_TURNSTILE_SITE_KEY` is set.
-  Supabase-side CAPTCHA enablement and the secret key are still to configure.
+- Production is public at `https://www.kuhukadusidmummud.site`; the old
+  `eka-veebileht.vercel.app` URL redirects there. Production email flows still
+  need a final end-to-end pass after the hCaptcha deployment.
+- CAPTCHA: hCaptcha widget wired into the web Supabase auth screen; it supplies a
+  token when `EXPO_PUBLIC_HCAPTCHA_SITE_KEY` is set. The deployed Cloudflare
+  Turnstile attempt failed because the configured value was an hCaptcha UUID
+  (`200e8d0a-…`), which Cloudflare rejected as 400020 invalid sitekey. Supabase
+  must be set to the **hCaptcha** provider with the matching secret.
 - Live Bug Snack Bar sync checked on the hosted Supabase project: dismissing
   onboarding wrote the first `game_saves` row; toggling sound updated it;
   reloading restored the saved state; a remote state written as if by a second

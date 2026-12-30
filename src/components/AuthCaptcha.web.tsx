@@ -1,20 +1,27 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Turnstile } from '@marsidev/react-turnstile';
+import HCaptcha from '@hcaptcha/react-hcaptcha';
 
-const siteKey = (process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY ?? '').trim();
+// The TURNSTILE fallback keeps previously configured Vercel projects working
+// while they migrate their env variable name to the hCaptcha site key.
+const siteKey = (
+  process.env.EXPO_PUBLIC_HCAPTCHA_SITE_KEY ??
+  process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY ??
+  ''
+).trim();
 
 export function AuthCaptcha({ onToken }: { onToken: (token: string | null) => void }) {
   if (!siteKey) return null;
 
   return (
     <View style={styles.wrap}>
-      <Turnstile
-        siteKey={siteKey}
-        onSuccess={(token) => onToken(token)}
+      <HCaptcha
+        sitekey={siteKey}
+        theme="light"
+        reCaptchaCompat={false}
+        onVerify={(token) => onToken(token)}
         onExpire={() => onToken(null)}
         onError={() => onToken(null)}
-        options={{ theme: 'light', language: 'auto', size: 'flexible' }}
       />
     </View>
   );
@@ -24,6 +31,6 @@ const styles = StyleSheet.create({
   wrap: {
     alignItems: 'center',
     marginTop: 12,
-    minHeight: 65,
+    minHeight: 78,
   },
 });

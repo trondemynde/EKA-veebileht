@@ -125,28 +125,35 @@ SMTP and redirect target), using a temporary inbox:
   currently **no DMARC TXT** record; add one (start with `p=none`) for better
   deliverability.
 
-**Production is currently blocked by Vercel.** A request to
-`https://eka-veebileht.vercel.app/` returns `302` to `vercel.com/sso-api`
-(Deployment Protection / Vercel Authentication). A visitor without a Vercel
-session therefore cannot open the app or finish an email link. Set the project
-to public Production (Vercel → Settings → Deployment Protection; avoid “All
-Deployments” protection) or use a bypass before inviting testers. Production
-signup/recovery browser verification is still pending that fix.
+**Production URL:** `https://www.kuhukadusidmummud.site` is public; the old
+`https://eka-veebileht.vercel.app/` redirects (308) to it. The email flows above
+were verified on localhost against the live project; repeat them once on the
+production domain after the hCaptcha deployment.
 
 ## CAPTCHA and rate limits
 
-CAPTCHA uses **Cloudflare Turnstile** on the web auth screen:
+CAPTCHA uses **hCaptcha** on the web auth screen:
 
-- Set `EXPO_PUBLIC_TURNSTILE_SITE_KEY` in `.env.local` and in Vercel, then
-  redeploy. Without the key the widget is hidden.
+- Set `EXPO_PUBLIC_HCAPTCHA_SITE_KEY` in `.env.local` and in Vercel, then
+  redeploy. Without the key the widget is hidden. The current site key is the
+  UUID `200e8d0a-d6ac-4b02-b58c-14542744ac8c` from hCaptcha Sites.
+  `EXPO_PUBLIC_TURNSTILE_SITE_KEY` is read as a temporary fallback while existing
+  Vercel projects rename the variable.
 - In Supabase Dashboard → Authentication → **Bot and Abuse Protection / CAPTCHA**,
-  enable CAPTCHA, choose **Cloudflare Turnstile**, and paste the Turnstile
-  **secret key**. Register the Vercel production domain and `localhost` in the
-  Turnstile widget. Enable CAPTCHA in Supabase only after the client site key is
-  deployed, otherwise auth requests fail with `captcha_failed`.
+  enable CAPTCHA, choose **hCaptcha**, and paste the hCaptcha **secret key** from
+  the hCaptcha Settings page. The previous Cloudflare Turnstile configuration
+  rejected the hCaptcha UUID with **400020, invalid sitekey**.
+- In hCaptcha → Sites → your site, allow `www.kuhukadusidmummud.site` (and
+  `localhost` for local testing) if domain allowlisting is enabled. Enable
+  CAPTCHA in Supabase only after the client site key is deployed, otherwise auth
+  requests fail with `captcha_failed`.
 - The widget token is passed to `signInWithPassword`, `signUp` and
   `resetPasswordForEmail`; it is reset after each attempt and expiry. The
   `captcha_failed` error is mapped to the localized auth message.
+- Local widget test pair: site key `10000000-ffff-ffff-ffff-000000000001`,
+  secret `0x0000000000000000000000000000000000000000` (always-pass, never use in
+  production). The real hCaptcha site key warns "localhost detected" when used at
+  localhost; test with the real key on `www.kuhukadusidmummud.site`.
 - The web widget is in `src/components/AuthCaptcha.web.tsx`. Native builds use
   a no-op (`AuthCaptcha.tsx`) and therefore need a native-supported CAPTCHA
   integration before CAPTCHA is enabled for native auth.
