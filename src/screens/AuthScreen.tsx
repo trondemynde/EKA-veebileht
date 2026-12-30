@@ -16,6 +16,8 @@ import { BrandMark, Wordmark } from '../components/Brand';
 import { SpeciesVisual } from '../components/SpeciesVisual';
 import { Button, Field, Icon } from '../components/UI';
 import { AuthCaptcha } from '../components/AuthCaptcha';
+import { LegalScreen } from './LegalScreen';
+import type { LegalDocumentKind } from '../lib/legalContent';
 import { speciesById } from '../data/species';
 import { backend, backendBadge, hasRemoteBackend } from '../lib/backend';
 import { useT } from '../i18n';
@@ -36,6 +38,7 @@ export function AuthScreen() {
   const [resetSent, setResetSent] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaKey, setCaptchaKey] = useState(0);
+  const [legalDocument, setLegalDocument] = useState<LegalDocumentKind | null>(null);
   const resetCaptcha = () => {
     setCaptchaToken(null);
     setCaptchaKey((key) => key + 1);
@@ -107,6 +110,12 @@ export function AuthScreen() {
   const apollo = localizeSpecies(language, speciesById['mustlaik-apollo']);
   const vesihobu = localizeSpecies(language, speciesById['rohe-vesihobu']);
   const eremiit = localizeSpecies(language, speciesById['eremiitpornikas']);
+
+  if (legalDocument) {
+    return (
+      <LegalScreen document={legalDocument} onBack={() => setLegalDocument(null)} />
+    );
+  }
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -402,6 +411,24 @@ export function AuthScreen() {
                     : 'Demorežiim: konto ja kogu salvestatakse sellesse seadmesse.'
                 )}
               </Text>
+            </View>
+
+            <View style={styles.legalLinks}>
+              <Pressable
+                onPress={() => setLegalDocument('privacy')}
+                accessibilityRole="link"
+                style={styles.legalLinkHit}
+              >
+                <Text style={styles.legalLink}>{t('Privaatsuspoliitika')}</Text>
+              </Pressable>
+              <Text style={styles.legalDot}>·</Text>
+              <Pressable
+                onPress={() => setLegalDocument('terms')}
+                accessibilityRole="link"
+                style={styles.legalLinkHit}
+              >
+                <Text style={styles.legalLink}>{t('Kasutustingimused')}</Text>
+              </Pressable>
             </View>
           </View>
         </ScrollView>
@@ -769,5 +796,27 @@ const styles = StyleSheet.create({
     color: colors.muted,
     maxWidth: 280,
     textAlign: 'center',
+  },
+  legalLinks: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    marginTop: 13,
+  },
+  legalLinkHit: {
+    paddingVertical: 6,
+    paddingHorizontal: 2,
+  },
+  legalLink: {
+    fontFamily: fonts.medium,
+    fontSize: 10,
+    color: colors.forest,
+    textDecorationLine: 'underline',
+  },
+  legalDot: {
+    fontFamily: fonts.body,
+    fontSize: 10,
+    color: colors.muted,
   },
 });

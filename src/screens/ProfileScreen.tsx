@@ -269,6 +269,13 @@ export function ProfileScreen() {
                 ? 'Salvestub kontole'
                 : 'Lokaalne demo'
           )}
+          onPress={() => navigation.navigate('Legal', { document: 'privacy' })}
+        />
+        <Divider />
+        <Row
+          icon="document-text-outline"
+          label={t('Kasutustingimused')}
+          onPress={() => navigation.navigate('Legal', { document: 'terms' })}
         />
         <Divider />
         <Row icon="information-circle-outline" label={t('Versioon')} value="1.0.0" />

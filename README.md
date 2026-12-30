@@ -230,8 +230,26 @@ limitations are in [docs/BACKEND.md](docs/BACKEND.md#hosted-accounts-supabase).
   `bug-snack-bar.save.v1`.
 - **Not yet production-ready:** hosting the species catalog server-side, enabling
   hCaptcha + its Supabase secret after the domain move, setting reviewed Auth
-  rate limits, and the remaining public-launch work (legal pages, analytics,
-  monitoring, backups).
+  rate limits, and the remaining public-launch work (analytics, monitoring,
+  backups). The legal pages are in-app screens and should be reviewed before a
+  public launch.
+
+## Legal and privacy
+
+The app has full Estonian and English **Privacy Policy** and **Terms of Use**
+screens. They open without an account from the links at the bottom of the login
+screen, and from **Profiil → Privaatsus / Kasutustingimused** when signed in.
+Content lives in `src/lib/legalContent.ts` and renders through
+`src/screens/LegalScreen.tsx`.
+
+The text names the controller (Ronan Soot, Estonia, contact
+`ronan.soot@gmail.com`), lists the data actually processed (account, scans, Bug
+Snack Bar progress, email, CAPTCHA, technical logs), explains the legal bases,
+processors, international transfers, retention and account deletion, and states
+that **no analytics or advertising tools are currently used**. It also discloses
+Resend email delivery and SPF/DKIM authentication, camera/location handling, and
+the shared demo account. Update the controller constants if your legal identity
+or contact details change, and have the text reviewed before launch.
 
 ## Architecture
 
@@ -349,6 +367,10 @@ customers are always caterpillars so the tutorial is predictable.
   device showed up after reload; and a real serve (`serves 0 → 1`, crumbs
   `4321 → 4334`) was saved back. Loading failure shows a retry screen and
   recovers after retry.
+- Verified legal pages in a browser: Privacy Policy and Terms of Use open from
+  both the login footer and Profile, show controller/contact, SPF/DKIM and
+  no-analytics disclosures, retention and account-deletion text, switch to
+  English with the app language, and return correctly.
 - Web production build succeeds.
 - Android JavaScript bundle export succeeds.
 - Verified in a real browser: login, demo collection, QR scan,

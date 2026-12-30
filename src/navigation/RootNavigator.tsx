@@ -15,6 +15,7 @@ import { ProfileScreen } from '../screens/ProfileScreen';
 import { SpeciesScreen } from '../screens/SpeciesScreen';
 import { StickersScreen } from '../screens/StickersScreen';
 import { BarScreen } from '../screens/BarScreen';
+import { LegalScreen } from '../screens/LegalScreen';
 import { colors } from '../theme';
 import { useT } from '../i18n';
 import type { RootStackParamList, TabParamList } from './types';
@@ -77,6 +78,14 @@ export function RootNavigator() {
           component={BarScreen}
           options={{ animation: 'fade', gestureEnabled: false }}
         />
+        <Stack.Screen name="Legal">
+          {({ route, navigation }) => (
+            <LegalScreen
+              document={route.params.document}
+              onBack={() => navigation.goBack()}
+            />
+          )}
+        </Stack.Screen>
       </Stack.Navigator>
     </NavigationContainer>
   );

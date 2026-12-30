@@ -2,6 +2,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { CompositeNavigationProp } from '@react-navigation/native';
+import type { LegalDocumentKind } from '../lib/legalContent';
 
 export type TabParamList = {
   Home: undefined;
@@ -16,6 +17,7 @@ export type RootStackParamList = {
   Species: { id: string };
   Stickers: undefined;
   Bar: undefined;
+  Legal: { document: LegalDocumentKind };
 };
 
 export type RootNavigation = NativeStackNavigationProp<RootStackParamList>;

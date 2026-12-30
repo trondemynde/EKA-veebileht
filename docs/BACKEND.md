@@ -389,3 +389,10 @@ used anywhere in the client.
   exposed publicly as-is.
 - CORS is open in the legacy development REST API for simplicity. Restrict it
   before making that API public.
+- Legal pages: `src/lib/legalContent.ts` contains the bilingual Privacy Policy
+  and Terms of Use, rendered by `src/screens/LegalScreen.tsx`. They are reachable
+  from the login footer and Profile. The controller name/contact are constants
+  (`LEGAL_CONTROLLER`, `LEGAL_CONTACT_EMAIL`); verify them and have the text
+  reviewed before launch. The policy currently states that no analytics or
+  advertising tools are in use and describes the hCaptcha, Resend, Supabase and
+  Vercel processing and the SPF/DKIM email setup.

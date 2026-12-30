@@ -378,6 +378,8 @@ const enSource: Dictionary = {
     'Choose the language for the whole app and Bug Snack Bar.',
   Eesti: 'Estonian',
   Privaatsus: 'Privacy',
+  Privaatsuspoliitika: 'Privacy Policy',
+  Kasutustingimused: 'Terms of Use',
   PROJEKTIST: 'ABOUT THE PROJECT',
   'Väike kogu suurest loodusest.': 'A small collection from big nature.',
   '„Kuhu kadusid mummud?“ on Eesti putukate kleepsukogu. {n} liiki, {n} kleepsu ja {n} lugu sellest, mida saame nende hoidmiseks teha.':
