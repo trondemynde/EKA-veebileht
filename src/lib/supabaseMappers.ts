@@ -29,6 +29,8 @@ export function mapSupabaseError(error: SupabaseErrorLike): ApiError {
     apiCode = 'INVALID_CREDENTIALS';
   } else if (message.includes('email not confirmed')) {
     apiCode = 'EMAIL_NOT_CONFIRMED';
+  } else if (code === 'captcha_failed' || message.includes('captcha')) {
+    apiCode = 'CAPTCHA_FAILED';
   } else if (
     message.includes('error sending confirmation email') ||
     message.includes('error sending recovery email') ||

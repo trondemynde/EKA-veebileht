@@ -734,6 +734,8 @@ const enSource: Dictionary = {
     'The email sending limit has been reached. Try again in about an hour.',
   'E-posti ei õnnestunud saata. Proovi hiljem uuesti.':
     'Could not send the email. Try again later.',
+  'CAPTCHA kontroll ei õnnestunud. Proovi uuesti.':
+    'CAPTCHA verification failed. Try again.',
   'Liiga palju katseid. Proovi hiljem uuesti.': 'Too many attempts. Try again later.',
   'Check your email to confirm your account, then log in.':
     'Check your email to confirm your account, then log in.',

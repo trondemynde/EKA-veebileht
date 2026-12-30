@@ -21,6 +21,10 @@ test('Supabase errors map to the auth screen error codes', () => {
   assert.equal(codes('Invalid login credentials'), 'INVALID_CREDENTIALS');
   assert.equal(codes('Email not confirmed'), 'EMAIL_NOT_CONFIRMED');
   assert.equal(
+    codes('captcha protection: request disallowed (no captcha_token found)', 400, 'captcha_failed'),
+    'CAPTCHA_FAILED'
+  );
+  assert.equal(
     codes('Error sending confirmation email', undefined, 'unexpected_failure'),
     'EMAIL_SEND_FAILED'
   );

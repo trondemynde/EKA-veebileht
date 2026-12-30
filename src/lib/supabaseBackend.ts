@@ -119,7 +119,7 @@ export const supabaseBackend: Backend = {
     return sessionFromSupabase(data.session);
   },
 
-  async signIn(email, password) {
+  async signIn(email, password, captchaToken) {
     const client = getClient();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(email))) {
       throw new ApiError('INVALID_EMAIL');
@@ -127,13 +127,14 @@ export const supabaseBackend: Backend = {
     const { data, error } = await client.auth.signInWithPassword({
       email: normalizeEmail(email),
       password,
+      options: captchaToken ? { captchaToken } : undefined,
     });
     if (error) throw mapSupabaseError(error);
     if (!data.session) throw new ApiError('INVALID_CREDENTIALS');
     return sessionFromSupabase(data.session);
   },
 
-  async signUp(name, email, password): Promise<SignUpResult> {
+  async signUp(name, email, password, captchaToken): Promise<SignUpResult> {
     validateCredentials(name, email, password);
     const client = getClient();
     const { data, error } = await client.auth.signUp({
@@ -142,6 +143,7 @@ export const supabaseBackend: Backend = {
       options: {
         data: { name: name.trim() },
         emailRedirectTo: authRedirectUrl(),
+        ...(captchaToken ? { captchaToken } : {}),
       },
     });
     if (error) throw mapSupabaseError(error);
@@ -258,13 +260,14 @@ export const supabaseBackend: Backend = {
     if (error) throw mapSupabaseError(error);
   },
 
-  async requestPasswordReset(email) {
+  async requestPasswordReset(email, captchaToken) {
     const client = getClient();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(email))) {
       throw new ApiError('INVALID_EMAIL');
     }
     const { error } = await client.auth.resetPasswordForEmail(normalizeEmail(email), {
       redirectTo: authRedirectUrl(),
+      ...(captchaToken ? { captchaToken } : {}),
     });
     if (error) throw mapSupabaseError(error);
   },

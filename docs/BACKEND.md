@@ -106,8 +106,66 @@ signup -> email confirmation -> authenticated home, a hosted scan row, reload
 persistence, logout, wrong-password handling, login, and anonymous scan access
 being rejected with 401. Live game-save checks: first-save creation, sound
 toggle persistence, remote-change reload, real serve persistence and load-error
-retry. Account deletion is deployed and working. Password recovery was not
-re-tested live after switching custom SMTP.
+retry. Account deletion is deployed and working.
+
+### 4. Email, CAPTCHA and launch checks
+
+On 30 Dec 2026 the email flows were re-checked against the live Supabase project
+through the app served at `http://localhost:8081` (same Auth project, custom
+SMTP and redirect target), using a temporary inbox:
+
+- Signup sent **Confirm your email address** from
+  `no-reply@kuhukadusidmummud.site`; the link signed the new account in.
+- **Unustasid parooli?** sent **Reset your password** from the same sender; the
+  link opened the new-password screen, saved the new password, and login with it
+  succeeded.
+- Resend's DNS is in place for `kuhukadusidmummud.site`: DKIM TXT at
+  `resend._domainkey`, and a `send` CNAME to `send.forge.rmta.net` with MX and
+  SPF. Successful delivery confirms Resend accepts the `.site` sender. There is
+  currently **no DMARC TXT** record; add one (start with `p=none`) for better
+  deliverability.
+
+**Production is currently blocked by Vercel.** A request to
+`https://eka-veebileht.vercel.app/` returns `302` to `vercel.com/sso-api`
+(Deployment Protection / Vercel Authentication). A visitor without a Vercel
+session therefore cannot open the app or finish an email link. Set the project
+to public Production (Vercel → Settings → Deployment Protection; avoid “All
+Deployments” protection) or use a bypass before inviting testers. Production
+signup/recovery browser verification is still pending that fix.
+
+## CAPTCHA and rate limits
+
+CAPTCHA uses **Cloudflare Turnstile** on the web auth screen:
+
+- Set `EXPO_PUBLIC_TURNSTILE_SITE_KEY` in `.env.local` and in Vercel, then
+  redeploy. Without the key the widget is hidden.
+- In Supabase Dashboard → Authentication → **Bot and Abuse Protection / CAPTCHA**,
+  enable CAPTCHA, choose **Cloudflare Turnstile**, and paste the Turnstile
+  **secret key**. Register the Vercel production domain and `localhost` in the
+  Turnstile widget. Enable CAPTCHA in Supabase only after the client site key is
+  deployed, otherwise auth requests fail with `captcha_failed`.
+- The widget token is passed to `signInWithPassword`, `signUp` and
+  `resetPasswordForEmail`; it is reset after each attempt and expiry. The
+  `captcha_failed` error is mapped to the localized auth message.
+- The web widget is in `src/components/AuthCaptcha.web.tsx`. Native builds use
+  a no-op (`AuthCaptcha.tsx`) and therefore need a native-supported CAPTCHA
+  integration before CAPTCHA is enabled for native auth.
+
+Suggested starting point for **Authentication → Rate Limits** (confirm the
+current values in the dashboard; limits are project-specific):
+
+- **Emails per hour:** 100 for launch (raise above the custom-SMTP starting
+  limit of 30 only as far as your Resend plan and expected traffic need).
+- **Signups / OTP / recovery per IP / 5 min:** keep the default or lower it
+  (e.g. 10–30); CAPTCHA and per-user minimum interval stay enabled.
+- **Token refreshes per IP / 5 min:** keep the default.
+- **Verification per IP / 5 min:** keep the default.
+- **Minimum interval per user:** 60 seconds is sufficient for signup and reset
+  emails.
+
+These values cannot be read with the publishable key; verify them in the
+Supabase dashboard. Existing 429 responses are mapped to localized rate-limit
+messages in the app.
 
 ## Roles and test codes
 

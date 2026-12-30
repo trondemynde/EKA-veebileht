@@ -15,6 +15,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { BrandMark, Wordmark } from '../components/Brand';
 import { SpeciesVisual } from '../components/SpeciesVisual';
 import { Button, Field, Icon } from '../components/UI';
+import { AuthCaptcha } from '../components/AuthCaptcha';
 import { speciesById } from '../data/species';
 import { backend, backendBadge, hasRemoteBackend } from '../lib/backend';
 import { useT } from '../i18n';
@@ -33,6 +34,12 @@ export function AuthScreen() {
   const [password, setPassword] = useState('');
   const [confirmationSent, setConfirmationSent] = useState(false);
   const [resetSent, setResetSent] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    setCaptchaKey((key) => key + 1);
+  };
   const { signIn, signUp, requestPasswordReset, enterGuest, busy, errorCode, clearError } =
     useAuthStore();
   const showToast = useToastStore((state) => state.show);
@@ -54,15 +61,19 @@ export function AuthScreen() {
     setConfirmationSent(false);
     setResetSent(false);
     if (mode === 'login') {
-      const ok = await signIn(email, password);
+      const ok = await signIn(email, password, captchaToken ?? undefined);
       if (ok) showToast(t('Tere tulemast metsa!'), 'success');
+      else resetCaptcha();
       return;
     }
-    const result = await signUp(name, email, password);
+    const result = await signUp(name, email, password, captchaToken ?? undefined);
     if (result === 'signed_in') {
       showToast(t('Tere tulemast metsa!'), 'success');
     } else if (result === 'confirm_email') {
       setConfirmationSent(true);
+      resetCaptcha();
+    } else {
+      resetCaptcha();
     }
   };
 
@@ -79,8 +90,9 @@ export function AuthScreen() {
     setConfirmationSent(false);
     setResetSent(false);
     clearError();
-    const ok = await requestPasswordReset(email);
+    const ok = await requestPasswordReset(email, captchaToken ?? undefined);
     if (ok) setResetSent(true);
+    resetCaptcha();
   };
 
   const switchMode = () => {
@@ -88,6 +100,7 @@ export function AuthScreen() {
     setConfirmationSent(false);
     setResetSent(false);
     clearError();
+    resetCaptcha();
   };
 
   const error = errorCode ? t(AUTH_ERROR_TEXT[errorCode] ?? AUTH_ERROR_TEXT.UNKNOWN) : null;
@@ -321,6 +334,10 @@ export function AuthScreen() {
                 <Ionicons name="alert-circle-outline" size={17} color={colors.red} />
                 <Text style={styles.errorText}>{error}</Text>
               </View>
+            ) : null}
+
+            {backend.mode === 'supabase' ? (
+              <AuthCaptcha key={captchaKey} onToken={setCaptchaToken} />
             ) : null}
 
             <Button

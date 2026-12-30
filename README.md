@@ -228,8 +228,10 @@ limitations are in [docs/BACKEND.md](docs/BACKEND.md#hosted-accounts-supabase).
   twelve-species catalog (plus any older local catalog already on a device).
   Language preference stays in AsyncStorage. Local demo bar saves still use
   `bug-snack-bar.save.v1`.
-- **Not yet production-ready:** hosting the species catalog server-side and the
-  remaining public-launch work (legal pages, analytics, monitoring, backups).
+- **Not yet production-ready:** hosting the species catalog server-side, making
+  production public behind Vercel Deployment Protection, enabling Turnstile +
+  its Supabase secret, setting reviewed Auth rate limits, and the remaining
+  public-launch work (legal pages, analytics, monitoring, backups).
 
 ## Architecture
 
@@ -325,8 +327,20 @@ customers are always caterpillars so the tutorial is predictable.
   wrote a row to the hosted `scans` table and survived reload, logout/wrong
   password/login kept the 1/12 collection, and an anonymous request for scans
   was rejected with 401.
-- Account deletion is deployed and confirmed working. Password recovery was not
-  re-tested live after the custom-SMTP fix.
+- Account deletion is deployed and confirmed working.
+- Live Supabase email flows checked on 30 Dec 2026 through the local app
+  (`http://localhost:8081`, same Auth project and custom SMTP) with a temporary
+  inbox: signup delivered **Confirm your email address** from
+  `no-reply@kuhukadusidmummud.site` and the link signed the account in; password
+  recovery delivered **Reset your password**, the link opened the new-password
+  screen, and login with the new password succeeded. Resend DNS for the `.site`
+  sender shows DKIM plus the `send` CNAME/MX/SPF; no DMARC record yet.
+- **Production URL still blocks visitors:** `https://eka-veebileht.vercel.app/`
+  redirects to Vercel SSO login (Deployment Protection), so the production
+  browser flow remains unverified until Production is made public.
+- CAPTCHA: Cloudflare Turnstile widget wired into the web Supabase auth screen;
+  it renders and supplies a token when `EXPO_PUBLIC_TURNSTILE_SITE_KEY` is set.
+  Supabase-side CAPTCHA enablement and the secret key are still to configure.
 - Live Bug Snack Bar sync checked on the hosted Supabase project: dismissing
   onboarding wrote the first `game_saves` row; toggling sound updated it;
   reloading restored the saved state; a remote state written as if by a second

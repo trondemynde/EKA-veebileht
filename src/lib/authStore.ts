@@ -14,10 +14,15 @@ type AuthState = {
   recoveryMode: boolean;
   hydrate: () => Promise<void>;
   enterGuest: () => void;
-  signIn: (email: string, password: string) => Promise<boolean>;
-  signUp: (name: string, email: string, password: string) => Promise<SignUpStatus>;
+  signIn: (email: string, password: string, captchaToken?: string) => Promise<boolean>;
+  signUp: (
+    name: string,
+    email: string,
+    password: string,
+    captchaToken?: string
+  ) => Promise<SignUpStatus>;
   signOut: () => Promise<void>;
-  requestPasswordReset: (email: string) => Promise<boolean>;
+  requestPasswordReset: (email: string, captchaToken?: string) => Promise<boolean>;
   updatePassword: (password: string) => Promise<boolean>;
   exitPasswordRecovery: () => Promise<void>;
   deleteAccount: () => Promise<boolean>;
@@ -75,10 +80,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     });
   },
 
-  async signIn(email, password) {
+  async signIn(email, password, captchaToken) {
     set({ busy: true, errorCode: null });
     try {
-      const session = await backend.signIn(email, password);
+      const session = await backend.signIn(email, password, captchaToken);
       set({
         status: 'authenticated',
         user: session.user,
@@ -94,10 +99,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  async signUp(name, email, password) {
+  async signUp(name, email, password, captchaToken) {
     set({ busy: true, errorCode: null });
     try {
-      const result = await backend.signUp(name, email, password);
+      const result = await backend.signUp(name, email, password, captchaToken);
       if (!result.session) {
         set({ busy: false, errorCode: null });
         return 'confirm_email';
@@ -136,13 +141,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  async requestPasswordReset(email) {
+  async requestPasswordReset(email, captchaToken) {
     set({ busy: true, errorCode: null });
     try {
       if (!backend.requestPasswordReset) {
         throw new ApiError('UNKNOWN', 'Password recovery is not available.');
       }
-      await backend.requestPasswordReset(email);
+      await backend.requestPasswordReset(email, captchaToken);
       set({ busy: false, errorCode: null });
       return true;
     } catch (error) {
