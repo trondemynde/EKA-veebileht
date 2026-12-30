@@ -42,7 +42,7 @@ export function StickersScreen() {
     <Screen>
       <BackHeader onBack={() => navigation.goBack()} title={t('Kleebised')} />
       <View style={styles.hero}>
-        <Text style={type.label}>{t('DEMO · {n} KLEEPSU', { n: items.length })}</Text>
+        <Text style={type.label}>{t('KLEEPSULEHT · {n} LIIKI', { n: items.length })}</Text>
         <Text style={styles.title}>{t('Prindi, lõika, skaneeri.')}</Text>
         <Text style={styles.lead}>
           {t('See on sama kleepsuleht, mis päris tootes. Prindi A4-le, lõika kleepsud välja ja skaneeri QR-koode rakendusega. Iga kood lisab ühe liigi sinu kogusse.')}

@@ -19,6 +19,8 @@ import { useT } from '../i18n';
 import { parseStickerCode } from '../lib/qr';
 import { useCollectionStore } from '../lib/collectionStore';
 import { useToastStore } from '../lib/toastStore';
+import { useAuthStore } from '../lib/authStore';
+import { canUseDemoCodes } from '../lib/demoAccess';
 import { colors, fonts, radius, shadowSoft, type } from '../theme';
 import type { TabScreenNavigation } from '../navigation/types';
 
@@ -31,6 +33,8 @@ export function ScanScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const record = useCollectionStore((state) => state.record);
   const showToast = useToastStore((state) => state.show);
+  const user = useAuthStore((state) => state.user);
+  const showDemoCodes = canUseDemoCodes(user);
   const items = useLocalizedCatalog();
   const t = useT();
   const [manualCode, setManualCode] = useState('');
@@ -97,6 +101,18 @@ export function ScanScreen() {
     setReveal(null);
     navigation.navigate('Species', { id });
   };
+
+  const printLink = (
+    <Pressable
+      onPress={() => navigation.navigate('Stickers')}
+      accessibilityRole="link"
+      style={styles.printLink}
+    >
+      <Ionicons name="print-outline" size={14} color={colors.forest} />
+      <Text style={styles.printLinkText}>{t('Ava prinditav kleepsuleht')}</Text>
+      <Ionicons name="arrow-forward" size={12} color={colors.forest} />
+    </Pressable>
+  );
 
   return (
     <Screen>
@@ -174,59 +190,62 @@ export function ScanScreen() {
         />
       </View>
 
-      <View style={styles.testCard}>
-        <View style={styles.testHead}>
-          <View>
-            <Text style={type.label}>{t('TESTKLEEPSUD')}</Text>
-            <Text style={styles.testTitle}>{t('Proovi demokoode')}</Text>
+      {showDemoCodes ? (
+        <View style={styles.testCard}>
+          <View style={styles.testHead}>
+            <View>
+              <Text style={type.label}>{t('TESTKLEEPSUD')}</Text>
+              <Text style={styles.testTitle}>{t('Proovi demokoode')}</Text>
+            </View>
+            <View style={styles.demoBadge}>
+              <View style={styles.demoDot} />
+              <Text style={styles.demoText}>DEMO</Text>
+            </View>
           </View>
-          <View style={styles.demoBadge}>
-            <View style={styles.demoDot} />
-            <Text style={styles.demoText}>DEMO</Text>
+          <Text style={styles.testBody}>
+            {t('Iga kood vastab ühele kleepsule. Võid need ekraanilt skaneerida või käsitsi sisestada.')}
+          </Text>
+          <View style={styles.codeGrid}>
+            {items.map((item) => {
+              const active = manualCode === item.code;
+              return (
+                <Pressable
+                  key={item.code}
+                  onPress={() => {
+                    setManualCode(item.code);
+                    setError(null);
+                    processCode(item.code, 'demo');
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('Proovi koodi {code}, {name}', { code: item.code, name: item.name })}
+                  style={({ pressed }) => [
+                    styles.codeChip,
+                    active && styles.codeChipActive,
+                    pressed && { opacity: 0.7 },
+                  ]}
+                >
+                  <Text style={[styles.codeText, active && styles.codeTextActive]}>
+                    {item.code}
+                  </Text>
+                  <Text style={styles.codeName} numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
+          {printLink}
         </View>
-        <Text style={styles.testBody}>
-          {t('Iga kood vastab ühele kleepsule. Võid need ekraanilt skaneerida või käsitsi sisestada.')}
-        </Text>
-        <View style={styles.codeGrid}>
-          {items.map((item) => {
-            const active = manualCode === item.code;
-            return (
-              <Pressable
-                key={item.code}
-                onPress={() => {
-                  setManualCode(item.code);
-                  setError(null);
-                  processCode(item.code, 'demo');
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={t('Proovi koodi {code}, {name}', { code: item.code, name: item.name })}
-                style={({ pressed }) => [
-                  styles.codeChip,
-                  active && styles.codeChipActive,
-                  pressed && { opacity: 0.7 },
-                ]}
-              >
-                <Text style={[styles.codeText, active && styles.codeTextActive]}>
-                  {item.code}
-                </Text>
-                <Text style={styles.codeName} numberOfLines={1}>
-                  {item.name}
-                </Text>
-              </Pressable>
-            );
-          })}
+      ) : (
+        <View style={styles.testCard}>
+          <Text style={type.label}>{t('KLEEPSULEHT')}</Text>
+          <Text style={styles.testTitle}>{t('Prindi kleepsud')}</Text>
+          <Text style={styles.testBody}>
+            {t('Prindi kleepsuleht ja skaneeri selle koode.')}
+          </Text>
+          {printLink}
         </View>
-        <Pressable
-          onPress={() => navigation.navigate('Stickers')}
-          accessibilityRole="link"
-          style={styles.printLink}
-        >
-          <Ionicons name="print-outline" size={14} color={colors.forest} />
-          <Text style={styles.printLinkText}>{t('Ava prinditav kleepsuleht')}</Text>
-          <Ionicons name="arrow-forward" size={12} color={colors.forest} />
-        </Pressable>
-      </View>
+      )}
 
       <View style={styles.tipRow}>
         <Ionicons name="shield-checkmark-outline" size={14} color={colors.muted} />

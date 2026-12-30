@@ -60,8 +60,9 @@ function publicUser(user: DbUser): AppUser {
     name: user.name,
     createdAt: user.createdAt,
     // The seeded local demo is the presenter account. In Supabase mode the
-    // admin role comes from app_metadata instead (see supabaseMappers).
+    // admin/demo roles come from app_metadata instead (see supabaseMappers).
     isAdmin: user.email === 'demo@mummud.ee',
+    isDemo: user.email === 'demo@mummud.ee',
   };
 }
 

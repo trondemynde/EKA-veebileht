@@ -33,8 +33,12 @@ insects you find in the field.
   filters and species previews.
 - **Species detail** — full story, facts, help actions, speech synthesis and a
   location mini-map.
-- **Stickers** — the in-app sheet, QR test codes and the printable A4 sheet.
-- **Demo account** — `demo@mummud.ee` / `mummud123`, starting with 2/12 species.
+- **Stickers** — the printable A4 sheet and sheet preview; clickable scanner
+  test codes are limited to the admin and demo accounts.
+- **Demo account** — local `demo@mummud.ee` / `mummud123`; hosted
+  `demo@kuhukadusidmummud.site` / `MummudDemo123!`, seeded with 2/12 species
+  and allowed to use the clickable scanner test codes. The hosted account setup
+  is in [`supabase/set-demo.sql`](supabase/set-demo.sql).
 
 The five new field species are **Pääsusaba**, **Põhja-kannikesetäpik**,
 **Põllu-liivikas**, **Puidumesilane** and **Ristikukimalane**.
@@ -161,10 +165,12 @@ that choice too.
 
 **Mummude haldus** and the `Admin` route are only available to an admin
 account. In Supabase mode the role comes from `app_metadata.role = 'admin'`;
-regular accounts never see the entry or route. In local demo mode, the seeded
-`demo@mummud.ee` account is the presenter admin, while local accounts created
-through signup are regular users. See [Admin setup](docs/BACKEND.md#admin-access)
-for granting your Supabase account the role.
+regular accounts never see the entry or route. The clickable scanner test codes
+are visible only to admins and the shared demo account (role `demo`); regular
+accounts only see the printable sticker-sheet link. In local demo mode, the
+seeded `demo@mummud.ee` account is the presenter admin, while local accounts
+created through signup are regular users. See
+[Admin access](docs/BACKEND.md#admin-access) for granting roles.
 
 ![Admin species list](docs/admin-list.png)
 
@@ -231,15 +237,21 @@ limitations are in [docs/BACKEND.md](docs/BACKEND.md#hosted-accounts-supabase).
 ## Account and database status
 
 - **Guest preview:** the login screen also has **Jätka ilma kontota**. Guests
-  can explore the journal, scan test stickers into an in-memory collection and
+  can explore the journal, scan a sticker code into an in-memory collection and
   play Bug Snack Bar without an account. Nothing is written to Supabase or the
   device save; reloading or leaving guest view drops the progress. Admin,
-  account deletion and demo-reset controls are hidden.
+  test codes, account deletion and demo-reset controls are hidden.
+- **Demo account:** the login screen has **Proovi demokontoga** in every
+  backend mode. In Supabase mode it signs in to the shared
+  `demo@kuhukadusidmummud.site` account (role `demo`), which starts with 2/12
+  specimens and can use the clickable scanner test codes, but does not see the
+  admin panel. Create that Auth user once and run
+  [`supabase/set-demo.sql`](supabase/set-demo.sql) to grant the role and seed
+  its two finds.
 - **Supabase mode:** real email/password accounts, email confirmation, password
   recovery, profiles and collection scans are stored in Supabase Postgres with
-  row-level security. The demo-account button and local-demo warnings are
-  hidden. Account deletion is implemented but its Edge Function is not deployed
-  to the live project yet.
+  row-level security. The local-demo warnings are hidden. Account deletion is
+  implemented but its Edge Function is not deployed to the live project yet.
 - **Still local in either mode:** Bug Snack Bar progression, the species catalog
   and the admin editor. The `game_saves` table is provisioned for the next sync
   step but is not wired to the client yet.
@@ -356,6 +368,10 @@ customers are always caterpillars so the tutorial is predictable.
   local accounts have no Admin entry or route; the seeded demo presenter account
   still sees **Mummude haldus** and opens the editor. Supabase role mapping is
   unit-tested (`app_metadata.role` only).
+- Verified scanner test-code access in the local demo: the demo account sees the
+  clickable codes and clicking `MUMM-01` adds the species; a fresh regular
+  account and guest only see the printable-sheet link. Supabase role mapping is
+  unit-tested for regular, demo and admin accounts.
 - Verified admin flow: add a species with a photo, generate/download its QR,
   scan the new code, see it in Kogu, edit an existing species, reload and
   confirm persistence, then reset the catalog.

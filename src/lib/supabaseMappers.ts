@@ -96,6 +96,7 @@ export function userFromSupabase(user: User): AppUser {
     name: metadataName || email.split('@')[0] || 'Mummud',
     createdAt: user.created_at,
     isAdmin: user.app_metadata?.role === 'admin',
+    isDemo: user.app_metadata?.role === 'demo',
   };
 }
 

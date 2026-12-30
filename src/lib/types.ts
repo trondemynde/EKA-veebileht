@@ -5,6 +5,8 @@ export type AppUser = {
   createdAt: string;
   /** From Supabase app_metadata.role; never trust user_metadata for this. */
   isAdmin?: boolean;
+  /** From app_metadata.role === 'demo': can use the scanner demo codes. */
+  isDemo?: boolean;
 };
 
 export type Scan = {

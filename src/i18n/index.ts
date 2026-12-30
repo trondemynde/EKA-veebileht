@@ -366,6 +366,7 @@ const enSource: Dictionary = {
   'Kogu täidetud': 'Collection complete',
   'KOGU JA KLEEBISED': 'COLLECTION AND STICKERS',
   'Sinu kogu': 'Your collection',
+  'Kleebised ja kleepsuleht': 'Stickers and sticker sheet',
   'Kleebised ja testkoodid': 'Stickers and test codes',
   'Leiualade kaart': 'Sighting areas map',
   SISU: 'CONTENT',
@@ -566,6 +567,7 @@ const enSource: Dictionary = {
     'Open public/sticker-sheet.html on a computer and print on A4',
   Kleebised: 'Stickers',
   'DEMO · {n} KLEEPSU': 'DEMO · {n} STICKERS',
+  'KLEEPSULEHT · {n} LIIKI': 'STICKER SHEET · {n} SPECIES',
   'Prindi, lõika, skaneeri.': 'Print, cut, scan.',
   'See on sama kleepsuleht, mis päris tootes. Prindi A4-le, lõika kleepsud välja ja skaneeri QR-koode rakendusega. Iga kood lisab ühe liigi sinu kogusse.':
     'This is the same sticker sheet as in the original product. Print on A4, cut out the stickers and scan the QR codes with the app. Each code adds one species to your collection.',
@@ -588,6 +590,9 @@ const enSource: Dictionary = {
   '{name}, kood {code}': '{name}, code {code}',
   'QR-kood {code}': 'QR code {code}',
   'Skaneeri mind': 'Scan me',
+  'Prindi kleepsud': 'Print the stickers',
+  'Prindi kleepsuleht ja skaneeri selle koode.':
+    'Print the sticker sheet and scan its codes.',
   'Kuidas demot proovida?': 'How to try the demo',
   'Prindi leht paberile või ava see teises seadmes. Skaneeri kleeps rakenduse kaameraga. Kui kaamerat ei ole, sisesta kood skanneris käsitsi — tulemus on sama.':
     'Print the sheet or open it on another device. Scan the sticker with the app camera. If you have no camera, enter the code manually — the result is the same.',

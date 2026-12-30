@@ -45,6 +45,12 @@ Deno.serve(async (request) => {
   const { data: authData, error: authError } = await userClient.auth.getUser();
   if (authError || !authData.user) return json({ error: 'UNAUTHORIZED' }, 401);
 
+  // The shared tester account is public by design; nobody should be able to
+  // permanently delete it from the app.
+  if (authData.user.app_metadata?.role === 'demo') {
+    return json({ error: 'DEMO_ACCOUNT_PROTECTED' }, 403);
+  }
+
   const admin = createClient(url, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });

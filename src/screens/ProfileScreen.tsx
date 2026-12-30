@@ -43,6 +43,7 @@ export function ProfileScreen() {
   const authStatus = useAuthStore((state) => state.status);
   const isGuest = authStatus === 'guest';
   const isAdmin = user?.isAdmin === true;
+  const isDemo = user?.isDemo === true;
   const signOut = useAuthStore((state) => state.signOut);
   const deleteAccount = useAuthStore((state) => state.deleteAccount);
   const resetDemo = useAuthStore((state) => state.resetDemo);
@@ -218,7 +219,7 @@ export function ProfileScreen() {
         <Divider />
         <Row
           icon="print-outline"
-          label={t('Kleebised ja testkoodid')}
+          label={t('Kleebised ja kleepsuleht')}
           onPress={() => navigation.navigate('Stickers')}
         />
         <Divider />
@@ -310,7 +311,7 @@ export function ProfileScreen() {
         <Text style={styles.logoutText}>{exitLabel}</Text>
       </Pressable>
 
-      {backend.deleteAccount && !isGuest ? (
+      {backend.deleteAccount && !isGuest && !isDemo ? (
         <Pressable
           onPress={() => setDeleteOpen(true)}
           accessibilityRole="button"

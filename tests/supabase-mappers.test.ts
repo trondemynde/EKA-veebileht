@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import type { User } from '@supabase/supabase-js';
 import { species } from '../src/data/species';
 import { ApiError } from '../src/lib/types';
+import { canUseDemoCodes } from '../src/lib/demoAccess';
 import {
   isPasswordRecoveryUrl,
   mapSupabaseError,
@@ -48,6 +49,7 @@ test('Supabase auth users and scan rows map to the app model', () => {
     name: 'Mari Mets',
     createdAt: '2026-12-28T10:00:00.000Z',
     isAdmin: false,
+    isDemo: false,
   });
 
   const admin = userFromSupabase({
@@ -58,15 +60,30 @@ test('Supabase auth users and scan rows map to the app model', () => {
     user_metadata: { role: 'user' },
   } as User);
   assert.equal(admin.isAdmin, true);
+  assert.equal(admin.isDemo, false);
+  assert.equal(canUseDemoCodes(admin), true);
+
+  const demo = userFromSupabase({
+    id: 'demo-1',
+    email: 'demo@example.ee',
+    created_at: '2026-12-28T10:00:00.000Z',
+    app_metadata: { role: 'demo' },
+  } as User);
+  assert.equal(demo.isAdmin, false);
+  assert.equal(demo.isDemo, true);
+  assert.equal(canUseDemoCodes(demo), true);
 
   const spoofed = userFromSupabase({
     id: 'user-3',
     email: 'user@example.ee',
     created_at: '2026-12-28T10:00:00.000Z',
     app_metadata: { role: 'user' },
-    user_metadata: { role: 'admin', isAdmin: true },
+    user_metadata: { role: 'admin', isAdmin: true, isDemo: true },
   } as User);
   assert.equal(spoofed.isAdmin, false);
+  assert.equal(spoofed.isDemo, false);
+  assert.equal(canUseDemoCodes(spoofed), false);
+  assert.equal(canUseDemoCodes(user), false);
 
   const unnamed = userFromSupabase({
     id: 'user-2',

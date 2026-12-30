@@ -106,10 +106,18 @@ public launch to avoid that email limit.
 
 ## Admin access
 
-`AppUser.isAdmin` comes from Supabase `app_metadata.role === 'admin'`. The
-`user_metadata` field is user-editable and is never used for authorization. The
-Profile entry and the `Admin` stack route are only rendered for admins, and the
-screen itself has a guard.
+`AppUser.isAdmin` comes from Supabase `app_metadata.role === 'admin'`; the
+shared demo account uses `app_metadata.role === 'demo'`. The `user_metadata`
+field is user-editable and is never used for authorization. The Profile entry
+and the `Admin` stack route are only rendered for admins, and the screen itself
+has a guard.
+
+| Role | Admin panel | Clickable scanner test codes |
+| --- | --- | --- |
+| regular account | hidden | hidden; only the printable sheet link |
+| `demo` | hidden | visible |
+| `admin` | visible | visible |
+| guest / local signup | hidden | hidden |
 
 To make an existing account an admin:
 
@@ -128,6 +136,34 @@ This is a UI gate for the still-browser-local catalog editor, not a server-side
 write boundary. Hosted catalog edits will need server-enforced RLS when the
 catalog moves to Supabase.
 
+## Demo account and test codes
+
+The login screen's **Proovi demokontoga** button signs in to a shared Supabase
+Auth account in cloud mode:
+
+- Email: `demo@kuhukadusidmummud.site`
+- Password: `MummudDemo123!`
+- Role: `app_metadata.role = 'demo'`
+- Initial collection: 2/12 (`mustlaik-apollo`, `rohe-vesihobu`)
+
+These credentials are public and meant for testers. The account sees the
+clickable **TESTKLEEPSUD** codes in **Skaneeri**, but not the admin panel. Regular
+accounts do not see those test codes; they only get the printable sheet link.
+The account-deletion link is hidden for the demo role, and the `delete-account`
+Edge Function refuses `app_metadata.role === 'demo'` (redeploy it for that guard).
+
+Setup is one-time:
+
+1. Supabase Dashboard → **Authentication → Users → Add user**: create the email
+   above with that password and enable **Auto Confirm User**.
+2. SQL Editor → run [`supabase/set-demo.sql`](../supabase/set-demo.sql). It
+   assigns the `demo` role, names the profile `Demokasutaja` and seeds the two
+   initial scans. Re-running it does not duplicate those finds.
+3. The tester can sign in with the button or manually using those credentials.
+
+For local demo mode, `demo@mummud.ee` / `mummud123` is both presenter admin and
+able to use test codes. A regular local signup account can use neither.
+
 ## Guest preview
 
 The auth screen offers **Jätka ilma kontota / Continue without an account** in
@@ -141,8 +177,9 @@ or token:
   local demo save.
 - Leaving guest view reloads the previously saved game state. Reloading the
   page simply returns to the login screen with the guest data gone.
-- Admin, account deletion, demo reset, the privacy row's saved-to-account value
-  and other account-only controls are hidden or marked **Ei salvestata**.
+- Admin, scanner test codes, account deletion, demo reset, the privacy row's
+  saved-to-account value and other account-only controls are hidden or marked
+  **Ei salvestata**.
 
 ## Local demo mode
 
