@@ -236,10 +236,10 @@ const enSource: Dictionary = {
   Kustuta: 'Delete',
   'Kustuta liik': 'Delete species',
   'KLEEPSUKOGU · EESTI': 'STICKER COLLECTION · ESTONIA',
-  'Kuhu kadusid mummud?': 'Where did the mummies go?',
+  'Kuhu kadusid mummud?': 'Where did the bugs go?',
   'Laen metsa ja kleepse…': 'Loading the forest and stickers…',
   'Kuhu kadusid': 'Where did the',
-  'mummud?': 'mummies go?',
+  'mummud?': 'bugs go?',
   'Eesti punane nimestik': 'Estonian Red List',
   'Asukohad on üldistatud.': 'Locations are generalised.',
   'Täpseid leiukohti ei avalikustata ega salvestata.':
@@ -380,12 +380,12 @@ const enSource: Dictionary = {
   PROJEKTIST: 'ABOUT THE PROJECT',
   'Väike kogu suurest loodusest.': 'A small collection from big nature.',
   '„Kuhu kadusid mummud?“ on Eesti putukate kleepsukogu. {n} liiki, {n} kleepsu ja {n} lugu sellest, mida saame nende hoidmiseks teha.':
-    '“Where did the mummies go?” is an Estonian insect sticker collection. {n} species, {n} stickers and {n} stories about what we can do to protect them.',
+    '“Where did the bugs go?” is an Estonian insect sticker collection. {n} species, {n} stickers and {n} stories about what we can do to protect them.',
   'Asukohad on üldistatud. Täpseid leiukohti ei avalikustata ega salvestata.':
     'Locations are generalised. Exact locations are neither published nor stored.',
   'Logi välja': 'Log out',
   'Lähtesta demoandmed': 'Reset demo data',
-  'Kuhu kadusid mummud? · versioon 1.0.0': 'Where did the mummies go? · version 1.0.0',
+  'Kuhu kadusid mummud? · versioon 1.0.0': 'Where did the bugs go? · version 1.0.0',
   'Logi välja?': 'Log out?',
   'Kogu jääb sellesse seadmesse alles ja on hiljem uuesti avatav.':
     'Your collection stays on this device and can be opened again later.',
@@ -599,7 +599,7 @@ const enSource: Dictionary = {
   'Seda liiki ei leitud': 'Species not found',
   'Koodiga „{code}” liiki praeguses kogus ei ole. Võib-olla on see kleeps vana või on liik kataloogist eemaldatud.':
     'There is no species with code “{code}” in the current collection. The sticker may be old or the species may have been removed from the catalogue.',
-  'Ava Mummud': 'Open Mummud',
+  'Ava Mummud': 'Open the app',
   'TEAD, ET…': 'DID YOU KNOW…',
   'KUIDAS AIDATA': 'HOW TO HELP',
   Sina: 'You',
@@ -607,7 +607,7 @@ const enSource: Dictionary = {
   'Näita parooli': 'Show password',
   'Peida parool': 'Hide password',
   'See on jagatud liigikaart. Ava Mummud, et oma kogu näha ja see liik skaneerida.':
-    'This is a shared species card. Open Mummud to see your collection and scan this species.',
+    'This is a shared species card. Open the app to see your collection and scan this species.',
 
   // Admin
   'Fotode luba puudub': 'Photo permission is missing',
@@ -723,6 +723,8 @@ const enSource: Dictionary = {
   'Kinnita esmalt oma e-posti aadress.': 'Confirm your email address first.',
   'E-posti saatmise limiit on täis. Proovi umbes tunni pärast uuesti.':
     'The email sending limit has been reached. Try again in about an hour.',
+  'E-posti ei õnnestunud saata. Proovi hiljem uuesti.':
+    'Could not send the email. Try again later.',
   'Liiga palju katseid. Proovi hiljem uuesti.': 'Too many attempts. Try again later.',
   'Check your email to confirm your account, then log in.':
     'Check your email to confirm your account, then log in.',

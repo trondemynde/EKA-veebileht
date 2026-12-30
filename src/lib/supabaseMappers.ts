@@ -30,6 +30,13 @@ export function mapSupabaseError(error: SupabaseErrorLike): ApiError {
   } else if (message.includes('email not confirmed')) {
     apiCode = 'EMAIL_NOT_CONFIRMED';
   } else if (
+    message.includes('error sending confirmation email') ||
+    message.includes('error sending recovery email') ||
+    message.includes('error sending magic link') ||
+    message.includes('error sending email')
+  ) {
+    apiCode = 'EMAIL_SEND_FAILED';
+  } else if (
     code === 'over_email_send_rate_limit' ||
     message.includes('email rate limit')
   ) {

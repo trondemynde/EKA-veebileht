@@ -32,7 +32,17 @@ test('Estonian mode translates every bug fact, food and upgrade description', ()
     assert.ok(localized.description.length > 0);
   }
   assert.equal(tr('et', UPGRADES.speed.name), 'Kiirem ettevalmistus');
-  assert.equal(tr('et', UPGRADES.tips.description), 'Saad iga tasemega 20% rohkem purusid.');
+  assert.equal(tr('et', UPGRADES.tips.name), 'Rohkem jootraha');
+  assert.equal(tr('et', UPGRADES.tips.description), 'Saad iga tasemega 20% rohkem puru.');
+  assert.equal(tr('et', 'How to earn more crumbs'), 'Kuidas teenida rohkem puru');
+  assert.equal(
+    tr(
+      'et',
+      'Spend crumbs on the three things that matter: faster hands, happier tips and more seats at the counter.'
+    ),
+    'Kuluta puru kolmele asjale, mis loevad: kiiremad käed, rohkem jootraha ja rohkem kohti leti ääres.'
+  );
+  assert.equal(effectText('et', 'tips', 1), '+20% puru');
   assert.equal(effectText('et', 'capacity', 1), '2 kliendikohta');
   assert.equal(effectText('en', 'capacity', 1), '2 customer seats');
 });

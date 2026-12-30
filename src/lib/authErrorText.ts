@@ -4,6 +4,7 @@ export const AUTH_ERROR_TEXT: Record<string, string> = {
   EMAIL_TAKEN: 'Selle e-postiga konto on juba olemas. Logi sisse.',
   EMAIL_NOT_CONFIRMED: 'Kinnita esmalt oma e-posti aadress.',
   EMAIL_RATE_LIMITED: 'E-posti saatmise limiit on täis. Proovi umbes tunni pärast uuesti.',
+  EMAIL_SEND_FAILED: 'E-posti ei õnnestunud saata. Proovi hiljem uuesti.',
   RATE_LIMITED: 'Liiga palju katseid. Proovi hiljem uuesti.',
   INVALID_EMAIL: 'Sisesta korrektne e-posti aadress.',
   WEAK_PASSWORD: 'Parool peab olema vähemalt 6 tähemärki.',

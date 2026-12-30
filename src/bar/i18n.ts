@@ -136,9 +136,9 @@ const ET: Record<string, string> = {
   Speed: 'Kiirus',
   'Adds 0.3 s to the Hot Mix window per level. From level 3, snacks need only 2 taps.':
     'Lisab iga tasemega Kuum segu aknale 0,3 s. Alates 3. tasemest kulub suupistele vaid 2 vajutust.',
-  'Better Tips': 'Paremad jootrahvid',
+  'Better Tips': 'Rohkem jootraha',
   Tips: 'Jootraha',
-  'Earn 20% more crumbs per level.': 'Saad iga tasemega 20% rohkem purusid.',
+  'Earn 20% more crumbs per level.': 'Saad iga tasemega 20% rohkem puru.',
   'More Seats': 'Rohkem kohti',
   Seats: 'Kohad',
   'Add another customer seat. Caps at 3 seats.': 'Lisa veel üks kliendikoht. Kuni 3 kohta.',
@@ -168,7 +168,7 @@ const ET: Record<string, string> = {
   'MEADOW BRANCH · OPEN ALL DAY': 'NIIDUOSAKOND · AVATUD KOGU PÄEVA',
   'Every correct serve adds a real bug recipe card to your Journal.':
     'Iga õige serveerimine lisab päevikusse tõelise putukaretseptikaardi.',
-  'Correct serve = crumbs + combo': 'Õige serveerimine = purud + seeria',
+  'Correct serve = crumbs + combo': 'Õige serveerimine = puru + seeria',
   'MVP · tap-to-mix': 'MVP · vajuta ja sega',
   'PREP STATION': 'ETTEVALMISTUSJAAM',
   'What are we cooking?': 'Mida me valmistame?',
@@ -266,7 +266,7 @@ const ET: Record<string, string> = {
   'THE BACK OFFICE': 'TAGATOAS',
   'Make the bar better.': 'Tee baar paremaks.',
   'Spend crumbs on the three things that matter: faster hands, happier tips and more seats at the counter.':
-    'Kuluta purusid kolmele asjale, mis loevad: kiiremad käed, rõõmsamad jootrahvid ja rohkem kohti leti ääres.',
+    'Kuluta puru kolmele asjale, mis loevad: kiiremad käed, rohkem jootraha ja rohkem kohti leti ääres.',
   'Correct serves': 'Õiged serveerimised',
   'Best combo': 'Parim seeria',
   'Mysteries solved': 'Lahendatud müsteeriumid',
@@ -282,7 +282,7 @@ const ET: Record<string, string> = {
   'MAXED OUT': 'MAKSIMUM',
   'Upgrade {name} for {cost} crumbs': 'Täienda {name} {cost} puru eest',
   Upgrade: 'Täienda',
-  'How to earn more crumbs': 'Kuidas teenida rohkem purusid',
+  'How to earn more crumbs': 'Kuidas teenida rohkem puru',
   'Keep the honey combo alive for multipliers. A correct serve pays a base tip plus the combo bonus, multiplied by the bug’s own tip rate. Mystery Customers pay 25–100. Fast taps also earn a Hot Mix bonus.':
     'Hoia mesiseeria elus, et saada kordajaid. Õige serveerimine annab põhijootraha ja seeriaboonuse, mis korrutatakse putuka oma jootrahatasemega. Müsteeriumikülalised maksavad 25–100 puru. Kiired vajutused annavad lisaks Kuum segu boonuse.',
   'YOUR BANK': 'SINU PANGAKONTO',
@@ -338,7 +338,7 @@ const ET: Record<string, string> = {
   'Back to journal': 'Tagasi päevikusse',
   'Reset everything?': 'Lähtestada kõik?',
   'This clears your crumbs, upgrades, recipe cards, combo record and mystery progress. Your bar will open fresh.':
-    'See kustutab sinu purud, täiustused, retseptikaardid, seeria rekordi ja müsteeriumide edenemise. Baar avaneb uuena.',
+    'See kustutab sinu puru, täiustused, retseptikaardid, seeria rekordi ja müsteeriumide edenemise. Baar avaneb uuena.',
   'Keep playing': 'Jätka mängimist',
   'Reset bar': 'Lähtesta baar',
 
@@ -423,7 +423,7 @@ export function effectText(language: GameLanguage, track: 'speed' | 'tips' | 'ca
     const seats = Math.min(3, 1 + level);
     return `${seats} customer ${seats === 1 ? 'seat' : 'seats'}`;
   }
-  if (track === 'tips') return `+${level * 20}% purusid`;
+  if (track === 'tips') return `+${level * 20}% puru`;
   const seats = Math.min(3, 1 + level);
   return `${seats} kliendikoht${seats === 1 ? '' : 'a'}`;
 }
