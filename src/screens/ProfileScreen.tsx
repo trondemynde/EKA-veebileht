@@ -42,6 +42,7 @@ export function ProfileScreen() {
   const user = useAuthStore((state) => state.user);
   const authStatus = useAuthStore((state) => state.status);
   const isGuest = authStatus === 'guest';
+  const isAdmin = user?.isAdmin === true;
   const signOut = useAuthStore((state) => state.signOut);
   const deleteAccount = useAuthStore((state) => state.deleteAccount);
   const resetDemo = useAuthStore((state) => state.resetDemo);
@@ -234,7 +235,7 @@ export function ProfileScreen() {
         />
       </View>
 
-      {!isGuest ? (
+      {isAdmin ? (
         <>
           <View style={styles.sectionHead}>
             <Text style={styles.sectionLabel}>{t('SISU')}</Text>

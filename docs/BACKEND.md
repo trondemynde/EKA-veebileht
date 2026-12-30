@@ -84,7 +84,9 @@ the same variables under Project Settings → Environment Variables and redeploy
 - `game_saves` is provisioned with owner-only RLS for the next step; Bug Snack
   Bar progress is still device-local under `bug-snack-bar.save.v1`.
 - The admin species editor is still local to the browser; only accounts and the
-  field collection have moved to the database.
+  field collection have moved to the database. Its Profile entry and `Admin`
+  route are hidden for regular users and shown only when the signed-in account
+  has `app_metadata.role = 'admin'`.
 
 ### 3. Local checks and live status
 
@@ -101,6 +103,30 @@ being rejected with 401. Pending live checks: password recovery (the default
 Supabase email rate limit was reached during testing) and the delete-account
 Edge Function (not deployed yet). Configure custom SMTP in Supabase before a
 public launch to avoid that email limit.
+
+## Admin access
+
+`AppUser.isAdmin` comes from Supabase `app_metadata.role === 'admin'`. The
+`user_metadata` field is user-editable and is never used for authorization. The
+Profile entry and the `Admin` stack route are only rendered for admins, and the
+screen itself has a guard.
+
+To make an existing account an admin:
+
+1. Sign up and confirm the account in the app.
+2. Open the Supabase Dashboard → **SQL Editor**.
+3. Run [`supabase/set-admin.sql`](../supabase/set-admin.sql), replacing the email
+   if needed.
+4. Sign out and back in in the app so the new session includes the role.
+
+The SQL sets `auth.users.raw_app_meta_data.role = 'admin'`. To revoke access,
+remove that `role` key and sign in again. In local demo mode the seeded
+`demo@mummud.ee` account is the presenter admin; local signup accounts are
+regular users.
+
+This is a UI gate for the still-browser-local catalog editor, not a server-side
+write boundary. Hosted catalog edits will need server-enforced RLS when the
+catalog moves to Supabase.
 
 ## Guest preview
 

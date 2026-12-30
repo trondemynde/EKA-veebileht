@@ -159,7 +159,12 @@ that choice too.
 
 ## Admin / content editor
 
-Open **Profiil → SISU → Mummude haldus** to manage the field journal.
+**Mummude haldus** and the `Admin` route are only available to an admin
+account. In Supabase mode the role comes from `app_metadata.role = 'admin'`;
+regular accounts never see the entry or route. In local demo mode, the seeded
+`demo@mummud.ee` account is the presenter admin, while local accounts created
+through signup are regular users. See [Admin setup](docs/BACKEND.md#admin-access)
+for granting your Supabase account the role.
 
 ![Admin species list](docs/admin-list.png)
 
@@ -190,9 +195,9 @@ admin species are field-journal content.
 Admin changes are stored in the browser/device (`mummud.species.catalog.v1`)
 and survive reloads. In REST mode the API still validates against the bundled
 seed dataset, so the editor is intended for the default local demo backend.
-This is a local content editor, not a server-side admin role; anyone logged
-into the demo on this device can use it. A production deployment would need an
-auth gate and a hosted catalog.
+The UI panel and route are gated by the account role, but the catalog itself is
+still browser-local: this is not yet a hosted CMS or a server-side write
+boundary. A production deployment would need a hosted catalog and RLS.
 
 
 ## Run
@@ -238,9 +243,9 @@ limitations are in [docs/BACKEND.md](docs/BACKEND.md#hosted-accounts-supabase).
 - **Still local in either mode:** Bug Snack Bar progression, the species catalog
   and the admin editor. The `game_saves` table is provisioned for the next sync
   step but is not wired to the client yet.
-- **Not yet production-ready:** deploying the delete-account Edge Function,
-  custom SMTP (the default Supabase email limit was hit during testing),
-  protected hosted admin and the remaining public-launch work.
+- **Not yet production-ready:** hosting the species catalog and admin writes
+  server-side, deploying the delete-account Edge Function and the remaining
+  public-launch work (legal pages, analytics, monitoring, backups).
 
 ## Architecture
 
@@ -347,6 +352,10 @@ customers are always caterpillars so the tutorial is predictable.
 - Verified in a real browser: login, demo collection, QR scan,
   reveal-to-bar link, VIP spawn, prep/serve, Journal, Upgrades, back
   navigation, Home VIP count and scan-to-bar reward.
+- Verified admin access gating in the local demo: guests and newly signed-up
+  local accounts have no Admin entry or route; the seeded demo presenter account
+  still sees **Mummude haldus** and opens the editor. Supabase role mapping is
+  unit-tested (`app_metadata.role` only).
 - Verified admin flow: add a species with a photo, generate/download its QR,
   scan the new code, see it in Kogu, edit an existing species, reload and
   confirm persistence, then reset the catalog.

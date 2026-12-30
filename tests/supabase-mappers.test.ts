@@ -47,7 +47,26 @@ test('Supabase auth users and scan rows map to the app model', () => {
     email: 'mari@example.ee',
     name: 'Mari Mets',
     createdAt: '2026-12-28T10:00:00.000Z',
+    isAdmin: false,
   });
+
+  const admin = userFromSupabase({
+    id: 'admin-1',
+    email: 'admin@example.ee',
+    created_at: '2026-12-28T10:00:00.000Z',
+    app_metadata: { role: 'admin' },
+    user_metadata: { role: 'user' },
+  } as User);
+  assert.equal(admin.isAdmin, true);
+
+  const spoofed = userFromSupabase({
+    id: 'user-3',
+    email: 'user@example.ee',
+    created_at: '2026-12-28T10:00:00.000Z',
+    app_metadata: { role: 'user' },
+    user_metadata: { role: 'admin', isAdmin: true },
+  } as User);
+  assert.equal(spoofed.isAdmin, false);
 
   const unnamed = userFromSupabase({
     id: 'user-2',

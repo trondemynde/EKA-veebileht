@@ -18,6 +18,7 @@ import { BarScreen } from '../screens/BarScreen';
 import { AdminScreen } from '../screens/AdminScreen';
 import { colors } from '../theme';
 import { useT } from '../i18n';
+import { useAuthStore } from '../lib/authStore';
 import type { RootStackParamList, TabParamList } from './types';
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -58,6 +59,7 @@ function MainTabs() {
 
 export function RootNavigator() {
   const t = useT();
+  const isAdmin = useAuthStore((state) => state.user?.isAdmin === true);
   return (
     <NavigationContainer
       theme={theme}
@@ -78,11 +80,13 @@ export function RootNavigator() {
           component={BarScreen}
           options={{ animation: 'fade', gestureEnabled: false }}
         />
-        <Stack.Screen
-          name="Admin"
-          component={AdminScreen}
-          options={{ animation: 'slide_from_right' }}
-        />
+        {isAdmin ? (
+          <Stack.Screen
+            name="Admin"
+            component={AdminScreen}
+            options={{ animation: 'slide_from_right' }}
+          />
+        ) : null}
       </Stack.Navigator>
     </NavigationContainer>
   );

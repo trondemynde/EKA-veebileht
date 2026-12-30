@@ -3,6 +3,8 @@ export type AppUser = {
   email: string;
   name: string;
   createdAt: string;
+  /** From Supabase app_metadata.role; never trust user_metadata for this. */
+  isAdmin?: boolean;
 };
 
 export type Scan = {

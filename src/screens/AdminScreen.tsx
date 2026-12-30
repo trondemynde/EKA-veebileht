@@ -43,6 +43,7 @@ import {
   useSpeciesCatalog,
 } from '../lib/speciesCatalog';
 import { useToastStore } from '../lib/toastStore';
+import { useAuthStore } from '../lib/authStore';
 import { useT } from '../i18n';
 import { colors, fonts, radius, shadowSoft, statusColors, type } from '../theme';
 import type { RootNavigation } from '../navigation/types';
@@ -217,7 +218,7 @@ function splitLines(value: string) {
     .filter(Boolean);
 }
 
-export function AdminScreen() {
+function AdminEditor() {
   const navigation = useNavigation<RootNavigation>();
   const items = useSpeciesCatalog((state) => state.items);
   const saveSpecies = useSpeciesCatalog((state) => state.saveSpecies);
@@ -1009,6 +1010,27 @@ function ColorField({
       </View>
     </View>
   );
+}
+
+export function AdminScreen() {
+  const navigation = useNavigation<RootNavigation>();
+  const isAdmin = useAuthStore((state) => state.user?.isAdmin === true);
+  const t = useT();
+
+  if (!isAdmin) {
+    return (
+      <Screen contentStyle={styles.content} padBottom={false}>
+        <BackHeader onBack={() => navigation.goBack()} title={t('Mummude haldus')} />
+        <PageHeader
+          kicker="ADMIN"
+          title={t('Ligipääs puudub')}
+          subtitle={t('Haldusvaade on ainult administraatorile.')}
+        />
+      </Screen>
+    );
+  }
+
+  return <AdminEditor />;
 }
 
 const styles = StyleSheet.create({

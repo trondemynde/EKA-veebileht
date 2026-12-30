@@ -611,6 +611,9 @@ const enSource: Dictionary = {
     'This is a shared species card. Open the app to see your collection and scan this species.',
 
   // Admin
+  'Ligipääs puudub': 'Access denied',
+  'Haldusvaade on ainult administraatorile.':
+    'The admin view is available to administrators only.',
   'Fotode luba puudub': 'Photo permission is missing',
   'Pilti ei õnnestunud lugeda': 'Could not read the image',
   'Pilt on liiga suur. Vali väiksem foto.': 'The image is too large. Choose a smaller photo.',
