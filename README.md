@@ -2,9 +2,7 @@
 
 **One field journal, twelve Estonian insects, and a snack bar full of hungry bugs.**
 
-The original **Kuhu kadusid mummud?** collection app is back — same name, the
-original roster minus Soo-tähniksinitiib, now twelve species with five new
-hand-drawn additions. The Bug Snack Bar lives inside the same app and uses the
+**Kuhu kadusid mummud?** collection app, now with twelve species. The Bug Snack Bar lives inside the same app and uses the
 insects you find in the field.
 
 <p align="center">
@@ -15,7 +13,7 @@ insects you find in the field.
 
 ## The two halves
 
-### 1. The field journal — the original app
+### 1. The field journal
 
 - **Twelve real species** — the original seven rare species plus five new
   hand-drawn additions, with Estonian and Latin names, red-list status, stories,
@@ -43,7 +41,7 @@ insects you find in the field.
 The five new field species are **Pääsusaba**, **Põhja-kannikesetäpik**,
 **Põllu-liivikas**, **Puidumesilane** and **Ristikukimalane**.
 
-### 2. Bug Snack Bar — the game inside the journal
+### 2. Bug Snack Bar
 
 - Take orders from **11 bug customers**, prep their favourite snacks and keep
   the honey combo alive.
