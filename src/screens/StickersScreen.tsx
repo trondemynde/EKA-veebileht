@@ -58,12 +58,6 @@ export function StickersScreen() {
             <Text style={styles.countText}>{t('{n}/{m} kogutud', { n: summary.count, m: items.length })}</Text>
           </View>
         </View>
-        <View style={styles.heroFine}>
-          <Ionicons name="information-circle-outline" size={13} color={colors.sage} />
-          <Text style={styles.heroFineText}>
-            {t('Fail asub kaustas public/sticker-sheet.html. QR-koodid on iga kleepsu sees.')}
-          </Text>
-        </View>
       </View>
 
       <View style={styles.steps}>
@@ -218,18 +212,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     fontSize: 9,
     color: colors.sage,
-  },
-  heroFine: {
-    flexDirection: 'row',
-    gap: 6,
-    marginTop: 13,
-  },
-  heroFineText: {
-    flex: 1,
-    fontFamily: fonts.body,
-    fontSize: 8.5,
-    lineHeight: 12,
-    color: 'rgba(255,253,248,.45)',
   },
   steps: {
     flexDirection: 'row',
